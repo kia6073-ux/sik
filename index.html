@@ -3295,6 +3295,39 @@
       document.getElementById('loginModal').classList.remove('hidden');
     }
 
+    function switchClassRoom(newClass) {
+      const nextClass = String(newClass || '').trim() || '1반';
+      if (selectedClass === nextClass) return;
+
+      try { if (channel) channel.close(); } catch (e) {}
+      channel = null;
+      try {
+        if (mqttClient) mqttClient.end(true);
+      } catch (e) {}
+      mqttClient = null;
+      mqttConnecting = false;
+      mqttSubscribed = false;
+      mqttPendingPackets = [];
+      clearTimeout(mqttRetryTimer);
+      mqttRetryTimer = null;
+
+      selectedClass = nextClass;
+
+      try {
+        channel = new BroadcastChannel('krx_room_' + selectedClass);
+        channel.onmessage = (e) => handleIncomingMessage(e.data);
+      } catch (e) {}
+
+      initMqtt();
+      renderStockList();
+
+      if (!isTeacherMode) {
+        setTimeout(() => {
+          broadcastMsg('REQUEST_SYNC', { clientId: myClientId }, false, 0);
+        }, 300);
+      }
+    }
+
     function openLogoutModal() {
       if (isTeacherMode || !student.name) return;
       document.getElementById('logoutConfirmModal').classList.remove('hidden');
