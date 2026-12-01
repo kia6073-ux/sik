@@ -27,40 +27,46 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .num-font { font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; }
-    html, body { height: 100vh; width: 100vw; margin: 0; padding: 0; overflow: hidden; user-select: none; font-size: 13px; }
+    html, body { margin: 0; padding: 0; user-select: none; font-size: 13px; }
+    @media (min-width: 768px) {
+      html, body { height: 100vh; width: 100vw; overflow: hidden; }
+    }
+    @media (max-width: 767px) {
+      html, body { min-height: 100dvh; width: 100%; overflow-x: hidden; overflow-y: auto; }
+    }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans flex flex-col h-screen w-screen overflow-hidden antialiased">
+<body class="bg-slate-100 text-slate-800 font-sans flex flex-col min-h-[100dvh] md:h-screen w-full md:w-screen overflow-x-hidden md:overflow-hidden antialiased pb-16 md:pb-0">
 
   <!-- 상단 글로벌 헤더 -->
-  <header class="h-12 bg-white border-b border-slate-200 px-3 flex items-center justify-between flex-shrink-0 z-20 shadow-xs">
-    <div class="flex items-center gap-2">
-      <div onclick="handleSecretTeacherTrigger()" title="실전 모의주식 (교사는 5회 클릭 또는 Ctrl+1)" class="w-8 h-8 rounded-lg bg-gradient-to-tr from-rose-500 to-indigo-600 flex items-center justify-center text-white shadow-xs text-sm font-black cursor-pointer select-none">
+  <header class="h-12 bg-white border-b border-slate-200 px-2 sm:px-3 flex items-center justify-between gap-1 flex-shrink-0 sticky top-0 md:static z-30 shadow-xs">
+    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+      <div onclick="handleSecretTeacherTrigger()" title="실전 모의주식 (교사는 5회 클릭 또는 Ctrl+1)" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-gradient-to-tr from-rose-500 to-indigo-600 flex items-center justify-center text-white shadow-xs text-xs sm:text-sm font-black cursor-pointer select-none flex-shrink-0">
         <i class="fa-solid fa-chart-line"></i>
       </div>
-      <div>
-        <div class="flex items-center gap-1.5">
-          <h1 class="font-black text-sm md:text-base text-slate-900 tracking-tight">KRX 실전 모의주식</h1>
-          <span id="roleBadge" class="px-1.5 py-0.5 rounded text-[11px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">학생용</span>
+      <div class="min-w-0">
+        <div class="flex items-center gap-1">
+          <h1 class="font-black text-xs sm:text-sm md:text-base text-slate-900 tracking-tight truncate">KRX 모의주식</h1>
+          <span id="roleBadge" class="px-1 sm:px-1.5 py-0.5 rounded text-[10px] sm:text-[11px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 flex-shrink-0">학생용</span>
         </div>
       </div>
       <!-- 교사 관제 시에만 노출되는 반별 QR코드 버튼 -->
-      <button id="headerQRBtn" onclick="openQRModal()" class="hidden ml-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-black border border-indigo-200 flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
+      <button id="headerQRBtn" onclick="openQRModal()" class="hidden ml-1 px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] sm:text-xs font-black border border-indigo-200 flex items-center gap-1 shadow-2xs transition cursor-pointer flex-shrink-0">
         <i class="fa-solid fa-qrcode"></i>
-        <span id="headerRoomBadge">1반 QR코드</span>
+        <span id="headerRoomBadge">1반 QR</span>
       </button>
     </div>
 
     <!-- 실시간 인원 -->
-    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-extrabold text-emerald-800">
+    <div class="flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] sm:text-xs font-extrabold text-emerald-800 flex-shrink-0">
       <i class="fa-solid fa-users text-emerald-600"></i>
-      <span class="hidden sm:inline">참여 학생:</span>
+      <span class="hidden lg:inline">참여 인원:</span>
       <span id="headerLiveCount" class="font-mono text-emerald-950 font-black">0</span><span>명</span>
-      <span data-mqtt-status class="text-[10px] font-black text-amber-600 ml-1">실시간 연결 중…</span>
-      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+      <span data-mqtt-status class="hidden sm:inline text-[10px] font-black text-amber-600 ml-1">실시간 연결 중…</span>
+      <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 animate-ping"></span>
     </div>
 
-    <!-- KOSPI 지수 -->
+    <!-- KOSPI 지수 (태블릿/크롬북용) -->
     <div class="hidden sm:flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1 min-w-[138px]">
       <div class="text-[9px] font-black text-slate-400 leading-none">KOSPI</div>
       <div class="text-right leading-none">
@@ -70,27 +76,27 @@
     </div>
 
     <!-- 정규장 타이머 -->
-    <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1">
-      <div class="flex items-center gap-1.5">
-        <span id="marketDot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-        <span id="marketStatusText" class="text-xs font-black text-slate-700">개장 대기</span>
-      </div>
-      <div class="h-3.5 w-px bg-slate-300"></div>
+    <div class="flex items-center gap-1 sm:gap-2 bg-slate-50 border border-slate-200 rounded-xl px-1.5 sm:px-2.5 py-1 flex-shrink-0">
       <div class="flex items-center gap-1">
-        <i class="fa-regular fa-clock text-slate-400 text-xs"></i>
-        <span id="marketTimerText" class="text-xs md:text-sm font-black font-mono text-amber-600 num-font tracking-tight">10:00</span>
+        <span id="marketDot" class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-500 animate-pulse"></span>
+        <span id="marketStatusText" class="hidden sm:inline text-xs font-black text-slate-700">개장 대기</span>
+      </div>
+      <div class="hidden sm:block h-3.5 w-px bg-slate-300"></div>
+      <div class="flex items-center gap-1">
+        <i class="fa-regular fa-clock text-slate-400 text-[10px] sm:text-xs"></i>
+        <span id="marketTimerText" class="text-[11px] sm:text-xs md:text-sm font-black font-mono text-amber-600 num-font tracking-tight">10:00</span>
       </div>
     </div>
 
     <!-- 유저 프로필 & 자산 -->
-    <div class="flex items-center gap-2">
-      <button onclick="openLoginModal()" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-left transition cursor-pointer">
-        <div class="w-6 h-6 rounded-md bg-indigo-600 text-white flex items-center justify-center text-xs font-black">
+    <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+      <button onclick="openLoginModal()" class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-left transition cursor-pointer">
+        <div class="w-5 h-5 sm:w-6 sm:h-6 rounded-md bg-indigo-600 text-white flex items-center justify-center text-[10px] sm:text-xs font-black">
           <i class="fa-solid fa-graduation-cap"></i>
         </div>
-        <div>
-          <div id="headerStudentName" class="text-xs font-black text-indigo-950 leading-tight">로그인 대기</div>
-          <div id="headerStudentClass" class="text-[10px] font-bold text-indigo-600">계좌 미개설</div>
+        <div class="max-w-[68px] sm:max-w-none truncate">
+          <div id="headerStudentName" class="text-[11px] sm:text-xs font-black text-indigo-950 leading-tight truncate">로그인 대기</div>
+          <div id="headerStudentClass" class="text-[9px] sm:text-[10px] font-bold text-indigo-600 truncate">계좌 미개설</div>
         </div>
       </button>
 
@@ -108,18 +114,18 @@
     </div>
   </header>
 
-  <!-- 뉴스 속보 티커 바 (클릭 시 아카이브 전체 모달 열림) -->
-  <div onclick="openNewsHistoryModal()" title="클릭하여 지금까지 발행된 전체 뉴스 속보 보기" class="h-8 bg-slate-900 border-b border-slate-800 px-3 flex items-center justify-between text-white flex-shrink-0 z-10 shadow-xs cursor-pointer hover:bg-slate-800 transition select-none">
-    <div class="flex items-center gap-2 flex-shrink-0">
-      <div class="flex items-center gap-1 px-2 py-0.5 rounded bg-gradient-to-r from-rose-600 to-indigo-600 text-[11px] font-black shadow-xs">
+  <!-- 뉴스 속보 티커 바 -->
+  <div onclick="openNewsHistoryModal()" title="클릭하여 지금까지 발행된 전체 뉴스 속보 보기" class="h-8 bg-slate-900 border-b border-slate-800 px-2.5 sm:px-3 flex items-center justify-between text-white flex-shrink-0 z-10 shadow-xs cursor-pointer hover:bg-slate-800 transition select-none">
+    <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+      <div class="flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded bg-gradient-to-r from-rose-600 to-indigo-600 text-[10px] sm:text-[11px] font-black shadow-xs">
         <i class="fa-solid fa-bullhorn text-[10px]"></i>
         <span>뉴스 속보</span>
       </div>
-      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse"></span>
     </div>
-    <div class="flex-1 mx-3 flex items-center gap-2 truncate">
+    <div class="flex-1 mx-2 sm:mx-3 flex items-center gap-2 truncate">
       <span id="topNewsBadge" class="hidden px-1.5 py-0.2 rounded text-[10px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/30 flex-shrink-0">호재 ▲</span>
-      <div id="topNewsText" class="truncate text-xs font-bold text-slate-200">
+      <div id="topNewsText" class="truncate text-[11px] sm:text-xs font-bold text-slate-200">
         KRX 정규장 실시간 동기화망이 연결되었습니다. 시장 흐름에 따라 주요 호재·악재 뉴스가 발행됩니다.
       </div>
     </div>
@@ -129,26 +135,55 @@
     </div>
   </div>
 
-  <!-- 메인 레이아웃 -->
-  <main class="flex-1 min-h-0 p-2 grid grid-cols-12 gap-2 overflow-hidden">
+  <!-- 모바일 전용 내 자산 & KOSPI 요약 바 (768px 미만 자동 노출) -->
+  <div class="md:hidden bg-white border-b border-slate-200 px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs flex-shrink-0 shadow-2xs">
+    <div class="flex items-center gap-2 min-w-0">
+      <div>
+        <span class="text-[10px] font-bold text-slate-400 block leading-none">내 총 자산</span>
+        <span id="mobileTotalAsset" class="text-xs font-black text-slate-900 num-font">10,000,000원</span>
+      </div>
+      <span id="mobileTotalRate" class="px-1.5 py-0.5 rounded-md bg-slate-100 text-[11px] font-black text-slate-600 num-font">0.00%</span>
+    </div>
+    <div class="flex items-center gap-1.5 bg-slate-900 text-white px-2 py-1 rounded-lg flex-shrink-0">
+      <span class="text-[9px] font-black text-slate-400">KOSPI</span>
+      <span id="mobileKospiValue" class="text-[11px] font-black num-font">6,853.89</span>
+      <span id="mobileKospiRate" class="text-[10px] font-black text-slate-400 num-font">+0.00%</span>
+    </div>
+  </div>
+
+  <!-- 모바일 전용 현재 선택 종목 퀵 바 (768px 미만 자동 노출) -->
+  <div class="md:hidden bg-indigo-50/90 border-b border-indigo-100 px-2.5 py-1.5 flex items-center justify-between gap-2 flex-shrink-0">
+    <div class="flex items-center gap-1.5 min-w-0">
+      <span id="mobileSelectedIcon" class="text-base">📱</span>
+      <span id="mobileSelectedName" class="text-xs font-black text-slate-900 truncate">삼성전자</span>
+      <span id="mobileSelectedPrice" class="text-xs font-black text-rose-600 num-font flex-shrink-0">284,000원</span>
+    </div>
+    <div class="flex items-center gap-1 flex-shrink-0">
+      <button type="button" onclick="switchMobileTab('chart')" class="px-2 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-700 text-[11px] font-black cursor-pointer">차트</button>
+      <button type="button" onclick="switchMobileTab('order')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-black cursor-pointer">주문하기</button>
+    </div>
+  </div>
+
+  <!-- 메인 레이아웃 (크롬북: 3단 그리드 / 휴대폰: 탭 전환) -->
+  <main class="flex-1 min-h-0 p-2 grid grid-cols-12 gap-2 overflow-visible md:overflow-hidden">
     <!-- 좌측 종목 탐색 -->
-    <section class="col-span-12 md:col-span-4 xl:col-span-3 bg-white rounded-2xl border border-slate-200 flex flex-col min-h-0 overflow-hidden shadow-2xs">
+    <section id="mobileSectionStocks" class="col-span-12 md:col-span-4 xl:col-span-3 bg-white rounded-2xl border border-slate-200 flex flex-col min-h-[calc(100dvh-13.5rem)] md:min-h-0 overflow-hidden shadow-2xs">
       <div class="p-2 border-b border-slate-100 flex flex-col gap-1.5 bg-slate-50/70 flex-shrink-0">
         <div class="flex items-center justify-between">
           <span class="text-xs font-black text-slate-800">대표 종목 탐색</span>
           <span id="stockCountBadge" class="text-[11px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full">100개사</span>
         </div>
-        <div id="categoryContainer" class="flex flex-wrap gap-1 py-0.5 max-h-14 overflow-y-auto no-scrollbar"></div>
+        <div id="categoryContainer" class="flex flex-wrap gap-1 py-0.5 max-h-16 md:max-h-14 overflow-y-auto no-scrollbar"></div>
         <div class="relative">
           <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2 text-slate-400 text-xs"></i>
-          <input id="searchInput" oninput="handleSearch(this.value)" type="text" placeholder="종목명/코드 검색" class="w-full pl-8 pr-2 py-1 bg-white border border-slate-200 rounded-lg text-xs font-semibold focus:outline-none focus:border-indigo-500">
+          <input id="searchInput" oninput="handleSearch(this.value)" type="text" placeholder="종목명/코드 검색" class="w-full pl-8 pr-2 py-1.5 md:py-1 bg-white border border-slate-200 rounded-lg text-xs font-semibold focus:outline-none focus:border-indigo-500">
         </div>
       </div>
-      <div id="stockListContainer" class="flex-1 min-h-0 overflow-y-auto divide-y divide-slate-100 pb-16"></div>
+      <div id="stockListContainer" class="flex-1 min-h-0 overflow-y-auto divide-y divide-slate-100 pb-6 md:pb-16"></div>
     </section>
 
     <!-- 중앙 기업 상세 & 차트 / 뉴스 탭 -->
-    <section class="col-span-12 md:col-span-5 xl:col-span-6 flex flex-col min-h-0 gap-2 overflow-hidden">
+    <section id="mobileSectionChart" class="hidden md:flex col-span-12 md:col-span-5 xl:col-span-6 flex-col min-h-[calc(100dvh-13.5rem)] md:min-h-0 gap-2 overflow-hidden">
       <!-- 상단 시세 요약 카드 -->
       <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-col gap-1.5 shadow-2xs flex-shrink-0">
         <div class="flex items-start justify-between gap-1">
@@ -165,13 +200,13 @@
             </div>
           </div>
         </div>
-        <p id="detailDesc" class="text-xs font-medium text-slate-700 bg-slate-50 p-2 rounded-xl border border-slate-100 leading-snug truncate">
+        <p id="detailDesc" class="text-xs font-medium text-slate-700 bg-slate-50 p-2 rounded-xl border border-slate-100 leading-snug line-clamp-2 md:truncate">
           갤럭시 스마트폰, DRAM, 초고성능 HBM 메모리를 만드는 한국 시가총액 1위 대표 기업입니다.
         </p>
       </div>
 
       <!-- 차트 & 종목 뉴스 탭 컨테이너 -->
-      <div class="flex-1 min-h-0 bg-white rounded-2xl border border-slate-200 p-2.5 flex flex-col shadow-2xs overflow-hidden">
+      <div class="flex-1 min-h-[260px] md:min-h-0 bg-white rounded-2xl border border-slate-200 p-2.5 flex flex-col shadow-2xs overflow-hidden">
         <div class="flex items-center justify-between pb-1.5 border-b border-slate-100 flex-shrink-0">
           <div class="flex items-center gap-1.5">
             <button id="btnTabChart" onclick="switchCenterTab('chart')" class="px-2.5 py-1 rounded-lg text-xs font-black bg-indigo-600 text-white shadow-2xs transition cursor-pointer flex items-center gap-1">
@@ -191,12 +226,11 @@
           </div>
         </div>
 
-        <!-- 탭 1: 틱 차트 패널 (슬라이더 및 드래그 탐색) -->
-        <div id="panelCenterChart" class="flex-1 min-h-0 flex flex-col overflow-hidden relative select-none">
-          <div class="flex-1 min-h-0 relative mt-1">
+        <!-- 탭 1: 틱 차트 패널 -->
+        <div id="panelCenterChart" class="flex-1 min-h-[200px] md:min-h-0 flex flex-col overflow-hidden relative select-none">
+          <div class="flex-1 min-h-[170px] md:min-h-0 relative mt-1">
             <canvas id="stockCanvas" class="w-full h-full block rounded-xl bg-slate-50/70 border border-slate-100 cursor-ew-resize"></canvas>
           </div>
-          <!-- 과거 시세 슬라이더 바 -->
           <div class="pt-1.5 px-1 flex items-center gap-2 flex-shrink-0 border-t border-slate-100">
             <span class="text-[10px] font-bold text-slate-400 flex items-center gap-0.5 whitespace-nowrap">
               <i class="fa-solid fa-backward-step text-[9px]"></i> 과거
@@ -216,7 +250,7 @@
     </section>
 
     <!-- 우측 주문 패드 & 포트폴리오 -->
-    <section class="col-span-12 md:col-span-3 xl:col-span-3 flex flex-col min-h-0 gap-2 overflow-hidden">
+    <section id="mobileSectionOrder" class="hidden md:flex col-span-12 md:col-span-3 xl:col-span-3 flex-col min-h-0 gap-2 overflow-visible md:overflow-hidden">
       <!-- 초간편 주문 패드 -->
       <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-col gap-2 shadow-2xs flex-shrink-0">
         <div class="flex items-center justify-between pb-1 border-b border-slate-100">
@@ -247,36 +281,36 @@
             </div>
           </div>
           <div class="flex items-center gap-1">
-            <button onclick="changeQty(-10)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs cursor-pointer">-10</button>
-            <button onclick="changeQty(-1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs cursor-pointer">-1</button>
-            <input id="orderQtyInput" oninput="calculateOrderTotal()" type="number" min="1" value="1" class="flex-1 h-7 bg-white border border-slate-200 rounded-lg text-center font-mono font-black text-xs text-slate-900 focus:outline-none focus:border-indigo-500 num-font">
-            <button onclick="changeQty(1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs cursor-pointer">+1</button>
-            <button onclick="changeQty(10)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs cursor-pointer">+10</button>
+            <button onclick="changeQty(-10)" class="w-8 h-8 md:w-7 md:h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs cursor-pointer">-10</button>
+            <button onclick="changeQty(-1)" class="w-8 h-8 md:w-7 md:h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs cursor-pointer">-1</button>
+            <input id="orderQtyInput" oninput="calculateOrderTotal()" type="number" min="1" value="1" class="flex-1 h-8 md:h-7 bg-white border border-slate-200 rounded-lg text-center font-mono font-black text-xs text-slate-900 focus:outline-none focus:border-indigo-500 num-font">
+            <button onclick="changeQty(1)" class="w-8 h-8 md:w-7 md:h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs cursor-pointer">+1</button>
+            <button onclick="changeQty(10)" class="w-8 h-8 md:w-7 md:h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs cursor-pointer">+10</button>
           </div>
 
-          <!-- 매수 전용 비율 버튼 (현금 기준) -->
+          <!-- 매수 전용 비율 버튼 -->
           <div class="space-y-0.5 pt-0.5">
             <div class="flex items-center justify-between text-[10px] font-bold text-rose-600">
               <span>매수 비율 (현금 기준):</span>
             </div>
             <div class="grid grid-cols-4 gap-1">
-              <button onclick="setBuyPercent(0.1)" class="py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-black text-[10px] border border-rose-200 cursor-pointer">10%</button>
-              <button onclick="setBuyPercent(0.25)" class="py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-black text-[10px] border border-rose-200 cursor-pointer">25%</button>
-              <button onclick="setBuyPercent(0.5)" class="py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-black text-[10px] border border-rose-200 cursor-pointer">50%</button>
-              <button onclick="setBuyPercent(1.0)" class="py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-[10px] shadow-2xs cursor-pointer">최대매수</button>
+              <button onclick="setBuyPercent(0.1)" class="py-1.5 md:py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-black text-[10px] border border-rose-200 cursor-pointer">10%</button>
+              <button onclick="setBuyPercent(0.25)" class="py-1.5 md:py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-black text-[10px] border border-rose-200 cursor-pointer">25%</button>
+              <button onclick="setBuyPercent(0.5)" class="py-1.5 md:py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-black text-[10px] border border-rose-200 cursor-pointer">50%</button>
+              <button onclick="setBuyPercent(1.0)" class="py-1.5 md:py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-[10px] shadow-2xs cursor-pointer">최대매수</button>
             </div>
           </div>
 
-          <!-- 매도 전용 비율 버튼 (보유량 기준) -->
+          <!-- 매도 전용 비율 버튼 -->
           <div class="space-y-0.5 pt-0.5">
             <div class="flex items-center justify-between text-[10px] font-bold text-blue-600">
               <span>매도 비율 (보유수량 기준):</span>
             </div>
             <div class="grid grid-cols-4 gap-1">
-              <button onclick="setSellPercent(0.25)" class="py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-black text-[10px] border border-blue-200 cursor-pointer">25%</button>
-              <button onclick="setSellPercent(0.5)" class="py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-black text-[10px] border border-blue-200 cursor-pointer">50%</button>
-              <button onclick="setSellPercent(0.75)" class="py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-black text-[10px] border border-blue-200 cursor-pointer">75%</button>
-              <button onclick="setSellPercent(1.0)" class="py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-black text-[10px] shadow-2xs cursor-pointer">전량매도</button>
+              <button onclick="setSellPercent(0.25)" class="py-1.5 md:py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-black text-[10px] border border-blue-200 cursor-pointer">25%</button>
+              <button onclick="setSellPercent(0.5)" class="py-1.5 md:py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-black text-[10px] border border-blue-200 cursor-pointer">50%</button>
+              <button onclick="setSellPercent(0.75)" class="py-1.5 md:py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-black text-[10px] border border-blue-200 cursor-pointer">75%</button>
+              <button onclick="setSellPercent(1.0)" class="py-1.5 md:py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-black text-[10px] shadow-2xs cursor-pointer">전량매도</button>
             </div>
           </div>
         </div>
@@ -287,38 +321,54 @@
         </div>
 
         <div class="grid grid-cols-2 gap-2">
-          <button onclick="executeTrade('BUY')" class="h-10 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md transition active:scale-95 cursor-pointer">
+          <button onclick="executeTrade('BUY')" class="h-11 md:h-10 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md transition active:scale-95 cursor-pointer">
             <i class="fa-solid fa-arrow-trend-up"></i>
             <span>매수 (사기)</span>
           </button>
-          <button onclick="executeTrade('SELL')" class="h-10 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md transition active:scale-95 cursor-pointer">
+          <button onclick="executeTrade('SELL')" class="h-11 md:h-10 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md transition active:scale-95 cursor-pointer">
             <i class="fa-solid fa-arrow-trend-down"></i>
             <span>매도 (팔기)</span>
           </button>
         </div>
       </div>
 
-      <!-- 보유 주식 현황 (실시간 손익 및 등락 뱃지 완벽 표기) -->
-      <div class="flex-1 min-h-0 bg-white rounded-2xl border border-slate-200 p-3 flex flex-col shadow-2xs overflow-hidden">
+      <!-- 보유 주식 현황 -->
+      <div class="flex-1 min-h-[180px] md:min-h-0 bg-white rounded-2xl border border-slate-200 p-3 flex flex-col shadow-2xs overflow-hidden">
         <div class="flex items-center justify-between pb-1.5 border-b border-slate-100 flex-shrink-0">
           <span class="text-xs font-black text-slate-800 flex items-center gap-1.5">
             <i class="fa-solid fa-wallet text-indigo-600"></i> 보유 주식 현황
           </span>
           <span id="portfolioCount" class="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">0종목</span>
         </div>
-        <div id="portfolioList" class="flex-1 min-h-0 overflow-y-auto divide-y divide-slate-100 pt-1 pb-10"></div>
+        <div id="portfolioList" class="flex-1 min-h-0 overflow-y-auto divide-y divide-slate-100 pt-1 pb-4 md:pb-10"></div>
       </div>
     </section>
   </main>
 
-  <!-- 학생 로그인 모달 -->
+  <!-- 모바일 하단 고정 탭 내비게이션 (768px 미만 자동 노출) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 h-14 bg-white border-t border-slate-200 z-40 grid grid-cols-3 shadow-lg">
+    <button type="button" id="btnMobTabStocks" onclick="switchMobileTab('stocks')" class="flex flex-col items-center justify-center gap-0.5 text-indigo-600 font-black text-[11px] bg-indigo-50/50 cursor-pointer">
+      <i class="fa-solid fa-list-ul text-base"></i>
+      <span>종목 탐색</span>
+    </button>
+    <button type="button" id="btnMobTabChart" onclick="switchMobileTab('chart')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-bold text-[11px] cursor-pointer">
+      <i class="fa-solid fa-chart-line text-base"></i>
+      <span>차트·뉴스</span>
+    </button>
+    <button type="button" id="btnMobTabOrder" onclick="switchMobileTab('order')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-bold text-[11px] cursor-pointer">
+      <i class="fa-solid fa-bolt text-base"></i>
+      <span>주문·보유</span>
+    </button>
+  </nav>
+
+  <!-- 학생/참여자 로그인 모달 -->
   <div id="loginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-sm w-full p-6 text-center">
       <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white mx-auto flex items-center justify-center text-xl font-black shadow-md mb-3">
         <i class="fa-solid fa-graduation-cap"></i>
       </div>
-      <h3 class="text-base font-black text-slate-900 tracking-tight">학생 모의투자 계좌 개설</h3>
-      <p class="text-xs font-medium text-slate-500 mt-1 mb-4">학번과 이름을 입력하고 시장에 참여하세요.</p>
+      <h3 class="text-base font-black text-slate-900 tracking-tight">모의투자 계좌 개설</h3>
+      <p class="text-xs font-medium text-slate-500 mt-1 mb-4">학급(그룹)과 번호, 이름을 입력하고 시장에 참여하세요.</p>
       <form onsubmit="handleLoginSubmit(event)" class="space-y-3.5 text-left">
         <div class="grid grid-cols-2 gap-2">
           <div>
@@ -332,13 +382,13 @@
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">번호</label>
             <div class="flex items-center gap-1">
-              <input id="inputNumber" type="number" min="1" max="45" value="1" required class="flex-1 px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-black text-center focus:outline-none focus:border-indigo-500">
+              <input id="inputNumber" type="number" min="1" max="99" value="1" required class="flex-1 px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-black text-center focus:outline-none focus:border-indigo-500">
               <span class="text-xs font-black text-slate-700">번</span>
             </div>
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">학생 이름 (실명)</label>
+          <label class="block text-xs font-bold text-slate-600 mb-1">성명 (실명)</label>
           <input id="inputName" type="text" placeholder="예: 김민준" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:border-indigo-500">
         </div>
         <div class="bg-indigo-50/80 border border-indigo-100 p-3 rounded-2xl flex items-center justify-between">
@@ -362,7 +412,7 @@
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <h3 class="text-base font-black text-slate-900">교사용 실시간 관제 센터 (마스터)</h3>
+              <h3 class="text-base font-black text-slate-900">교사용 실시간 관제 센터 (마스터 · 60명 최적화)</h3>
               <span class="px-2 py-0.5 rounded text-[11px] font-black bg-rose-50 text-rose-700 border border-rose-200">단축키: Ctrl + 1</span>
             </div>
             <p class="text-xs text-slate-500 font-medium">1~60분 시간 설정, 반별 QR코드 입장, 거시경제 쇼크 20종, 종목별 호재·악재 제어</p>
@@ -394,8 +444,8 @@
             </button>
           </div>
           <div class="text-xs font-bold text-slate-500">
-            <button type="button" onclick="openTeacherStudentList()" class="group inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-indigo-50 transition cursor-pointer" title="참여 학생 명단 보기">
-              <span>참여 학생:</span>
+            <button type="button" onclick="openTeacherStudentList()" class="group inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-indigo-50 transition cursor-pointer" title="참여 명단 보기">
+              <span>참여 인원:</span>
               <strong id="teacherStudentCount" class="font-mono font-black text-indigo-700 group-hover:text-indigo-800">0명</strong>
               <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 group-hover:text-indigo-600"></i>
             </button>
@@ -423,10 +473,10 @@
               <button onclick="setMinutes(60)" class="px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-indigo-50 text-slate-700 border border-slate-200 cursor-pointer">60분</button>
             </div>
           </div>
-          <span class="text-[11px] text-slate-400 font-medium">※ 시간 변경 후 [재설정]을 누르면 전교생에게 즉시 동기화됩니다.</span>
+          <span class="text-[11px] text-slate-400 font-medium">※ 시간 변경 후 [재설정]을 누르면 전원에게 즉시 동기화됩니다.</span>
         </div>
 
-        <!-- 초기 투자금 설정 (최소 10만원부터) -->
+        <!-- 초기 투자금 설정 -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="text-xs font-black text-indigo-950 flex items-center gap-1">
@@ -450,30 +500,33 @@
         </div>
       </div>
 
-      <!-- 네비게이션 탭 4종 -->
+      <!-- 네비게이션 탭 -->
       <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-2xl border border-slate-200 text-xs font-black flex-shrink-0 mb-2">
         <button id="btnTabTeacherRanking" onclick="switchTeacherTab('ranking')" class="flex-1 py-1.5 rounded-xl transition flex items-center justify-center gap-1.5 bg-white text-indigo-700 shadow-2xs cursor-pointer">
           <i class="fa-solid fa-users"></i>
-          <span>👥 학생 관리 및 랭킹</span>
+          <span>👥 참여자 관리 및 랭킹</span>
         </button>
         <button id="btnTabTeacherSector" onclick="switchTeacherTab('sector')" class="flex-1 py-1.5 rounded-xl transition flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-800 cursor-pointer">
           <i class="fa-solid fa-building"></i>
-          <span>🏭 업종/종목별 호재·악재 (8대 업종)</span>
+          <span>🏭 업종/종목별 호재·악재</span>
         </button>
         <button id="btnTabTeacherMacro" onclick="switchTeacherTab('macro')" class="flex-1 py-1.5 rounded-xl transition flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-800 cursor-pointer">
           <i class="fa-solid fa-globe"></i>
-          <span>🌐 거시경제 쇼크 20종 (호재 10종 / 악재 10종)</span>
+          <span>🌐 거시경제 쇼크 20종</span>
         </button>
-        <button id="btnTabTeacherStabilizer" onclick="switchTeacherTab('stabilizer')" class="flex-1 py-1.5 rounded-xl transition flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-800 cursor-pointer"><i class="fa-solid fa-shield-halved"></i><span>🛡️ 시장 안정장치</span></button>
+        <button id="btnTabTeacherStabilizer" onclick="switchTeacherTab('stabilizer')" class="flex-1 py-1.5 rounded-xl transition flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-800 cursor-pointer">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>🛡️ 시장 안정장치</span>
+        </button>
       </div>
 
-      <!-- 탭 1: 학생 관리 및 랭킹 패널 -->
+      <!-- 탭 1: 참여자 관리 및 랭킹 패널 -->
       <div id="panelTeacherRanking" class="flex-1 min-h-0 border border-slate-200 rounded-2xl overflow-hidden flex flex-col bg-white">
         <div class="px-4 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between flex-shrink-0">
-          <span class="text-xs font-black text-slate-800">실시간 학급 학생 명단 및 수익률 현황</span>
+          <span class="text-xs font-black text-slate-800">실시간 참여자 명단 및 수익률 현황</span>
           <div class="flex items-center gap-1">
             <button id="btnRankingViewStudents" onclick="toggleTeacherBannedView(false)" class="px-2.5 py-1 rounded-lg text-xs font-black transition cursor-pointer bg-indigo-600 text-white">
-              참여 학생 (<span id="teacherStudentTabCount">0</span>)
+              참여 인원 (<span id="teacherStudentTabCount">0</span>)
             </button>
             <button id="btnRankingViewBanned" onclick="toggleTeacherBannedView(true)" class="px-2.5 py-1 rounded-lg text-xs font-black transition cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200">
               강퇴 목록 (<span id="teacherBannedTabCount">0</span>)
@@ -485,7 +538,7 @@
             <thead class="bg-slate-50 text-[11px] font-bold text-slate-500 sticky top-0 border-b border-slate-200 z-10">
               <tr id="teacherTableHeaderRow">
                 <th class="py-2 px-3">순위</th>
-                <th class="py-2 px-3">학번</th>
+                <th class="py-2 px-3">학번/번호</th>
                 <th class="py-2 px-3">이름</th>
                 <th class="py-2 px-3 text-right">총 평가자산</th>
                 <th class="py-2 px-3 text-right">수익률</th>
@@ -500,12 +553,9 @@
 
       <!-- 탭 2: 업종/종목별 호재·악재 패널 -->
       <div id="panelTeacherSector" class="hidden flex-1 min-h-0 overflow-y-auto space-y-3 p-3 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col">
-        <!-- 특정 개별 종목 직접 호재/악재 발동 -->
         <div class="p-3 bg-white rounded-2xl border border-indigo-200 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-3 flex-shrink-0">
           <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-black flex-shrink-0">
-              🎯
-            </div>
+            <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-black flex-shrink-0">🎯</div>
             <div>
               <div class="text-xs font-black text-slate-800">개별 특정 종목 직접 호재 / 악재 발동 (100대 기업)</div>
               <div class="text-[11px] text-slate-500 font-medium">원하는 종목을 선택하고 교사가 변동률을 직접 입력하여 호재·악재를 발동합니다. (최대 ±30%)</div>
@@ -515,7 +565,7 @@
             <select id="teacherStockSelect" class="bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-black text-slate-800 focus:outline-none focus:border-indigo-500 max-w-[200px]"></select>
             <div class="flex items-center gap-1 bg-slate-50 border border-slate-300 rounded-xl px-2 py-1.5">
               <span class="text-[10px] font-black text-slate-500">변동률</span>
-              <input id="teacherCatalystRate" type="number" min="1" max="30" step="1" value="15" class="w-14 bg-transparent text-center text-xs font-black text-slate-800 focus:outline-none" title="호재·악재 변동률 입력 (1~30%)">
+              <input id="teacherCatalystRate" type="number" min="1" max="30" step="1" value="15" class="w-14 bg-transparent text-center text-xs font-black text-slate-800 focus:outline-none">
               <span class="text-xs font-black text-slate-500">%</span>
             </div>
             <button onclick="triggerStockDirectCatalyst(true)" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-black shadow-xs transition active:scale-95 flex items-center gap-1 cursor-pointer">
@@ -529,7 +579,6 @@
           </div>
         </div>
 
-        <!-- 업종 선택 칩 -->
         <div class="space-y-1 pb-2 border-b border-slate-200 flex-shrink-0">
           <span class="text-xs font-black text-slate-700">업종/산업군 선택 (소속 기업 전체 일괄 적용):</span>
           <div id="teacherSectorChips" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5 pt-1"></div>
@@ -537,20 +586,18 @@
 
         <div id="teacherSelectedSectorBanner" class="p-2.5 rounded-xl bg-indigo-50/80 border border-indigo-200 flex items-center justify-between text-xs shadow-2xs flex-shrink-0"></div>
 
-        <!-- 업종 호재 4종 -->
         <div class="space-y-1.5">
           <div class="flex items-center gap-1.5 text-xs font-black text-rose-700">
             <i class="fa-solid fa-arrow-trend-up text-rose-600"></i>
-            <span id="labelSectorGood">업종 호재 4종 (소속 종목 일제히 상승)</span>
+            <span id="labelSectorGood">업종 호재 4종</span>
           </div>
           <div id="gridSectorGood" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
         </div>
 
-        <!-- 업종 악재 4종 -->
         <div class="space-y-1.5 pt-2 border-t border-slate-200">
           <div class="flex items-center gap-1.5 text-xs font-black text-blue-700">
             <i class="fa-solid fa-arrow-trend-down text-blue-600"></i>
-            <span id="labelSectorBad">업종 악재 4종 (소속 종목 일제히 하락)</span>
+            <span id="labelSectorBad">업종 악재 4종</span>
           </div>
           <div id="gridSectorBad" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
         </div>
@@ -567,7 +614,7 @@
             <div class="flex items-center gap-2">
               <div class="flex items-center gap-1 bg-white border border-rose-200 rounded-xl px-2 py-1.5">
                 <span class="text-[10px] font-black text-slate-500">변동률</span>
-                <input id="teacherMacroRate" type="number" min="1" max="30" step="1" value="15" class="w-14 bg-transparent text-center text-xs font-black text-slate-800 focus:outline-none" title="거시경제 쇼크 변동률 입력 (1~30%)">
+                <input id="teacherMacroRate" type="number" min="1" max="30" step="1" value="15" class="w-14 bg-transparent text-center text-xs font-black text-slate-800 focus:outline-none">
                 <span class="text-xs font-black text-slate-500">%</span>
               </div>
             </div>
@@ -590,10 +637,27 @@
       <!-- 탭 4: 시장 안정장치 -->
       <div id="panelTeacherStabilizer" class="hidden flex-1 min-h-0 overflow-y-auto space-y-3 p-3 bg-slate-50 rounded-2xl border border-slate-200">
         <div class="grid md:grid-cols-2 gap-3">
-          <div class="rounded-2xl border border-rose-200 bg-white overflow-hidden"><div class="px-4 py-3 bg-rose-50 flex justify-between"><b class="text-sm text-rose-900">서킷브레이커</b><span class="text-[10px] font-black text-rose-600">시장 전체 일시 중단</span></div><div class="p-4 text-xs"><p>KOSPI가 급격하게 하락하면 <b>시장 전체 거래를 잠시 멈춥니다.</b></p><div class="grid grid-cols-3 gap-2 mt-3 text-center font-black"><div class="p-2 rounded-xl bg-slate-50">1단계<br><span class="text-rose-600">-8%</span></div><div class="p-2 rounded-xl bg-slate-50">2단계<br><span class="text-rose-600">-15%</span></div><div class="p-2 rounded-xl bg-slate-50">3단계<br><span class="text-rose-600">-20%</span></div></div><p class="mt-3 text-[11px] text-slate-400">모의시장에서는 학생 거래와 자동 시세 변동이 중지됩니다.</p></div></div>
+          <div class="rounded-2xl border border-rose-200 bg-white overflow-hidden">
+            <div class="px-4 py-3 bg-rose-50 flex justify-between"><b class="text-sm text-rose-900">서킷브레이커</b><span class="text-[10px] font-black text-rose-600">시장 전체 일시 중단</span></div>
+            <div class="p-4 text-xs">
+              <p>KOSPI가 급격하게 하락하면 <b>시장 전체 거래를 잠시 멈춥니다.</b></p>
+              <div class="grid grid-cols-3 gap-2 mt-3 text-center font-black">
+                <div class="p-2 rounded-xl bg-slate-50">1단계<br><span class="text-rose-600">-8%</span></div>
+                <div class="p-2 rounded-xl bg-slate-50">2단계<br><span class="text-rose-600">-15%</span></div>
+                <div class="p-2 rounded-xl bg-slate-50">3단계<br><span class="text-rose-600">-20%</span></div>
+              </div>
+              <p class="mt-3 text-[11px] text-slate-400">모의시장에서는 거래와 자동 시세 변동이 일시 중지됩니다.</p>
+            </div>
+          </div>
         </div>
-        <div class="rounded-2xl bg-indigo-50 border border-indigo-100 p-3 text-xs"><b class="text-indigo-900">한 줄로 기억하기</b><div class="bg-white rounded-xl p-2.5 mt-2 font-bold text-rose-700">서킷브레이커 → 시장 전체를 잠시 멈춤</div></div>
-        <div class="rounded-2xl border border-slate-200 bg-white p-3"><div class="flex justify-between mb-2"><b class="text-xs">교사 관제 버튼</b><span class="text-[10px] text-slate-400">직접 발동 가능</span></div><div class="grid grid-cols-3 gap-2"><button onclick="teacherForceCircuitBreaker(1)" title="KOSPI -8% 하락 상황" class="py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-black cursor-pointer">서킷브레이커 1단계</button><button onclick="teacherForceCircuitBreaker(2)" title="KOSPI -15% 하락 상황" class="py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-black cursor-pointer">서킷브레이커 2단계</button><button onclick="teacherForceCircuitBreaker(3)" title="KOSPI -20% 하락 상황" class="py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-black cursor-pointer">서킷브레이커 3단계</button></div></div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-3">
+          <div class="flex justify-between mb-2"><b class="text-xs">교사 관제 버튼</b><span class="text-[10px] text-slate-400">직접 발동 가능</span></div>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="teacherForceCircuitBreaker(1)" class="py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-black cursor-pointer">서킷브레이커 1단계</button>
+            <button onclick="teacherForceCircuitBreaker(2)" class="py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-black cursor-pointer">서킷브레이커 2단계</button>
+            <button onclick="teacherForceCircuitBreaker(3)" class="py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-black cursor-pointer">서킷브레이커 3단계</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -616,7 +680,7 @@
       <div class="w-full bg-indigo-50/60 p-2.5 rounded-2xl border border-indigo-100">
         <div class="flex items-center gap-1.5 mb-2">
           <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span class="text-xs font-black text-indigo-950">학생 접속 주소</span>
+          <span class="text-xs font-black text-indigo-950">참여자 접속 주소</span>
         </div>
         <div class="p-2 rounded-xl bg-white border border-indigo-200">
           <div class="text-[11px] font-black text-indigo-700">GitHub Pages</div>
@@ -641,7 +705,6 @@
           <div id="qrcodeSingleContainer" class="p-2 bg-white rounded-xl shadow-xs min-h-[190px] min-w-[190px] flex items-center justify-center"></div>
           <button id="qrCopyButton" onclick="copyQRUrl()" class="mt-2 w-full max-w-xs px-2 py-1 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg text-[11px] font-black text-slate-700 cursor-pointer">GitHub 주소 복사</button>
         </div>
-        <div class="mt-2 text-[10px] font-bold text-slate-500">학생은 GitHub Pages 주소로 접속합니다.</div>
         <div class="mt-2 w-full bg-slate-50 p-2 rounded-xl border border-slate-200 text-left">
           <div id="qrFullUrlText" class="text-[10px] font-mono font-bold text-indigo-700 break-all select-all"></div>
         </div>
@@ -677,7 +740,7 @@
           <button id="btnNewsFilterGood" onclick="setNewsFilter('GOOD')" class="px-2.5 py-1 rounded-lg text-xs font-black bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">호재 ▲ (<span id="countNewsGood">0</span>)</button>
           <button id="btnNewsFilterBad" onclick="setNewsFilter('BAD')" class="px-2.5 py-1 rounded-lg text-xs font-black bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">악재 ▼ (<span id="countNewsBad">0</span>)</button>
         </div>
-        <div class="relative w-44">
+        <div class="relative w-36 sm:w-44">
           <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2 text-slate-400 text-xs"></i>
           <input id="newsSearchInput" oninput="handleNewsSearch(this.value)" type="text" placeholder="기사/종목 검색" class="w-full pl-7 pr-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold focus:outline-none focus:border-indigo-500">
         </div>
@@ -703,7 +766,6 @@
 
       <div class="flex-1 min-h-0 overflow-y-auto py-3 space-y-3">
         <h2 id="articleTitle" class="text-base md:text-lg font-black text-slate-900 leading-snug tracking-tight"></h2>
-        
         <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
           <div class="flex items-center gap-2">
             <span id="articleStockIcon" class="text-xl">📱</span>
@@ -712,9 +774,7 @@
           </div>
           <span id="articleStockPrice" class="font-mono font-black text-rose-600 text-xs">284,000원 (+2.71%)</span>
         </div>
-
         <div id="articleBody" class="text-xs font-medium text-slate-700 leading-relaxed space-y-2 whitespace-pre-line"></div>
-
         <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs text-amber-900 space-y-1">
           <div class="font-black flex items-center gap-1 text-amber-800">
             <i class="fa-solid fa-lightbulb"></i> 증권가 애널리스트 코멘트
@@ -1099,7 +1159,6 @@
     const myClientId = 'user_' + Math.random().toString(36).substring(2, 9) + '_' + Date.now();
     let SEED_MONEY = 10000000;
 
-    // 코스피 모의 지수
     const KOSPI_INITIAL = 6853.89;
     let kospiValue = KOSPI_INITIAL;
     let kospiBase = KOSPI_INITIAL;
@@ -1107,21 +1166,18 @@
     let kospiRate = 0;
     let kospiSecondsToNext = 30;
 
-    // 모의시장 안정장치 상태
     let circuitBreakerStage = 0;
     let circuitBreakerTriggeredAt = 0;
     let circuitBreakerConditionSince = 0;
     let circuitBreakerTimer = null;
 
-    // 동시접속 부하 방지용 쓰로틀링/배치 큐 상태
+    // 60명 동시 매매 시 수급 패킷 병합 버퍼 및 UI 렌더링 최적화
     const ORDER_IMPACT_MAX_PCT = 2.0;
     const ORDER_IMPACT_VALUE_BASE = 10000000;
     const orderFlowByStock = {};
-    let pendingOrderFlowBroadcast = false;
-    let lastFullRoomSyncAt = 0;
-    let fullRoomSyncTimer = null;
+    let pendingOrderFlowUpdates = {};
+    let orderFlowBroadcastTimer = null;
     let uiRefreshScheduled = false;
-    let teacherTableRefreshScheduled = false;
 
     function scheduleUiRefresh() {
       if (uiRefreshScheduled) return;
@@ -1131,47 +1187,6 @@
         selectStock(selectedStockId);
         updateAssets();
       });
-    }
-
-    function scheduleTeacherTableRefresh() {
-      if (teacherTableRefreshScheduled) return;
-      teacherTableRefreshScheduled = true;
-      setTimeout(() => {
-        teacherTableRefreshScheduled = false;
-        updateTeacherRankingTable();
-      }, 300);
-    }
-
-    function broadcastFullRoomSyncThrottled() {
-      if (!isTeacherMode) return;
-      const now = Date.now();
-      const sendSnapshot = () => {
-        lastFullRoomSyncAt = Date.now();
-        fullRoomSyncTimer = null;
-        broadcastMsg('FULL_ROOM_SYNC', {
-          marketState,
-          marketSeconds,
-          marketConfigMinutes,
-          seedMoney: SEED_MONEY,
-          kospi: { value: kospiValue, diff: kospiDiff, rate: kospiRate, secondsToNext: kospiSecondsToNext },
-          newsHistory: allNewsHistory.slice(0, 20),
-          // 초기 동기화 패킷 경량화: 최근 45틱만 전송 (패킷 크기 85% 절감)
-          stocks: ALL_STOCKS.map(s => ({
-            id: s.id,
-            price: s.price,
-            diff: s.diff,
-            rate: s.rate,
-            history: s.history.slice(-45)
-          }))
-        });
-      };
-
-      // 1.5초 이내 다수 동시 입장 시 1회로 병합 발송하여 MQTT 브로커 트래픽 폭증 방지
-      if (now - lastFullRoomSyncAt >= 1500) {
-        sendSnapshot();
-      } else if (!fullRoomSyncTimer) {
-        fullRoomSyncTimer = setTimeout(sendSnapshot, 1500 - (now - lastFullRoomSyncAt));
-      }
     }
 
     function applyOrderFlowImpact(stock, side, qty, executionPrice, broadcast = true) {
@@ -1197,59 +1212,27 @@
       kospiRate = Number(((kospiDiff / kospiBase) * 100).toFixed(2));
       updateKospiDisplay();
 
-      // 다수 동시 주문 시 350ms 단위로 묶어서 브로드캐스트 (패킷 폭주 방지)
-      if (broadcast && !pendingOrderFlowBroadcast) {
-        pendingOrderFlowBroadcast = true;
-        setTimeout(() => {
-          pendingOrderFlowBroadcast = false;
-          const updatedTicks = ALL_STOCKS.map(s => ({ id: s.id, p: s.price, d: s.diff, r: s.rate }));
-          broadcastMsg('KOSPI_TICK', {
-            value: kospiValue,
-            diff: kospiDiff,
-            rate: kospiRate,
-            moveRate: 0,
-            ticks: updatedTicks
-          });
-        }, 350);
+      if (broadcast) {
+        // 350ms 동안 들어온 주문을 묶어서 1번에 브로드캐스트하여 60명 동시 주문 부하 방지
+        pendingOrderFlowUpdates[stock.id] = { id: stock.id, p: stock.price, d: stock.diff, r: stock.rate };
+        if (!orderFlowBroadcastTimer) {
+          orderFlowBroadcastTimer = setTimeout(() => {
+            orderFlowBroadcastTimer = null;
+            const batch = Object.values(pendingOrderFlowUpdates);
+            pendingOrderFlowUpdates = {};
+            if (batch.length > 0) {
+              broadcastMsg('ORDER_FLOW_BATCH', {
+                updates: batch,
+                kospi: { value: kospiValue, diff: kospiDiff, rate: kospiRate }
+              }, false, 0);
+            }
+          }, 350);
+        }
       }
       return signedPct;
     }
 
-    function applyTeacherKospiMove(percent) {
-      if (!isTeacherMode || !Number.isFinite(percent) || percent === 0) return;
-      const factor = 1 + percent / 100;
-      kospiValue = Math.max(1000, Number((kospiValue * factor).toFixed(2)));
-      kospiDiff = Number((kospiValue - kospiBase).toFixed(2));
-      kospiRate = Number(((kospiDiff / kospiBase) * 100).toFixed(2));
-      const ticks = [];
-      ALL_STOCKS.forEach(s => {
-        s.price = applyKrxPriceLimit(s, s.price * factor);
-        s.diff = s.price - s.base;
-        s.rate = Number(((s.diff / s.base) * 100).toFixed(2));
-        s.history.push(s.price);
-        if (s.history.length > 300) s.history.shift();
-        ticks.push({ id: s.id, p: s.price, d: s.diff, r: s.rate });
-      });
-      updateKospiDisplay();
-      const kospiInput = document.getElementById('teacherKospiInput');
-      if (kospiInput) kospiInput.value = kospiValue.toFixed(2);
-      checkMarketStabilizers();
-      scheduleUiRefresh();
-      broadcastMsg('KOSPI_TICK', { value: kospiValue, diff: kospiDiff, rate: kospiRate, moveRate: percent, ticks });
-    }
-
-    function teacherAdjustKospi(percent) { applyTeacherKospiMove(Number(percent)); }
-    function teacherSetKospi() {
-      if (!isTeacherMode) return;
-      const input = document.getElementById('teacherKospiInput');
-      const target = Number(input?.value);
-      if (!Number.isFinite(target) || target < 1000) return;
-      const percent = ((target - kospiValue) / kospiValue) * 100;
-      applyTeacherKospiMove(percent);
-    }
-
     function getSimCbMs() { return Math.max(2000, Math.round(marketConfigMinutes * 2000)); }
-    function getSimConditionMs() { return Math.max(1000, Math.round(marketConfigMinutes * 1000)); }
 
     function showMarketAlert(kind, title, message, durationMs) {
       const el = document.getElementById('marketAlertModal');
@@ -1266,12 +1249,6 @@
       el.classList.remove('hidden');
       clearTimeout(window.marketAlertHideTimer);
       window.marketAlertHideTimer = setTimeout(() => el.classList.add('hidden'), durationMs);
-    }
-
-    function closeMarketAlert() {
-      if (!isTeacherMode && circuitBreakerTriggeredAt) return;
-      const el = document.getElementById('marketAlertModal');
-      if (el) el.classList.add('hidden');
     }
 
     function triggerCircuitBreaker(stage, rate, force = false) {
@@ -1332,11 +1309,19 @@
     function updateKospiDisplay() {
       const valueEl = document.getElementById('kospiValue');
       const changeEl = document.getElementById('kospiChange');
-      if (!valueEl || !changeEl) return;
       const isUp = kospiDiff >= 0;
-      valueEl.textContent = kospiValue.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      changeEl.textContent = `${isUp ? '+' : ''}${kospiDiff.toFixed(2)} (${isUp ? '+' : ''}${kospiRate.toFixed(2)}%)`;
-      changeEl.className = `text-[9px] font-black num-font ${isUp ? 'text-rose-400' : 'text-blue-400'}`;
+      if (valueEl && changeEl) {
+        valueEl.textContent = kospiValue.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        changeEl.textContent = `${isUp ? '+' : ''}${kospiDiff.toFixed(2)} (${isUp ? '+' : ''}${kospiRate.toFixed(2)}%)`;
+        changeEl.className = `text-[9px] font-black num-font ${isUp ? 'text-rose-400' : 'text-blue-400'}`;
+      }
+      const mobVal = document.getElementById('mobileKospiValue');
+      const mobRate = document.getElementById('mobileKospiRate');
+      if (mobVal && mobRate) {
+        mobVal.textContent = kospiValue.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        mobRate.textContent = `${isUp ? '+' : ''}${kospiRate.toFixed(2)}%`;
+        mobRate.className = `text-[10px] font-black num-font ${isUp ? 'text-rose-400' : 'text-blue-400'}`;
+      }
     }
 
     function applyKospiMove() {
@@ -1390,8 +1375,67 @@
     let currentNewsFilter = 'ALL';
     let newsSearchQuery = '';
     let currentCenterTab = 'chart';
+    let currentMobileTab = 'stocks';
 
-    // 차트 상태 변수
+    // 접속 기기(크롬북/PC vs 스마트폰) 자동 감지 및 레이아웃 동기화
+    function syncResponsiveViewport() {
+      const mobileNow = window.innerWidth < 768;
+      const secStocks = document.getElementById('mobileSectionStocks');
+      const secChart = document.getElementById('mobileSectionChart');
+      const secOrder = document.getElementById('mobileSectionOrder');
+      if (!secStocks || !secChart || !secOrder) return;
+
+      if (!mobileNow) {
+        // 크롬북 / PC 화면: 3단 전체 대시보드 자동 복원
+        secStocks.classList.remove('hidden');
+        secChart.classList.remove('hidden');
+        secChart.classList.add('flex');
+        secOrder.classList.remove('hidden');
+        secOrder.classList.add('flex');
+        requestAnimationFrame(() => drawChart());
+      } else {
+        // 스마트폰 화면: 현재 선택된 모바일 탭 화면으로 자동 정렬
+        switchMobileTab(currentMobileTab, false);
+      }
+    }
+
+    function switchMobileTab(tab, scrollTop = true) {
+      currentMobileTab = tab;
+      const secStocks = document.getElementById('mobileSectionStocks');
+      const secChart = document.getElementById('mobileSectionChart');
+      const secOrder = document.getElementById('mobileSectionOrder');
+      const btnStocks = document.getElementById('btnMobTabStocks');
+      const btnChart = document.getElementById('btnMobTabChart');
+      const btnOrder = document.getElementById('btnMobTabOrder');
+      if (!secStocks || !secChart || !secOrder) return;
+
+      if (window.innerWidth < 768) {
+        secStocks.classList.toggle('hidden', tab !== 'stocks');
+        secChart.classList.toggle('hidden', tab !== 'chart');
+        secChart.classList.toggle('flex', tab === 'chart');
+        secOrder.classList.toggle('hidden', tab !== 'order');
+        secOrder.classList.toggle('flex', tab === 'order');
+      }
+
+      const activeCls = 'flex flex-col items-center justify-center gap-0.5 text-indigo-600 font-black text-[11px] bg-indigo-50/50 cursor-pointer';
+      const inactiveCls = 'flex flex-col items-center justify-center gap-0.5 text-slate-500 font-bold text-[11px] cursor-pointer';
+      if (btnStocks) btnStocks.className = tab === 'stocks' ? activeCls : inactiveCls;
+      if (btnChart) btnChart.className = tab === 'chart' ? activeCls : inactiveCls;
+      if (btnOrder) btnOrder.className = tab === 'order' ? activeCls : inactiveCls;
+
+      if (scrollTop) window.scrollTo({ top: 0, behavior: 'instant' });
+      if (tab === 'chart' && currentCenterTab === 'chart') {
+        requestAnimationFrame(() => drawChart());
+      }
+    }
+
+    function handleStockItemClick(id) {
+      selectStock(id);
+      if (window.innerWidth < 768) {
+        switchMobileTab('chart');
+      }
+    }
+
     let chartHistoryOffset = 0;
     let chartWindowSize = 35;
     let isDraggingChart = false;
@@ -1404,8 +1448,14 @@
     let mqttSubscribed = false;
     let mqttRetryTimer = null;
     let mqttPendingPackets = [];
+    let fullSyncBatchTimer = null;
+    let teacherRankingRenderTimer = null;
 
     window.onload = function() {
+      syncResponsiveViewport();
+      window.addEventListener('resize', syncResponsiveViewport);
+      window.addEventListener('orientationchange', () => setTimeout(syncResponsiveViewport, 150));
+
       const p = new URLSearchParams(window.location.search);
       const roomParam = p.get('room');
       if (roomParam) selectedClass = roomParam.trim();
@@ -1764,6 +1814,9 @@
         selectStock(currentViewingArticle.stockId);
         closeArticleModal();
         closeNewsHistoryModal();
+        if (window.innerWidth < 768) {
+          switchMobileTab('order');
+        }
       }
     }
 
@@ -1785,7 +1838,7 @@
     let lastNewsCycleTime = 0;
 
     function initTimers() {
-      // 1. 주가 틱 타이머 (교사 마스터만 계산하여 브로드캐스트)
+      // 1. 주가 틱 타이머 (QoS 0 경량 전송)
       setInterval(() => {
         if (!isTeacherMode) return;
         if (marketState !== 'ACTIVE') return;
@@ -1809,12 +1862,12 @@
         }
 
         scheduleUiRefresh();
-        broadcastMsg('MARKET_TICKS', { ticks: updates });
-      }, 1800);
+        broadcastMsg('MARKET_TICKS', { ticks: updates }, false, 0);
+      }, 2000);
 
       // 2. 코스피 변동
       const scheduleNextKospiTick = () => {
-        const delay = Math.floor(Math.random() * 10001) + 10000;
+        const delay = Math.floor(Math.random() * 10001) + 12000;
         kospiSecondsToNext = Math.round(delay / 1000);
         setTimeout(() => {
           if (isTeacherMode && marketState === 'ACTIVE') {
@@ -1827,7 +1880,7 @@
               rate: kospiRate,
               moveRate: result.moveRate,
               ticks: result.ticks
-            });
+            }, false, 0);
           }
           scheduleNextKospiTick();
         }, delay);
@@ -1841,17 +1894,17 @@
           if (marketSeconds > 0) {
             marketSeconds--;
             updateTimerDisplay();
-            broadcastMsg('TIMER_TICK', { seconds: marketSeconds, state: marketState });
+            broadcastMsg('TIMER_TICK', { seconds: marketSeconds, state: marketState }, false, 0);
 
             const nowTime = Date.now();
-            if (nowTime - lastNewsCycleTime >= 10000) {
+            if (nowTime - lastNewsCycleTime >= 12000) {
               lastNewsCycleTime = nowTime;
               generateLiveStockNews();
             }
           } else {
             marketState = 'CLOSED';
             updateTimerDisplay();
-            broadcastMsg('TIMER_TICK', { seconds: 0, state: 'CLOSED' });
+            broadcastMsg('TIMER_TICK', { seconds: 0, state: 'CLOSED' }, true, 1);
             showMarketClosedModal();
           }
         }
@@ -1879,8 +1932,8 @@
 
       if (!isTeacherMode) {
         setTimeout(() => {
-          broadcastMsg('REQUEST_SYNC', { clientId: myClientId });
-        }, 500);
+          broadcastMsg('REQUEST_SYNC', { clientId: myClientId }, false, 0);
+        }, 400 + Math.floor(Math.random() * 600));
       }
     }
 
@@ -1893,8 +1946,8 @@
       els.forEach(el => {
         el.textContent = text;
         el.className = ok
-          ? 'text-[10px] font-black text-emerald-600'
-          : 'text-[10px] font-black text-amber-600';
+          ? 'hidden sm:inline text-[10px] font-black text-emerald-600 ml-1'
+          : 'hidden sm:inline text-[10px] font-black text-amber-600 ml-1';
       });
     }
 
@@ -1902,11 +1955,11 @@
       if (!mqttClient || !mqttClient.connected || !mqttSubscribed) return;
       if (!mqttPendingPackets.length) return;
       const queue = mqttPendingPackets.splice(0);
-      queue.forEach(packet => {
+      queue.forEach(item => {
         try {
-          mqttClient.publish(getMqttTopic(), JSON.stringify(packet), { qos: 0, retain: false });
+          mqttClient.publish(getMqttTopic(), JSON.stringify(item.packet), { qos: item.qos, retain: false });
         } catch (e) {
-          mqttPendingPackets.unshift(packet);
+          mqttPendingPackets.unshift(item);
         }
       });
     }
@@ -1916,7 +1969,7 @@
       mqttRetryTimer = setTimeout(() => {
         mqttRetryTimer = null;
         initMqtt();
-      }, 3000);
+      }, 2500 + Math.floor(Math.random() * 1500));
     }
 
     function initMqtt() {
@@ -1956,8 +2009,9 @@
             flushMqttPendingPackets();
             if (!isTeacherMode && student.name) {
               setTimeout(() => {
-                broadcastMsg('STUDENT_JOIN', { student: { ...student }, joinedAt: Date.now() });
-              }, 150);
+                broadcastMsg('STUDENT_JOIN', { student: { ...student }, joinedAt: Date.now() }, false, 1);
+                broadcastMsg('REQUEST_SYNC', { clientId: myClientId }, false, 0);
+              }, 150 + Math.floor(Math.random() * 400));
             }
           });
         });
@@ -1971,67 +2025,97 @@
           mqttConnecting = false;
           mqttSubscribed = false;
           const msg = err && err.message ? err.message : '연결 오류';
-          setMqttStatus('실시간 오류 · ' + msg.substring(0, 28), false);
+          setMqttStatus('실시간 오류 · ' + msg.substring(0, 24), false);
         });
 
         mqttClient.on('close', () => {
           mqttConnecting = false;
           mqttSubscribed = false;
-          setMqttStatus('실시간 연결 끊김 · 재연결 중…', false);
+          setMqttStatus('재연결 중…', false);
           scheduleMqttRetry();
         });
       } catch (e) {
         mqttConnecting = false;
         mqttSubscribed = false;
         const msg = e && e.message ? e.message : '연결 실패';
-        setMqttStatus('실시간 오류 · ' + msg.substring(0, 28), false);
+        setMqttStatus('실시간 오류 · ' + msg.substring(0, 24), false);
         scheduleMqttRetry();
       }
     }
 
-    function broadcastMsg(type, payload) {
+    // 60명 동시접속 트래픽 최적화 전송 함수
+    function broadcastMsg(type, payload, useLocalStorage = true, qos = 1) {
       const packet = { type, payload, senderId: myClientId, timestamp: Date.now() };
       try { if (channel) channel.postMessage(packet); } catch (e) {}
-      // 고빈도 틱 데이터는 localStorage 직렬화 생략으로 메인 스레드 부하 방지
-      if (type !== 'MARKET_TICKS' && type !== 'TIMER_TICK') {
+      if (useLocalStorage) {
         try { localStorage.setItem('krx_sync_' + selectedClass, JSON.stringify(packet)); } catch (e) {}
       }
-      // 중요 이벤트는 QoS 1, 일반 실시간 틱은 QoS 0으로 브로커 부하 최소화
-      const qos = (type === 'MARKET_TICKS' || type === 'TIMER_TICK' || type === 'KOSPI_TICK') ? 0 : 1;
       if (mqttClient && mqttClient.connected && mqttSubscribed) {
         try {
           mqttClient.publish(getMqttTopic(), JSON.stringify(packet), { qos, retain: false });
           return;
         } catch (e) {}
       }
-      mqttPendingPackets.push(packet);
-      if (mqttPendingPackets.length > 50) mqttPendingPackets.shift();
+      if (qos === 1) {
+        mqttPendingPackets.push({ packet, qos });
+        if (mqttPendingPackets.length > 60) mqttPendingPackets.shift();
+      }
+    }
+
+    // 60명 동시 입장 시 스냅샷 패킷 병합 전송 (1.5초 디바운스 + 최근 45틱 경량화)
+    function scheduleBatchRoomSync() {
+      if (!isTeacherMode || fullSyncBatchTimer) return;
+      fullSyncBatchTimer = setTimeout(() => {
+        fullSyncBatchTimer = null;
+        broadcastMsg('FULL_ROOM_SYNC', {
+          marketState,
+          marketSeconds,
+          marketConfigMinutes,
+          seedMoney: SEED_MONEY,
+          kospi: { value: kospiValue, diff: kospiDiff, rate: kospiRate, secondsToNext: kospiSecondsToNext },
+          newsHistory: allNewsHistory.slice(0, 15),
+          stocks: ALL_STOCKS.map(s => ({
+            id: s.id,
+            price: s.price,
+            diff: s.diff,
+            rate: s.rate,
+            history: s.history.slice(-45)
+          }))
+        }, false, 0);
+      }, 1500);
+    }
+
+    function scheduleTeacherRankingRender() {
+      if (teacherRankingRenderTimer) return;
+      teacherRankingRenderTimer = setTimeout(() => {
+        teacherRankingRenderTimer = null;
+        updateTeacherRankingTable();
+      }, 500);
     }
 
     function showStudentJoinNotice(std) {
-      const name = std?.name || '학생';
+      const name = std?.name || '참여자';
       const classNum = std?.classNum ? `${std.classNum}반` : selectedClass;
       let el = document.getElementById('studentJoinNotice');
       if (!el) {
         el = document.createElement('div');
         el.id = 'studentJoinNotice';
-        el.className = 'fixed top-16 right-4 z-[120] w-[min(360px,calc(100vw-2rem))] bg-white border border-emerald-200 shadow-2xl rounded-2xl p-3 flex items-start gap-3 cursor-pointer';
+        el.className = 'fixed top-16 right-4 z-[120] w-[min(320px,calc(100vw-2rem))] bg-white border border-emerald-200 shadow-2xl rounded-2xl p-3 flex items-start gap-3 cursor-pointer';
         document.body.appendChild(el);
       }
       el.innerHTML = `
-        <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
+        <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
           <i class="fa-solid fa-user-plus"></i>
         </div>
         <div class="min-w-0 flex-1">
-          <div class="text-xs font-black text-emerald-700">학생 입장 알림</div>
-          <div class="text-sm font-black text-slate-900 truncate">${name}</div>
-          <div class="text-[11px] text-slate-500">${classNum} 학생이 입장했습니다.</div>
+          <div class="text-[11px] font-black text-emerald-700">신규 입장 알림</div>
+          <div class="text-xs font-black text-slate-900 truncate">${name} (${classNum})</div>
         </div>
         <button type="button" class="text-slate-400 hover:text-slate-700 text-xs" onclick="this.closest('#studentJoinNotice')?.remove()">
           <i class="fa-solid fa-xmark"></i>
         </button>`;
       clearTimeout(window.__studentJoinNoticeTimer);
-      window.__studentJoinNoticeTimer = setTimeout(() => { if (el) el.remove(); }, 3500);
+      window.__studentJoinNoticeTimer = setTimeout(() => { if (el) el.remove(); }, 3000);
     }
 
     function handleIncomingMessage(packet) {
@@ -2086,7 +2170,24 @@
           const curStock = ALL_STOCKS.find(st => st.id === selectedStockId);
           if (curStock) chartHistoryOffset = Math.min(curStock.history.length - 10, chartHistoryOffset + 1);
         }
-
+        scheduleUiRefresh();
+      } else if (type === 'ORDER_FLOW_BATCH' && Array.isArray(payload?.updates)) {
+        payload.updates.forEach(u => {
+          const s = ALL_STOCKS.find(st => st.id === u.id);
+          if (s) {
+            s.price = applyKrxPriceLimit(s, Number(u.p));
+            s.diff = Number(u.d ?? (s.price - s.base));
+            s.rate = Number(u.r ?? ((s.diff / s.base) * 100));
+            s.history.push(s.price);
+            if (s.history.length > 300) s.history.shift();
+          }
+        });
+        if (payload.kospi) {
+          kospiValue = Number(payload.kospi.value ?? kospiValue);
+          kospiDiff = Number(payload.kospi.diff ?? kospiDiff);
+          kospiRate = Number(payload.kospi.rate ?? kospiRate);
+          updateKospiDisplay();
+        }
         scheduleUiRefresh();
       } else if (type === 'ORDER_FLOW_IMPACT' && payload?.stock) {
         const s = ALL_STOCKS.find(st => st.id === payload.stock.id);
@@ -2191,14 +2292,14 @@
             scheduleUiRefresh();
           }
         }
-        scheduleTeacherTableRefresh();
+        scheduleTeacherRankingRender();
 
         if (type === 'STUDENT_JOIN' && isTeacherMode) {
           showStudentJoinNotice(std);
-          broadcastFullRoomSyncThrottled();
+          scheduleBatchRoomSync();
         }
       } else if (type === 'REQUEST_SYNC' && isTeacherMode) {
-        broadcastFullRoomSyncThrottled();
+        scheduleBatchRoomSync();
       } else if (type === 'FULL_ROOM_SYNC' && !isTeacherMode && payload) {
         marketState = payload.marketState;
         marketSeconds = payload.marketSeconds;
@@ -2242,7 +2343,7 @@
           window.location.reload();
         }
         classroomStudents = classroomStudents.filter(s => s.id !== payload.student.id);
-        scheduleTeacherTableRefresh();
+        scheduleTeacherRankingRender();
       }
     }
 
@@ -2324,6 +2425,7 @@
       const canvas = document.getElementById('stockCanvas');
       if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
       const dpr = window.devicePixelRatio || 1;
       canvas.width = rect.width * dpr;
       canvas.height = rect.height * dpr;
@@ -2499,6 +2601,7 @@
         const newQty = cur.qty + qty;
         const newAvg = Math.round((cur.avgPrice * cur.qty + cost) / newQty);
         student.portfolio[s.id] = { qty: newQty, avgPrice: newAvg };
+        alertMessage(`${s.name} ${qty}주 매수 체결!`);
       } else {
         const cur = student.portfolio[s.id];
         if (!cur || cur.qty < qty) {
@@ -2508,6 +2611,7 @@
         student.cash += cost;
         cur.qty -= qty;
         if (cur.qty <= 0) delete student.portfolio[s.id];
+        alertMessage(`${s.name} ${qty}주 매도 체결!`);
       }
 
       student.tradeCount = (student.tradeCount || 0) + 1;
@@ -2517,7 +2621,7 @@
 
       const trade = { stockId: s.id, side: type, qty, price: s.price, value: cost, tradeId: `trade_${Date.now()}_${Math.random().toString(36).slice(2,7)}` };
       if (!isTeacherMode && student.name) {
-        broadcastMsg('STUDENT_UPDATE', { student, trade });
+        broadcastMsg('STUDENT_UPDATE', { student, trade }, true, 1);
       } else if (isTeacherMode) {
         applyOrderFlowImpact(s, type, qty, s.price);
         scheduleUiRefresh();
@@ -2538,6 +2642,14 @@
       const el = document.getElementById('headerTotalRate');
       el.textContent = `${isUp ? '+' : ''}${student.profitRate}%`;
       el.className = `text-xs font-black num-font ${isUp ? 'text-rose-600' : 'text-blue-600'}`;
+
+      const mobAsset = document.getElementById('mobileTotalAsset');
+      const mobRate = document.getElementById('mobileTotalRate');
+      if (mobAsset) mobAsset.textContent = `${student.totalAsset.toLocaleString()}원`;
+      if (mobRate) {
+        mobRate.textContent = `${isUp ? '+' : ''}${student.profitRate}%`;
+        mobRate.className = `px-1.5 py-0.5 rounded-md text-[11px] font-black num-font ${isUp ? 'bg-rose-50 text-rose-600' : 'bg-blue-50 text-blue-600'}`;
+      }
 
       renderPortfolio();
     }
@@ -2604,6 +2716,16 @@
       rEl.textContent = `${isUp ? '+' : ''}${s.diff.toLocaleString()} (${isUp ? '+' : ''}${s.rate}%)`;
       rEl.className = `text-xs md:text-sm font-black num-font ${isUp ? 'text-rose-600' : 'text-blue-600'}`;
 
+      const mobIcon = document.getElementById('mobileSelectedIcon');
+      const mobName = document.getElementById('mobileSelectedName');
+      const mobPrice = document.getElementById('mobileSelectedPrice');
+      if (mobIcon) mobIcon.textContent = s.icon;
+      if (mobName) mobName.textContent = s.name;
+      if (mobPrice) {
+        mobPrice.textContent = `${s.price.toLocaleString()}원 (${isUp ? '+' : ''}${s.rate}%)`;
+        mobPrice.className = `text-xs font-black num-font flex-shrink-0 ${isUp ? 'text-rose-600' : 'text-blue-600'}`;
+      }
+
       renderStockList();
       calculateOrderTotal();
 
@@ -2649,7 +2771,7 @@
         const isSel = s.id === selectedStockId;
         const isUp = s.diff >= 0;
         return `
-          <div onclick="selectStock('${s.id}')" class="px-3 py-2 flex items-center justify-between cursor-pointer transition ${isSel ? 'bg-indigo-50/90 border-l-4 border-indigo-600' : 'hover:bg-slate-50'}">
+          <div onclick="handleStockItemClick('${s.id}')" class="px-3 py-2.5 md:py-2 flex items-center justify-between cursor-pointer transition ${isSel ? 'bg-indigo-50/90 border-l-4 border-indigo-600' : 'hover:bg-slate-50'}">
             <div class="flex items-center gap-2 min-w-0 pr-1">
               <span class="text-base flex-shrink-0">${s.icon}</span>
               <div class="min-w-0">
@@ -2680,10 +2802,10 @@
       const btnR = document.getElementById('btnTabTeacherRanking');
       const btnSector = document.getElementById('btnTabTeacherSector');
       const btnM = document.getElementById('btnTabTeacherMacro');
+      const btnS = document.getElementById('btnTabTeacherStabilizer');
 
       btnR.className = tab === 'ranking' ? 'flex-1 py-1.5 rounded-xl transition flex items-center justify-center gap-1.5 bg-white text-indigo-700 shadow-2xs cursor-pointer' : 'flex-1 py-1.5 rounded-xl transition flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-800 cursor-pointer';
       btnSector.className = tab === 'sector' ? 'flex-1 py-1.5 rounded-xl transition flex items-center justify-center gap-1.5 bg-white text-indigo-700 shadow-2xs cursor-pointer' : 'flex-1 py-1.5 rounded-xl transition flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-800 cursor-pointer';
-      const btnS = document.getElementById('btnTabTeacherStabilizer');
       btnS.className = tab === 'stabilizer' ? 'flex-1 py-1.5 rounded-xl transition flex items-center justify-center gap-1.5 bg-white text-indigo-700 shadow-2xs cursor-pointer' : 'flex-1 py-1.5 rounded-xl transition flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-800 cursor-pointer';
       btnM.className = tab === 'macro' ? 'flex-1 py-1.5 rounded-xl transition flex items-center justify-center gap-1.5 bg-white text-indigo-700 shadow-2xs cursor-pointer' : 'flex-1 py-1.5 rounded-xl transition flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-800 cursor-pointer';
 
@@ -2992,8 +3114,6 @@
       kospiRate = 0;
       Object.keys(orderFlowByStock).forEach(k => delete orderFlowByStock[k]);
       updateKospiDisplay();
-      const kospiInput = document.getElementById('teacherKospiInput');
-      if (kospiInput) kospiInput.value = KOSPI_INITIAL.toFixed(2);
       circuitBreakerStage = 0;
       circuitBreakerTriggeredAt = 0;
       circuitBreakerConditionSince = 0;
@@ -3059,16 +3179,16 @@
       if (stat && dot) {
         if (marketState === 'ACTIVE') {
           stat.textContent = '정규장 거래중';
-          dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-ping';
+          dot.className = 'w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 animate-ping';
         } else if (marketState === 'PAUSED') {
           stat.textContent = '일시정지';
-          dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+          dot.className = 'w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-500';
         } else if (marketState === 'CLOSED') {
           stat.textContent = '정규장 마감';
-          dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+          dot.className = 'w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-rose-500';
         } else {
           stat.textContent = '개장 대기';
-          dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+          dot.className = 'w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-500 animate-pulse';
         }
       }
     }
@@ -3106,7 +3226,7 @@
       if (show) {
         isTeacherMode = true;
         document.getElementById('roleBadge').textContent = '교사 관제자';
-        document.getElementById('roleBadge').className = 'px-1.5 py-0.5 rounded text-[11px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200';
+        document.getElementById('roleBadge').className = 'px-1 sm:px-1.5 py-0.5 rounded text-[10px] sm:text-[11px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 flex-shrink-0';
         const qrBtn = document.getElementById('headerQRBtn');
         if (qrBtn) qrBtn.classList.remove('hidden');
         updateTeacherRankingTable();
@@ -3119,9 +3239,9 @@
       student.name = '선생님 (교사)';
       student.id = 'teacher_admin';
       document.getElementById('headerStudentName').textContent = '선생님 (교사)';
-      document.getElementById('headerStudentClass').textContent = '실시간 관제자 (평가제외)';
+      document.getElementById('headerStudentClass').textContent = '실시간 관제자';
       document.getElementById('roleBadge').textContent = '교사 관제자';
-      document.getElementById('roleBadge').className = 'px-1.5 py-0.5 rounded text-[11px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200';
+      document.getElementById('roleBadge').className = 'px-1 sm:px-1.5 py-0.5 rounded text-[10px] sm:text-[11px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 flex-shrink-0';
 
       const qrBtn = document.getElementById('headerQRBtn');
       if (qrBtn) qrBtn.classList.remove('hidden');
@@ -3159,6 +3279,12 @@
 
       initMqtt();
       renderStockList();
+
+      if (!isTeacherMode) {
+        setTimeout(() => {
+          broadcastMsg('REQUEST_SYNC', { clientId: myClientId }, false, 0);
+        }, 300);
+      }
     }
 
     function handleLoginSubmit(e) {
@@ -3170,7 +3296,7 @@
 
       const newId = `std_${c}_${n}_${encodeURIComponent(name)}`;
       if (bannedStudents.some(b => b.id === newId)) {
-        alertMessage('강퇴 처리된 계정입니다. 선생님께 문의하세요.');
+        alertMessage('강퇴 처리된 계정입니다. 진행자에게 문의하세요.');
         return;
       }
 
@@ -3196,8 +3322,8 @@
       else classroomStudents.push({ ...student });
       updateTeacherRankingTable();
 
-      // 중복 요청을 줄이고 입장 패킷 1회만 전송 (교사 측에서 자동 동기화 응답)
-      broadcastMsg('STUDENT_JOIN', { student: { ...student }, joinedAt: Date.now() });
+      broadcastMsg('STUDENT_JOIN', { student: { ...student }, joinedAt: Date.now() }, true, 1);
+      broadcastMsg('REQUEST_SYNC', { clientId: myClientId }, false, 0);
 
       if (!mqttClient || !mqttClient.connected) {
         initMqtt();
@@ -3218,7 +3344,7 @@
       if (headerRow) {
         if (showBanned) {
           headerRow.innerHTML = `
-            <th class="py-2 px-3">학번</th>
+            <th class="py-2 px-3">학번/번호</th>
             <th class="py-2 px-3">이름</th>
             <th class="py-2 px-3">강퇴 시각</th>
             <th class="py-2 px-3" colspan="3">강퇴 사유</th>
@@ -3227,7 +3353,7 @@
         } else {
           headerRow.innerHTML = `
             <th class="py-2 px-3">순위</th>
-            <th class="py-2 px-3">학번</th>
+            <th class="py-2 px-3">학번/번호</th>
             <th class="py-2 px-3">이름</th>
             <th class="py-2 px-3 text-right">총 평가자산</th>
             <th class="py-2 px-3 text-right">수익률</th>
@@ -3240,7 +3366,7 @@
     }
 
     function kickStudent(id, name, classNum, studentNum) {
-      const reason = '교사 조치 (강퇴)';
+      const reason = '진행자 조치 (강퇴)';
       const now = new Date();
       const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
       const bannedInfo = { id, name, classNum, studentNum, reason, time: timeStr };
@@ -3281,9 +3407,9 @@
       const subtitle = document.getElementById('teacherStudentListSubtitle');
       if (!body) return;
       const validStudents = classroomStudents.filter(s => s.name !== '선생님 (교사)' && !s.id?.startsWith('teacher_')).slice().sort((a,b) => (Number(a.classNum)-Number(b.classNum)) || (Number(a.studentNum)-Number(b.studentNum)) || String(a.name).localeCompare(String(b.name), 'ko'));
-      if (subtitle) subtitle.textContent = `현재 참여 중인 학생 ${validStudents.length}명`;
+      if (subtitle) subtitle.textContent = `현재 참여 중인 인원 ${validStudents.length}명`;
       if (!validStudents.length) {
-        body.innerHTML = '<div class="py-10 text-center text-slate-400"><i class="fa-solid fa-user-group text-3xl text-slate-300 mb-3"></i><div class="text-sm font-black text-slate-600">현재 참여 중인 학생이 없습니다.</div><div class="text-[11px] text-slate-400 mt-1">학생이 QR코드로 입장하면 이곳에 표시됩니다.</div></div>';
+        body.innerHTML = '<div class="py-10 text-center text-slate-400"><i class="fa-solid fa-user-group text-3xl text-slate-300 mb-3"></i><div class="text-sm font-black text-slate-600">현재 참여 중인 인원이 없습니다.</div><div class="text-[11px] text-slate-400 mt-1">QR코드로 입장하면 이곳에 표시됩니다.</div></div>';
         return;
       }
       body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${validStudents.map((s,idx) => `<div class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200"><div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-black flex-shrink-0">${idx+1}</div><div class="min-w-0 flex-1"><div class="text-xs font-black text-slate-900 truncate">${escapeTeacherStudentText(s.name)}</div><div class="text-[10px] text-slate-500 font-mono mt-0.5">3-${escapeTeacherStudentText(s.classNum)}-${escapeTeacherStudentText(s.studentNum)}</div></div><div class="text-[10px] font-bold text-emerald-600 whitespace-nowrap">참여 중</div></div>`).join('')}</div>`;
@@ -3313,7 +3439,7 @@
             <tr>
               <td colspan="7" class="py-12 text-center text-slate-400">
                 <i class="fa-solid fa-user-check text-2xl text-slate-300 mb-2"></i>
-                <div class="text-xs font-black text-slate-600">강퇴된 학생이 없습니다.</div>
+                <div class="text-xs font-black text-slate-600">강퇴된 계정이 없습니다.</div>
               </td>
             </tr>
           `;
@@ -3341,9 +3467,9 @@
                 <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 text-lg">
                   <i class="fa-solid fa-users"></i>
                 </div>
-                <div class="text-xs font-black text-slate-700">현재 접속한 학생이 없습니다.</div>
+                <div class="text-xs font-black text-slate-700">현재 접속한 참여자가 없습니다.</div>
                 <div class="text-[11px] text-slate-400 max-w-xs leading-normal">
-                  선생님은 시장 관제자로서 학생 명단 및 랭킹에서 자동 제외됩니다.
+                  진행자는 시장 관제자로서 참여 명단 및 랭킹에서 자동 제외됩니다.
                 </div>
                 <button onclick="openQRModal()" class="mt-2 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-xs transition cursor-pointer flex items-center gap-1.5">
                   <i class="fa-solid fa-qrcode"></i>
@@ -3402,9 +3528,9 @@
     }
 
     function selectQRClass(cls) {
-      selectedClass = cls;
+      switchClassRoom(cls);
       openQRModal();
-      document.getElementById('headerRoomBadge').textContent = cls + ' QR코드';
+      document.getElementById('headerRoomBadge').textContent = cls + ' QR';
     }
 
     function toggleQRModal(show) {
@@ -3491,7 +3617,7 @@
       const url = urls.github;
       if (!url) return;
       if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(url).then(() => alertMessage('GitHub 학생 접속 URL이 클립보드에 복사되었습니다.')).catch(() => fallbackCopyQRUrl(url));
+        navigator.clipboard.writeText(url).then(() => alertMessage('접속 URL이 클립보드에 복사되었습니다.')).catch(() => fallbackCopyQRUrl(url));
       } else {
         fallbackCopyQRUrl(url);
       }
@@ -3506,22 +3632,23 @@
       ta.select();
       try { document.execCommand('copy'); } catch (e) {}
       ta.remove();
-      alertMessage('학생 접속 URL이 클립보드에 복사되었습니다.');
+      alertMessage('접속 URL이 클립보드에 복사되었습니다.');
     }
 
     function alertMessage(msg) {
       const toast = document.createElement('div');
-      toast.className = 'fixed bottom-4 right-4 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-2xl z-[100] flex items-center gap-2 border border-slate-700 animate-bounce';
+      toast.className = 'fixed bottom-16 md:bottom-4 right-4 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-2xl z-[100] flex items-center gap-2 border border-slate-700 animate-bounce';
       toast.innerHTML = `<i class="fa-solid fa-circle-info text-indigo-400"></i><span>${msg}</span>`;
       document.body.appendChild(toast);
-      setTimeout(() => { toast.remove(); }, 3000);
+      setTimeout(() => { toast.remove(); }, 2500);
     }
   </script>
 
+  <!-- QR코드 전자칠판 크게 보기 모달 -->
   <div id="qrBigViewModal" class="hidden fixed inset-0 z-[100] bg-slate-950/95 flex flex-col items-center justify-center p-6" onclick="if(event.target===this) closeQRBigView()">
     <div class="absolute top-5 left-6 text-white">
       <div id="qrBigTitle" class="text-2xl md:text-3xl font-black">KRX 모의주식 입장 QR</div>
-      <div class="text-sm md:text-base text-slate-300 mt-1">학생 휴대폰으로 QR코드를 스캔하세요.</div>
+      <div class="text-sm md:text-base text-slate-300 mt-1">휴대폰 카메라로 QR코드를 스캔하세요.</div>
     </div>
     <button onclick="closeQRBigView()" class="absolute top-5 right-6 w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 text-white text-2xl cursor-pointer">
       <i class="fa-solid fa-xmark"></i>
@@ -3530,12 +3657,17 @@
     <div class="mt-6 text-white/80 text-sm">ESC 또는 닫기 버튼으로 돌아가기</div>
   </div>
 
-  <!-- 교사 모드 참여 학생 명단 -->
+  <!-- 교사 모드 참여 인원 명단 -->
   <div id="teacherStudentListModal" class="hidden fixed inset-0 z-[90] bg-slate-950/50 backdrop-blur-[2px] flex items-center justify-center p-4" onclick="if(event.target===this) closeTeacherStudentList()">
     <div class="w-full max-w-md max-h-[80vh] bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
       <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-        <div><div class="text-base font-black text-slate-900">참여 학생 명단</div><div id="teacherStudentListSubtitle" class="text-[11px] text-slate-500 font-medium mt-0.5">현재 참여 중인 학생 0명</div></div>
-        <button type="button" onclick="closeTeacherStudentList()" class="w-8 h-8 rounded-xl hover:bg-slate-200 text-slate-500 hover:text-slate-800 cursor-pointer flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        <div>
+          <div class="text-base font-black text-slate-900">참여 인원 명단</div>
+          <div id="teacherStudentListSubtitle" class="text-[11px] text-slate-500 font-medium mt-0.5">현재 참여 중인 인원 0명</div>
+        </div>
+        <button type="button" onclick="closeTeacherStudentList()" class="w-8 h-8 rounded-xl hover:bg-slate-200 text-slate-500 hover:text-slate-800 cursor-pointer flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
       <div id="teacherStudentListBody" class="p-4 overflow-y-auto"></div>
     </div>
