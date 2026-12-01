@@ -100,6 +100,12 @@
         </div>
       </button>
 
+      <!-- 학생 로그아웃 버튼 (로그인 후 노출) -->
+      <button id="headerLogoutBtn" onclick="openLogoutModal()" title="로그아웃 (계좌 퇴장)" class="hidden px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] sm:text-xs font-black flex items-center gap-1 transition cursor-pointer flex-shrink-0">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span class="hidden sm:inline">로그아웃</span>
+      </button>
+
       <div class="hidden sm:flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1">
         <div class="text-right">
           <div class="text-[10px] font-bold text-slate-400">총 자산</div>
@@ -399,6 +405,27 @@
           <span>계좌 개설 및 시장 입장</span>
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- 로그아웃 확인 모달 -->
+  <div id="logoutConfirmModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-xs w-full p-5 text-center">
+      <div class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 mx-auto flex items-center justify-center text-lg font-black mb-2.5">
+        <i class="fa-solid fa-right-from-bracket"></i>
+      </div>
+      <h3 class="text-sm font-black text-slate-900">모의주식에서 로그아웃할까요?</h3>
+      <p class="text-xs font-medium text-slate-500 mt-1 mb-4 leading-relaxed">
+        로그아웃하면 현재 보유 주식과 수익률 기록이 초기화되고 시장에서 퇴장합니다.
+      </p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="closeLogoutModal()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs transition cursor-pointer">
+          취소
+        </button>
+        <button type="button" onclick="confirmStudentLogout()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs shadow-sm transition cursor-pointer">
+          로그아웃 (나가기)
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1480,6 +1507,12 @@
       initTimers();
       initKeyboardShortcuts();
       updateTeacherRankingTable();
+
+      window.addEventListener('beforeunload', () => {
+        if (!isTeacherMode && student.id) {
+          broadcastMsg('STUDENT_LEAVE', { studentId: student.id, classNum: student.classNum }, false, 0);
+        }
+      });
     };
 
     function switchCenterTab(tab) {
@@ -2297,6 +2330,11 @@
         if (type === 'STUDENT_JOIN' && isTeacherMode) {
           showStudentJoinNotice(std);
           scheduleBatchRoomSync();
+        }
+      } else if (type === 'STUDENT_LEAVE' && payload?.studentId) {
+        if (String(payload.classNum) === String(parseInt(selectedClass, 10))) {
+          classroomStudents = classroomStudents.filter(s => s.id !== payload.studentId);
+          scheduleTeacherRankingRender();
         }
       } else if (type === 'REQUEST_SYNC' && isTeacherMode) {
         scheduleBatchRoomSync();
@@ -3236,6 +3274,8 @@
     function enterTeacherDirectly() {
       isTeacherMode = true;
       document.getElementById('loginModal').classList.add('hidden');
+      const logoutBtn = document.getElementById('headerLogoutBtn');
+      if (logoutBtn) logoutBtn.classList.add('hidden');
       student.name = '선생님 (교사)';
       student.id = 'teacher_admin';
       document.getElementById('headerStudentName').textContent = '선생님 (교사)';
@@ -3255,35 +3295,58 @@
       document.getElementById('loginModal').classList.remove('hidden');
     }
 
-    function switchClassRoom(newClass) {
-      const nextClass = String(newClass || '').trim() || '1반';
-      if (selectedClass === nextClass) return;
+    function openLogoutModal() {
+      if (isTeacherMode || !student.name) return;
+      document.getElementById('logoutConfirmModal').classList.remove('hidden');
+    }
 
-      try { if (channel) channel.close(); } catch (e) {}
-      channel = null;
-      try {
-        if (mqttClient && mqttClient.connected) mqttClient.end(true);
-      } catch (e) {}
-      mqttClient = null;
-      mqttSubscribed = false;
-      mqttPendingPackets = [];
-      clearTimeout(mqttRetryTimer);
-      mqttRetryTimer = null;
+    function closeLogoutModal() {
+      document.getElementById('logoutConfirmModal').classList.add('hidden');
+    }
 
-      selectedClass = nextClass;
+    function confirmStudentLogout() {
+      closeLogoutModal();
+      if (isTeacherMode) return;
 
-      try {
-        channel = new BroadcastChannel('krx_room_' + selectedClass);
-        channel.onmessage = (e) => handleIncomingMessage(e.data);
-      } catch (e) {}
+      const leavingId = student.id;
+      const leavingClass = student.classNum;
+      const leavingName = student.name;
 
-      initMqtt();
-      renderStockList();
+      // 교사 관제 및 참여자 명단에서 즉시 제거되도록 퇴장 패킷 전송
+      if (leavingId) {
+        broadcastMsg('STUDENT_LEAVE', { studentId: leavingId, classNum: leavingClass }, true, 1);
+        classroomStudents = classroomStudents.filter(s => s.id !== leavingId);
+        updateTeacherRankingTable();
+      }
 
-      if (!isTeacherMode) {
-        setTimeout(() => {
-          broadcastMsg('REQUEST_SYNC', { clientId: myClientId }, false, 0);
-        }, 300);
+      // 학생 계정 및 포트폴리오 완전 초기화
+      student = {
+        id: '',
+        name: '',
+        classNum: 1,
+        studentNum: 1,
+        cash: SEED_MONEY,
+        totalAsset: SEED_MONEY,
+        profitRate: 0,
+        portfolio: {},
+        tradeCount: 0
+      };
+
+      document.getElementById('headerStudentName').textContent = '로그인 대기';
+      document.getElementById('headerStudentClass').textContent = '계좌 미개설';
+      const logoutBtn = document.getElementById('headerLogoutBtn');
+      if (logoutBtn) logoutBtn.classList.add('hidden');
+
+      const nameInput = document.getElementById('inputName');
+      if (nameInput) nameInput.value = '';
+
+      updateAssets();
+      calculateOrderTotal();
+      renderPortfolio();
+      openLoginModal();
+
+      if (leavingName) {
+        alertMessage(`${leavingName}님, 로그아웃되어 시장에서 퇴장했습니다.`);
       }
     }
 
@@ -3315,6 +3378,8 @@
       document.getElementById('headerStudentName').textContent = name;
       document.getElementById('headerStudentClass').textContent = `3학년 ${c}반 ${n}번`;
       document.getElementById('loginModal').classList.add('hidden');
+      const logoutBtn = document.getElementById('headerLogoutBtn');
+      if (logoutBtn) logoutBtn.classList.remove('hidden');
       updateAssets();
 
       const idx = classroomStudents.findIndex(s => s.id === newId);
