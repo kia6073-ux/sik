@@ -375,20 +375,20 @@
       </div>
       <h3 class="text-base font-black text-slate-900 tracking-tight">모의투자 계좌 개설</h3>
       <p class="text-xs font-medium text-slate-500 mt-1 mb-4">학급(그룹)과 번호, 이름을 입력하고 시장에 참여하세요.</p>
-      <form onsubmit="handleLoginSubmit(event)" class="space-y-3.5 text-left">
+      <form id="loginForm" onsubmit="handleLoginSubmit(event); return false;" class="space-y-3.5 text-left">
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">학급 (반)</label>
             <div class="flex items-center gap-1">
               <span class="text-xs font-black text-slate-700">3학년</span>
-              <input id="inputClass" type="number" min="1" max="20" value="1" required class="flex-1 px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-black text-center focus:outline-none focus:border-indigo-500">
+              <input id="inputClass" type="number" min="1" max="99" value="1" required class="flex-1 px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-black text-center focus:outline-none focus:border-indigo-500">
               <span class="text-xs font-black text-slate-700">반</span>
             </div>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">번호</label>
             <div class="flex items-center gap-1">
-              <input id="inputNumber" type="number" min="1" max="99" value="1" required class="flex-1 px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-black text-center focus:outline-none focus:border-indigo-500">
+              <input id="inputNumber" type="number" min="1" max="999" value="1" required class="flex-1 px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-black text-center focus:outline-none focus:border-indigo-500">
               <span class="text-xs font-black text-slate-700">번</span>
             </div>
           </div>
@@ -401,7 +401,7 @@
           <span class="text-xs font-black text-indigo-950">초기 투자금</span>
           <span id="loginSeedDisplay" class="text-xs font-black text-indigo-700 num-font bg-white px-2.5 py-1 rounded-xl border border-indigo-200">10,000,000원</span>
         </div>
-        <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-black text-xs shadow-md transition active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer">
+        <button type="submit" onclick="handleLoginSubmit(event)" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-black text-xs shadow-md transition active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer">
           <span>계좌 개설 및 시장 입장</span>
         </button>
       </form>
@@ -3384,48 +3384,74 @@
     }
 
     function handleLoginSubmit(e) {
-      e.preventDefault();
-      const c = parseInt(document.getElementById('inputClass').value, 10) || 1;
-      const n = parseInt(document.getElementById('inputNumber').value, 10) || 1;
-      const name = document.getElementById('inputName').value.trim();
-      if (!name) return;
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      try {
+        const classInput = document.getElementById('inputClass');
+        const numInput = document.getElementById('inputNumber');
+        const nameInput = document.getElementById('inputName');
 
-      const newId = `std_${c}_${n}_${encodeURIComponent(name)}`;
-      if (bannedStudents.some(b => b.id === newId)) {
-        alertMessage('강퇴 처리된 계정입니다. 진행자에게 문의하세요.');
-        return;
+        const c = Math.max(1, parseInt(classInput ? classInput.value : '1', 10) || 1);
+        const n = Math.max(1, parseInt(numInput ? numInput.value : '1', 10) || 1);
+        const name = (nameInput ? nameInput.value : '').trim();
+
+        if (!name) {
+          alertMessage('이름을 입력해 주세요.');
+          if (nameInput) nameInput.focus();
+          return false;
+        }
+
+        const newId = `std_${c}_${n}_${encodeURIComponent(name)}`;
+        if (bannedStudents.some(b => b.id === newId)) {
+          alertMessage('강퇴 처리된 계정입니다. 진행자에게 문의하세요.');
+          return false;
+        }
+
+        isTeacherMode = false;
+        const roleBadge = document.getElementById('roleBadge');
+        if (roleBadge) {
+          roleBadge.textContent = '학생용';
+          roleBadge.className = 'px-1 sm:px-1.5 py-0.5 rounded text-[10px] sm:text-[11px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 flex-shrink-0';
+        }
+        const qrBtn = document.getElementById('headerQRBtn');
+        if (qrBtn) qrBtn.classList.add('hidden');
+
+        switchClassRoom(`${c}반`);
+
+        student.id = newId;
+        student.classNum = c;
+        student.studentNum = n;
+        student.name = name;
+        student.cash = SEED_MONEY;
+        student.totalAsset = SEED_MONEY;
+        student.profitRate = 0;
+        student.portfolio = {};
+        student.tradeCount = 0;
+
+        document.getElementById('headerStudentName').textContent = name;
+        document.getElementById('headerStudentClass').textContent = `3학년 ${c}반 ${n}번`;
+        document.getElementById('loginModal').classList.add('hidden');
+        const logoutBtn = document.getElementById('headerLogoutBtn');
+        if (logoutBtn) logoutBtn.classList.remove('hidden');
+
+        updateAssets();
+        calculateOrderTotal();
+
+        const idx = classroomStudents.findIndex(s => s.id === newId);
+        if (idx >= 0) classroomStudents[idx] = { ...student };
+        else classroomStudents.push({ ...student });
+        updateTeacherRankingTable();
+
+        broadcastMsg('STUDENT_JOIN', { student: { ...student }, joinedAt: Date.now() }, true, 1);
+        broadcastMsg('REQUEST_SYNC', { clientId: myClientId }, false, 0);
+
+        if (!mqttClient || !mqttClient.connected) {
+          initMqtt();
+        }
+      } catch (err) {
+        console.error('로그인 처리 오류:', err);
+        document.getElementById('loginModal').classList.add('hidden');
       }
-
-      switchClassRoom(`${c}반`);
-
-      student.id = newId;
-      student.classNum = c;
-      student.studentNum = n;
-      student.name = name;
-      student.cash = SEED_MONEY;
-      student.totalAsset = SEED_MONEY;
-      student.profitRate = 0;
-      student.portfolio = {};
-      student.tradeCount = 0;
-
-      document.getElementById('headerStudentName').textContent = name;
-      document.getElementById('headerStudentClass').textContent = `3학년 ${c}반 ${n}번`;
-      document.getElementById('loginModal').classList.add('hidden');
-      const logoutBtn = document.getElementById('headerLogoutBtn');
-      if (logoutBtn) logoutBtn.classList.remove('hidden');
-      updateAssets();
-
-      const idx = classroomStudents.findIndex(s => s.id === newId);
-      if (idx >= 0) classroomStudents[idx] = { ...student };
-      else classroomStudents.push({ ...student });
-      updateTeacherRankingTable();
-
-      broadcastMsg('STUDENT_JOIN', { student: { ...student }, joinedAt: Date.now() }, true, 1);
-      broadcastMsg('REQUEST_SYNC', { clientId: myClientId }, false, 0);
-
-      if (!mqttClient || !mqttClient.connected) {
-        initMqtt();
-      }
+      return false;
     }
 
     function toggleTeacherBannedView(showBanned) {
