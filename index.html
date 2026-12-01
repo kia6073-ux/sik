@@ -35,7 +35,7 @@
   <!-- 상단 글로벌 헤더 -->
   <header class="h-12 bg-white border-b border-slate-200 px-3 flex items-center justify-between flex-shrink-0 z-20 shadow-xs">
     <div class="flex items-center gap-2">
-      <div onclick="handleSecretTeacherTrigger()" title="실전 모의주식 (교사는 5회 클릭 또는 Ctrl+3)" class="w-8 h-8 rounded-lg bg-gradient-to-tr from-rose-500 to-indigo-600 flex items-center justify-center text-white shadow-xs text-sm font-black cursor-pointer select-none">
+      <div onclick="handleSecretTeacherTrigger()" title="실전 모의주식 (교사는 5회 클릭 또는 Ctrl+1)" class="w-8 h-8 rounded-lg bg-gradient-to-tr from-rose-500 to-indigo-600 flex items-center justify-center text-white shadow-xs text-sm font-black cursor-pointer select-none">
         <i class="fa-solid fa-chart-line"></i>
       </div>
       <div>
@@ -48,9 +48,6 @@
       <button id="headerQRBtn" onclick="openQRModal()" class="hidden ml-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-black border border-indigo-200 flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
         <i class="fa-solid fa-qrcode"></i>
         <span id="headerRoomBadge">1반 QR코드</span>
-      </button>
-      <button id="mqttTestBtn" onclick="runMqttConnectionTest()" class="hidden ml-1 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-black border border-amber-200 items-center gap-1.5 shadow-2xs transition cursor-pointer">
-        <i class="fa-solid fa-plug-circle-check"></i><span>MQTT 연결 테스트</span>
       </button>
     </div>
 
@@ -96,9 +93,6 @@
           <div id="headerStudentClass" class="text-[10px] font-bold text-indigo-600">계좌 미개설</div>
         </div>
       </button>
-      <button id="studentLogoutBtn" type="button" onclick="logoutStudent()" class="hidden px-2.5 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-black whitespace-nowrap" title="로그아웃">
-        <i class="fa-solid fa-right-from-bracket mr-1"></i>로그아웃
-      </button>
 
       <div class="hidden sm:flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1">
         <div class="text-right">
@@ -142,7 +136,7 @@
       <div class="p-2 border-b border-slate-100 flex flex-col gap-1.5 bg-slate-50/70 flex-shrink-0">
         <div class="flex items-center justify-between">
           <span class="text-xs font-black text-slate-800">대표 종목 탐색</span>
-          <span id="stockCountBadge" class="text-[11px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full">200개사</span>
+          <span id="stockCountBadge" class="text-[11px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full">100개사</span>
         </div>
         <div id="categoryContainer" class="flex flex-wrap gap-1 py-0.5 max-h-14 overflow-y-auto no-scrollbar"></div>
         <div class="relative">
@@ -170,7 +164,6 @@
               <span id="detailRate" class="text-xs md:text-sm font-black text-rose-600 num-font">+7,500 (+2.71%)</span>
             </div>
           </div>
-
         </div>
         <p id="detailDesc" class="text-xs font-medium text-slate-700 bg-slate-50 p-2 rounded-xl border border-slate-100 leading-snug truncate">
           갤럭시 스마트폰, DRAM, 초고성능 HBM 메모리를 만드는 한국 시가총액 1위 대표 기업입니다.
@@ -332,7 +325,7 @@
             <label class="block text-xs font-bold text-slate-600 mb-1">학급 (반)</label>
             <div class="flex items-center gap-1">
               <span class="text-xs font-black text-slate-700">3학년</span>
-              <input id="inputClass" type="number" min="1" max="11" value="1" required class="flex-1 px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-black text-center focus:outline-none focus:border-indigo-500">
+              <input id="inputClass" type="number" min="1" max="20" value="1" required class="flex-1 px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-black text-center focus:outline-none focus:border-indigo-500">
               <span class="text-xs font-black text-slate-700">반</span>
             </div>
           </div>
@@ -370,7 +363,7 @@
           <div>
             <div class="flex items-center gap-2">
               <h3 class="text-base font-black text-slate-900">교사용 실시간 관제 센터 (마스터)</h3>
-              <span class="px-2 py-0.5 rounded text-[11px] font-black bg-rose-50 text-rose-700 border border-rose-200">단축키: Ctrl + 3</span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-black bg-rose-50 text-rose-700 border border-rose-200">단축키: Ctrl + 1</span>
             </div>
             <p class="text-xs text-slate-500 font-medium">1~60분 시간 설정, 반별 QR코드 입장, 거시경제 쇼크 20종, 종목별 호재·악재 제어</p>
           </div>
@@ -398,9 +391,6 @@
             </button>
             <button onclick="teacherGiveSubsidy(500000)" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black shadow-xs transition flex items-center gap-1.5 cursor-pointer">
               <i class="fa-solid fa-hand-holding-dollar"></i> <span>전원 지원금 (+50만)</span>
-            </button>
-            <button type="button" onclick="openLoadTestModal()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-black shadow-xs transition flex items-center gap-1.5 cursor-pointer">
-              <i class="fa-solid fa-gauge-high"></i> <span>부하 테스트</span>
             </button>
           </div>
           <div class="text-xs font-bold text-slate-500">
@@ -460,7 +450,7 @@
         </div>
       </div>
 
-      <!-- 네비게이션 탭 3종 -->
+      <!-- 네비게이션 탭 4종 -->
       <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-2xl border border-slate-200 text-xs font-black flex-shrink-0 mb-2">
         <button id="btnTabTeacherRanking" onclick="switchTeacherTab('ranking')" class="flex-1 py-1.5 rounded-xl transition flex items-center justify-center gap-1.5 bg-white text-indigo-700 shadow-2xs cursor-pointer">
           <i class="fa-solid fa-users"></i>
@@ -517,7 +507,7 @@
               🎯
             </div>
             <div>
-              <div class="text-xs font-black text-slate-800">개별 특정 종목 직접 호재 / 악재 발동 (200대 기업)</div>
+              <div class="text-xs font-black text-slate-800">개별 특정 종목 직접 호재 / 악재 발동 (100대 기업)</div>
               <div class="text-[11px] text-slate-500 font-medium">원하는 종목을 선택하고 교사가 변동률을 직접 입력하여 호재·악재를 발동합니다. (최대 ±30%)</div>
             </div>
           </div>
@@ -596,19 +586,19 @@
           <div id="gridBadShocks" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
         </div>
       </div>
+
+      <!-- 탭 4: 시장 안정장치 -->
       <div id="panelTeacherStabilizer" class="hidden flex-1 min-h-0 overflow-y-auto space-y-3 p-3 bg-slate-50 rounded-2xl border border-slate-200">
-        
         <div class="grid md:grid-cols-2 gap-3">
           <div class="rounded-2xl border border-rose-200 bg-white overflow-hidden"><div class="px-4 py-3 bg-rose-50 flex justify-between"><b class="text-sm text-rose-900">서킷브레이커</b><span class="text-[10px] font-black text-rose-600">시장 전체 일시 중단</span></div><div class="p-4 text-xs"><p>KOSPI가 급격하게 하락하면 <b>시장 전체 거래를 잠시 멈춥니다.</b></p><div class="grid grid-cols-3 gap-2 mt-3 text-center font-black"><div class="p-2 rounded-xl bg-slate-50">1단계<br><span class="text-rose-600">-8%</span></div><div class="p-2 rounded-xl bg-slate-50">2단계<br><span class="text-rose-600">-15%</span></div><div class="p-2 rounded-xl bg-slate-50">3단계<br><span class="text-rose-600">-20%</span></div></div><p class="mt-3 text-[11px] text-slate-400">모의시장에서는 학생 거래와 자동 시세 변동이 중지됩니다.</p></div></div>
         </div>
         <div class="rounded-2xl bg-indigo-50 border border-indigo-100 p-3 text-xs"><b class="text-indigo-900">한 줄로 기억하기</b><div class="bg-white rounded-xl p-2.5 mt-2 font-bold text-rose-700">서킷브레이커 → 시장 전체를 잠시 멈춤</div></div>
-        <div class="rounded-2xl border border-slate-200 bg-white p-3"><div class="flex justify-between mb-2"><b class="text-xs">교사 관제 버튼</b><span class="text-[10px] text-slate-400">직접 발동 가능</span></div><div class="grid grid-cols-3 gap-2"><button onclick="teacherForceCircuitBreaker(1)" title="KOSPI -8% 하락 상황" class="py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-black">서킷브레이커 1단계</button><button onclick="teacherForceCircuitBreaker(2)" title="KOSPI -15% 하락 상황" class="py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-black">서킷브레이커 2단계</button><button onclick="teacherForceCircuitBreaker(3)" title="KOSPI -20% 하락 상황" class="py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-black">서킷브레이커 3단계</button></div></div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-3"><div class="flex justify-between mb-2"><b class="text-xs">교사 관제 버튼</b><span class="text-[10px] text-slate-400">직접 발동 가능</span></div><div class="grid grid-cols-3 gap-2"><button onclick="teacherForceCircuitBreaker(1)" title="KOSPI -8% 하락 상황" class="py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-black cursor-pointer">서킷브레이커 1단계</button><button onclick="teacherForceCircuitBreaker(2)" title="KOSPI -15% 하락 상황" class="py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-black cursor-pointer">서킷브레이커 2단계</button><button onclick="teacherForceCircuitBreaker(3)" title="KOSPI -20% 하락 상황" class="py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-black cursor-pointer">서킷브레이커 3단계</button></div></div>
       </div>
     </div>
   </div>
 
-
-  <!-- 반별 QR코드 모달 (자체 서버 / 깃허브 서버 2개 선택 복원) -->
+  <!-- 반별 QR코드 모달 -->
   <div id="qrModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-3 bg-slate-950/80 backdrop-blur-sm">
     <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-lg w-full p-5 text-center flex flex-col items-center gap-3">
       <div class="flex items-center justify-between w-full pb-2 border-b border-slate-100">
@@ -663,7 +653,7 @@
     </div>
   </div>
 
-  <!-- 전체 뉴스 속보 아카이브 모달 (상단 티커 클릭 시 열림) -->
+  <!-- 전체 뉴스 속보 아카이브 모달 -->
   <div id="newsHistoryModal" class="hidden fixed inset-0 z-[75] flex items-center justify-center p-3 bg-slate-950/80 backdrop-blur-sm">
     <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-2xl w-full p-5 flex flex-col max-h-[90vh] overflow-hidden">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100 flex-shrink-0">
@@ -681,7 +671,6 @@
         </button>
       </div>
 
-      <!-- 필터 및 검색 바 -->
       <div class="py-2.5 flex items-center justify-between gap-2 border-b border-slate-100 flex-shrink-0">
         <div class="flex items-center gap-1">
           <button id="btnNewsFilterAll" onclick="setNewsFilter('ALL')" class="px-2.5 py-1 rounded-lg text-xs font-black bg-indigo-600 text-white shadow-2xs cursor-pointer">전체 (<span id="countNewsAll">0</span>)</button>
@@ -694,12 +683,11 @@
         </div>
       </div>
 
-      <!-- 뉴스 타임라인 피드 -->
       <div id="newsHistoryFeed" class="flex-1 min-h-0 overflow-y-auto divide-y divide-slate-100 py-1"></div>
     </div>
   </div>
 
-  <!-- 뉴스 기사 전문 모달 (신문 1면 스타일) -->
+  <!-- 뉴스 기사 전문 모달 -->
   <div id="articleDetailModal" class="hidden fixed inset-0 z-[85] flex items-center justify-center p-3 bg-slate-950/85 backdrop-blur-sm">
     <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-xl w-full p-5 flex flex-col max-h-[92vh] overflow-hidden text-left">
       <div class="flex items-center justify-between pb-2.5 border-b border-slate-200 flex-shrink-0">
@@ -792,7 +780,7 @@
   </div>
 
   <script>
-    // 200개 상장 기업 데이터베이스 (8대 업종 각 25개사)
+    // 100개 상장 기업 데이터베이스 (8대 업종)
     const RAW_STOCKS = [
       // 1. 식품/외식 (13개사)
       {"id":"003230","name":"삼양식품","cat":"식품/외식","icon":"🍜","base":1215000,"desc":"불닭볶음면 글로벌 수출 폭증으로 120만원대를 돌파한 K-푸드 1등 수출 기업입니다."},
@@ -819,7 +807,7 @@
       {"id":"042700","name":"한미반도체","cat":"IT/반도체","icon":"⚙️","base":242000,"desc":"AI HBM 반도체 생산에 반드시 필요한 듀얼 TC 본더 장비 글로벌 1위 기업입니다."},
       {"id":"000990","name":"DB하이텍","cat":"IT/반도체","icon":"💡","base":48500,"desc":"전력반도체와 이미지 센서를 전문적으로 위탁 생산하는 8인치 파운드리 선두주자입니다."},
       {"id":"377300","name":"카카오페이","cat":"IT/반도체","icon":"💳","base":29500,"desc":"스마트폰 터치 한 번으로 송금, 간편결제, 금융 투자를 연결하는 대표 핀테크사입니다."},
-      {"id":"053800","name":"안랩","cat":"IT/반도체","icon":"🛡️️","base":62500,"desc":"국민 백신 V3를 개발하여 대한민국 컴퓨터와 모바일 보안을 지켜온 보안 전문사입니다."},
+      {"id":"053800","name":"안랩","cat":"IT/반도체","icon":"🛡","base":62500,"desc":"국민 백신 V3를 개발하여 대한민국 컴퓨터와 모바일 보안을 지켜온 보안 전문사입니다."},
       {"id":"034730","name":"SK","cat":"IT/반도체","icon":"🌐","base":154000,"desc":"SK하이닉스, SK이노베이션, SK텔레콤 등 핵심 ICT·에너지 기업을 이끄는 최상위 지주사입니다."},
       {"id":"017670","name":"SK텔레콤","cat":"IT/반도체","icon":"📡","base":54500,"desc":"5G 이동통신과 AI 데이터센터, 양자암호 통신을 선도하는 대한민국 1등 통신사입니다."},
       {"id":"030200","name":"KT","cat":"IT/반도체","icon":"📞","base":38500,"desc":"초고속 유무선 인터넷망과 클라우드, B2B AI 솔루션을 제공하는 종합 통신·ICT 기업입니다."},
@@ -839,7 +827,7 @@
       {"id":"035760","name":"CJ ENM","cat":"게임/엔터","icon":"🎬","base":78000,"desc":"tvN 방송 채널, 영화 기생충 제작, KCON을 주최하는 종합 엔터테인먼트 기업입니다."},
       {"id":"067160","name":"SOOP","cat":"게임/엔터","icon":"🎙️","base":96000,"desc":"1인 미디어 라이브 스트리밍과 e스포츠 중계를 주도하는 글로벌 방송 플랫폼입니다."},
 
-      // 4. 모빌리티 (13개사) - 자동차, 항공, 조선, 방산, 운송
+      // 4. 모빌리티 (13개사)
       {"id":"005380","name":"현대차","cat":"모빌리티","icon":"🚗","base":353000,"desc":"아이오닉 전기차와 프리미엄 제네시스로 글로벌 자동차 판매 3위에 오른 대표 기업입니다."},
       {"id":"000270","name":"기아","cat":"모빌리티","icon":"🚙","base":115400,"desc":"EV3, 카니발, 쏘렌토 등 감각적인 디자인과 전동화 전략으로 최고 수익성을 냅니다."},
       {"id":"012330","name":"현대모비스","cat":"모빌리티","icon":"⚙️","base":245000,"desc":"자율주행 센서, 첨단 제동 및 조향 장치 등 미래 모빌리티 핵심 부품을 만듭니다."},
@@ -854,7 +842,7 @@
       {"id":"064350","name":"현대로템","cat":"모빌리티","icon":"🚂","base":52500,"desc":"K2 흑표 전차 수출 대박과 KTX 고속철도 차량을 제작하는 중공업·방산 기업입니다."},
       {"id":"047810","name":"한국항공우주","cat":"모빌리티","icon":"✈️","base":53500,"desc":"KF-21 보라매 초음속 전투기와 FA-50 경공격기를 양산하는 독보적 항공우주사입니다."},
 
-      // 5. 뷰티/유통 (12개사) - 화장품, 백화점, 면세점, 패션, 편의점
+      // 5. 뷰티/유통 (12개사)
       {"id":"090430","name":"아모레퍼시픽","cat":"뷰티/유통","icon":"💄","base":152000,"desc":"설화수, 라네즈, 이니스프리로 글로벌 K-뷰티 열풍을 주도하는 1위 화장품사입니다."},
       {"id":"051900","name":"LG생활건강","cat":"뷰티/유통","icon":"🧴","base":368000,"desc":"더 히스토리 오브 후, 페리오 치약, 코카콜라 음료를 만드는 생활문화 대기업입니다."},
       {"id":"192820","name":"코스맥스","cat":"뷰티/유통","icon":"🧪","base":153000,"desc":"세계 유명 화장품 브랜드의 쿠션과 립스틱을 직접 연구 개발해 생산하는 1등 ODM사입니다."},
@@ -868,7 +856,7 @@
       {"id":"008770","name":"호텔신라","cat":"뷰티/유통","icon":"🏨","base":54800,"desc":"인천공항과 아시아 주요 공항에서 명품 면세점을 운영하는 글로벌 면세·호텔 기업입니다."},
       {"id":"030000","name":"제일기획","cat":"뷰티/유통","icon":"📺","base":18800,"desc":"삼성전자의 글로벌 언팩 행사와 디지털 마케팅을 이끄는 국내 1등 종합 광고회사입니다."},
 
-      // 6. 바이오 (12개사) - 바이오의약품, 제약, 의료기기, 헬스케어
+      // 6. 바이오 (12개사)
       {"id":"207940","name":"삼성바이오","cat":"바이오","icon":"🧬","base":1366000,"desc":"세계 최대 규모 시설에서 글로벌 항암 바이오 의약품을 위탁 제조하는 바이오 대장주입니다."},
       {"id":"068270","name":"셀트리온","cat":"바이오","icon":"🔬","base":177000,"desc":"자가면역질환 치료제 램시마와 바이오시밀러로 전 세계 시장을 개척한 바이오 선도사입니다."},
       {"id":"000100","name":"유한양행","cat":"바이오","icon":"💊","base":74000,"desc":"국산 폐암 혁신 신약 '렉라자'의 미국 FDA 품목허가를 획득한 대한민국 신약 명가입니다."},
@@ -882,7 +870,7 @@
       {"id":"214150","name":"클래시스","cat":"바이오","icon":"⚡","base":48500,"desc":"피부 탄력을 개선하는 고강도 초음파 리프팅 기기 '슈링크'를 수출하는 미용 의료기기사입니다."},
       {"id":"145020","name":"휴젤","cat":"바이오","icon":"🪞","base":264000,"desc":"보툴리눔 톡신 '보툴렉스'와 히알루론산 필러로 글로벌 에스테틱 시장을 선도합니다."},
 
-      // 7. 2차전지 (12개사) - 배터리, 원전/전력설비, 철강, 신재생에너지
+      // 7. 2차전지 (12개사)
       {"id":"373220","name":"LG에너지솔루션","cat":"2차전지","icon":"🔋","base":350500,"desc":"테슬라, GM 전기차에 납품되는 배터리를 양산하는 대한민국 1위 배터리 셀 제조사입니다."},
       {"id":"005490","name":"POSCO홀딩스","cat":"2차전지","icon":"🏗️","base":310500,"desc":"포스코 제철소 철강과 아르헨티나 염호에서 배터리 핵심 원료 리튬을 생산합니다."},
       {"id":"003670","name":"포스코퓨처엠","cat":"2차전지","icon":"⚡","base":242000,"desc":"배터리 용량을 결정하는 양극재와 충전 수명을 돕는 음극재를 모두 생산합니다."},
@@ -896,7 +884,7 @@
       {"id":"267250","name":"HD현대일렉트릭","cat":"2차전지","icon":"⚡","base":312000,"desc":"AI 데이터센터 전력 수요 폭증으로 초고압 변압기를 북미에 대량 수출하는 전력기기 대장주입니다."},
       {"id":"051910","name":"LG화학","cat":"2차전지","icon":"⚗️","base":342000,"desc":"첨단 양극재, 바이오 플라스틱, 엔지니어링 소재를 공급하는 대한민국 1등 화학 기업입니다."},
 
-      // 8. 금융/지주 (12개사) - 은행, 증권, 보험, 카드, 지주사
+      // 8. 금융/지주 (12개사)
       {"id":"105560","name":"KB금융","cat":"금융/지주","icon":"🏦","base":173000,"desc":"KB국민은행, 국민카드, KB증권을 아우르는 대한민국 최대 종합 금융그룹입니다."},
       {"id":"055550","name":"신한지주","cat":"금융/지주","icon":"🏦","base":109400,"desc":"신한은행, 신한카드, 신한투자증권으로 안정적 금융 서비스를 제공하는 지주사입니다."},
       {"id":"086790","name":"하나금융지주","cat":"금융/지주","icon":"🏦","base":88500,"desc":"하나은행과 트래블로그 카드로 청소년 해외 환전 무료 돌풍을 일으킨 금융사입니다."},
@@ -956,7 +944,7 @@
         ]
       },
       "IT/반도체": {
-        name: "IT/반도체", icon: "📱", stocksHint: "삼성전자, SK하이닉스, 네이버, 한미반도체 등 25개사",
+        name: "IT/반도체", icon: "📱", stocksHint: "삼성전자, SK하이닉스, 네이버, 한미반도체 등 13개사",
         good: [
           { id:"T1", name:"🌟 AI 데이터센터 서버 주문 폭주", desc:"빅테크 기업들의 고성능 HBM 메모리와 본더 장비 선점 경쟁 가열", mult:1.12, rateStr:"+12%" },
           { id:"T2", name:"📈 D램·낸드 고정가격 급반등", desc:"공급 부족으로 메모리 반도체 판가 인상 어닝 서프라이즈 달성", mult:1.16, rateStr:"+16%" },
@@ -971,7 +959,7 @@
         ]
       },
       "게임/엔터": {
-        name: "게임/엔터", icon: "🎮", stocksHint: "크래프톤, 하이브, JYP, 에스엠, 엔씨소프트 등 25개사",
+        name: "게임/엔터", icon: "🎮", stocksHint: "크래프톤, 하이브, JYP, 에스엠, 엔씨소프트 등 13개사",
         good: [
           { id:"G1", name:"🌟 K-POP 월드투어 전회 매진", desc:"글로벌 음원 차트 올킬 및 스타디움 콘서트 티켓 완판 행진", mult:1.12, rateStr:"+12%" },
           { id:"G2", name:"🚀 신작 게임 동시접속자 100만", desc:"글로벌 스팀·앱스토어 매출 1위 석권으로 분기 영업이익 급증", mult:1.16, rateStr:"+16%" },
@@ -980,13 +968,13 @@
         ],
         bad: [
           { id:"GB1", name:"📉 주력 신작 출시 무기한 연기", desc:"완성도 이슈로 기대작 출시가 미뤄지며 실적 공백 우려 확대", mult:0.90, rateStr:"-10%" },
-          { id:"GB2", name:"⚠️️ 핵심 아티스트 활동 공백기", desc:"전속계약 분쟁 및 군 입대 등으로 주력 아티스트 매출 공백 발생", mult:0.86, rateStr:"-14%" },
+          { id:"GB2", name:"⚠ 핵심 아티스트 활동 공백기", desc:"전속계약 분쟁 및 군 입대 등으로 주력 아티스트 매출 공백 발생", mult:0.86, rateStr:"-14%" },
           { id:"GB3", name:"⚖️ 게임 과금 및 이용시간 규제", desc:"청소년 과금 한도 규제 및 확률형 아이템 규제 강화 법안 통과", mult:0.82, rateStr:"-18%" },
           { id:"GB4", name:"🚨 핵심 소스코드 유출 및 표절 소송", desc:"대형 저작권 소송전 발발 및 IP 브랜드 신뢰도 훼손", mult:0.76, rateStr:"-24%" }
         ]
       },
       "모빌리티": {
-        name: "모빌리티", icon: "🚗", stocksHint: "현대차, 기아, HD한국조선해양, 한화에어로스페이스 등 25개사",
+        name: "모빌리티", icon: "🚗", stocksHint: "현대차, 기아, HD한국조선해양, 한화에어로스페이스 등 13개사",
         good: [
           { id:"M1", name:"🌟 북미 하이브리드·SUV 판매 1위", desc:"북미 시장 점유율 신기록 및 고수익 차종 비중 확대로 호실적 달성", mult:1.12, rateStr:"+12%" },
           { id:"M2", name:"✈️ 해외 여행객 폭증 여객 신고가", desc:"국제선 노선 만석 운항 및 고단가 장거리 여객 수요 회복", mult:1.16, rateStr:"+16%" },
@@ -1001,7 +989,7 @@
         ]
       },
       "뷰티/유통": {
-        name: "뷰티/유통", icon: "💄", stocksHint: "아모레퍼시픽, 코스맥스, 한국콜마, BGF리테일 등 25개사",
+        name: "뷰티/유통", icon: "💄", stocksHint: "아모레퍼시픽, 코스맥스, 한국콜마, BGF리테일 등 12개사",
         good: [
           { id:"B1", name:"🌟 K-인디 뷰티 아마존 1위", desc:"스킨케어·선크림이 미국 아마존 베스트셀러 석권하며 주문 폭주", mult:1.12, rateStr:"+12%" },
           { id:"B2", name:"🛍️ 외국인 관광객 급증 쇼핑 대박", desc:"백화점 및 도심 핫플 팝업스토어 외국인 매출 사상 최대 기록", mult:1.16, rateStr:"+16%" },
@@ -1016,7 +1004,7 @@
         ]
       },
       "바이오": {
-        name: "바이오", icon: "🧬", stocksHint: "삼성바이오, 셀트리온, 유한양행, 알테오젠 등 25개사",
+        name: "바이오", icon: "🧬", stocksHint: "삼성바이오, 셀트리온, 유한양행, 알테오젠 등 12개사",
         good: [
           { id:"BIO1", name:"🌟 토종 폐암 신약 미국 FDA 승인", desc:"글로벌 혁신 신약의 미국 시장 진출과 대규모 처방 시작", mult:1.12, rateStr:"+12%" },
           { id:"BIO2", name:"💉 조 단위 원천 기술 수출", desc:"글로벌 빅파마와 피하주사(SC) 변환 플랫폼 기술 독점 계약", mult:1.16, rateStr:"+16%" },
@@ -1031,7 +1019,7 @@
         ]
       },
       "2차전지": {
-        name: "2차전지", icon: "🔋", stocksHint: "LG에너지솔루션, POSCO홀딩스, 포스코퓨처엠, 에코프로 등 25개사",
+        name: "2차전지", icon: "🔋", stocksHint: "LG에너지솔루션, POSCO홀딩스, 포스코퓨처엠, 에코프로 등 12개사",
         good: [
           { id:"BAT1", name:"🌟 완성차 수십조원 배터리 수주", desc:"글로벌 톱 자동차 제조사와 전기차용 배터리 장기 납품 체결", mult:1.12, rateStr:"+12%" },
           { id:"BAT2", name:"📈 핵심 양극재·리튬 판가 반등", desc:"광물 가격 바닥 통과로 재고평가손실 환입 및 이익률 정상화", mult:1.16, rateStr:"+16%" },
@@ -1046,7 +1034,7 @@
         ]
       },
       "금융/지주": {
-        name: "금융/지주", icon: "🏦", stocksHint: "KB금융, 신한지주, 하나금융, 우리금융, 카카오뱅크 등 25개사",
+        name: "금융/지주", icon: "🏦", stocksHint: "KB금융, 신한지주, 하나금융, 우리금융, 카카오뱅크 등 12개사",
         good: [
           { id:"FIN1", name:"🌟 기업 밸류업 프로그램 수혜", desc:"자사주 소각 및 배당 성향 40% 확대 공시로 외국인 매수 쇄도", mult:1.12, rateStr:"+12%" },
           { id:"FIN2", name:"📈 순이자마진 방어 최대 이익", desc:"탄탄한 자산 건전성과 비이자 수수료 이익 증가로 호실적 기록", mult:1.16, rateStr:"+16%" },
@@ -1077,7 +1065,6 @@
       return Math.round(price / tick) * tick;
     }
 
-    // KRX 종목별 가격제한폭 복구: 기준가(전일 종가) 대비 ±30%
     function getKrxPriceLimits(stock) {
       const base = Number(stock.base) || 1;
       return {
@@ -1112,9 +1099,7 @@
     const myClientId = 'user_' + Math.random().toString(36).substring(2, 9) + '_' + Date.now();
     let SEED_MONEY = 10000000;
 
-    // 코스피 모의 지수: 교사 화면이 마스터가 되어 일정 주기로 변동합니다.
-    const STOCK_BY_ID = new Map(ALL_STOCKS.map(stock => [stock.id, stock]));
-
+    // 코스피 모의 지수
     const KOSPI_INITIAL = 6853.89;
     let kospiValue = KOSPI_INITIAL;
     let kospiBase = KOSPI_INITIAL;
@@ -1122,22 +1107,76 @@
     let kospiRate = 0;
     let kospiSecondsToNext = 30;
 
-
     // 모의시장 안정장치 상태
     let circuitBreakerStage = 0;
     let circuitBreakerTriggeredAt = 0;
     let circuitBreakerConditionSince = 0;
     let circuitBreakerTimer = null;
 
-    // 학생 주문에 따른 모의 수급 효과. 교사 마스터가 계산하고 전 학생에게 동일 시세를 전파합니다.
+    // 동시접속 부하 방지용 쓰로틀링/배치 큐 상태
     const ORDER_IMPACT_MAX_PCT = 2.0;
     const ORDER_IMPACT_VALUE_BASE = 10000000;
     const orderFlowByStock = {};
+    let pendingOrderFlowBroadcast = false;
+    let lastFullRoomSyncAt = 0;
+    let fullRoomSyncTimer = null;
+    let uiRefreshScheduled = false;
+    let teacherTableRefreshScheduled = false;
+
+    function scheduleUiRefresh() {
+      if (uiRefreshScheduled) return;
+      uiRefreshScheduled = true;
+      requestAnimationFrame(() => {
+        uiRefreshScheduled = false;
+        selectStock(selectedStockId);
+        updateAssets();
+      });
+    }
+
+    function scheduleTeacherTableRefresh() {
+      if (teacherTableRefreshScheduled) return;
+      teacherTableRefreshScheduled = true;
+      setTimeout(() => {
+        teacherTableRefreshScheduled = false;
+        updateTeacherRankingTable();
+      }, 300);
+    }
+
+    function broadcastFullRoomSyncThrottled() {
+      if (!isTeacherMode) return;
+      const now = Date.now();
+      const sendSnapshot = () => {
+        lastFullRoomSyncAt = Date.now();
+        fullRoomSyncTimer = null;
+        broadcastMsg('FULL_ROOM_SYNC', {
+          marketState,
+          marketSeconds,
+          marketConfigMinutes,
+          seedMoney: SEED_MONEY,
+          kospi: { value: kospiValue, diff: kospiDiff, rate: kospiRate, secondsToNext: kospiSecondsToNext },
+          newsHistory: allNewsHistory.slice(0, 20),
+          // 초기 동기화 패킷 경량화: 최근 45틱만 전송 (패킷 크기 85% 절감)
+          stocks: ALL_STOCKS.map(s => ({
+            id: s.id,
+            price: s.price,
+            diff: s.diff,
+            rate: s.rate,
+            history: s.history.slice(-45)
+          }))
+        });
+      };
+
+      // 1.5초 이내 다수 동시 입장 시 1회로 병합 발송하여 MQTT 브로커 트래픽 폭증 방지
+      if (now - lastFullRoomSyncAt >= 1500) {
+        sendSnapshot();
+      } else if (!fullRoomSyncTimer) {
+        fullRoomSyncTimer = setTimeout(sendSnapshot, 1500 - (now - lastFullRoomSyncAt));
+      }
+    }
 
     function applyOrderFlowImpact(stock, side, qty, executionPrice, broadcast = true) {
       if (!isTeacherMode || !stock || !qty || qty <= 0) return 0;
       const value = Math.max(0, Number(executionPrice) * Number(qty));
-      // 거래대금이 클수록 영향이 커지되 한 번의 주문으로 가격이 폭주하지 않도록 제한합니다.
       const magnitude = Math.min(ORDER_IMPACT_MAX_PCT, Math.max(0.02, (value / ORDER_IMPACT_VALUE_BASE) * 0.20));
       const signedPct = side === 'BUY' ? magnitude : -magnitude;
       stock.price = applyKrxPriceLimit(stock, stock.price * (1 + signedPct / 100));
@@ -1152,19 +1191,26 @@
       flow.trades += 1;
       orderFlowByStock[stock.id] = flow;
 
-      // 실제 시장처럼 개별 종목의 수급이 지수에도 소폭 반영됩니다.
       const kospiImpact = Math.max(-0.20, Math.min(0.20, signedPct * 0.08));
       kospiValue = Math.max(1000, Number((kospiValue * (1 + kospiImpact / 100)).toFixed(2)));
       kospiDiff = Number((kospiValue - kospiBase).toFixed(2));
       kospiRate = Number(((kospiDiff / kospiBase) * 100).toFixed(2));
       updateKospiDisplay();
 
-      if (broadcast) {
-        broadcastMsg('ORDER_FLOW_IMPACT', {
-          stock: { id: stock.id, p: stock.price, d: stock.diff, r: stock.rate },
-          side, qty, value, impactPct: signedPct,
-          kospi: { value: kospiValue, diff: kospiDiff, rate: kospiRate }
-        });
+      // 다수 동시 주문 시 350ms 단위로 묶어서 브로드캐스트 (패킷 폭주 방지)
+      if (broadcast && !pendingOrderFlowBroadcast) {
+        pendingOrderFlowBroadcast = true;
+        setTimeout(() => {
+          pendingOrderFlowBroadcast = false;
+          const updatedTicks = ALL_STOCKS.map(s => ({ id: s.id, p: s.price, d: s.diff, r: s.rate }));
+          broadcastMsg('KOSPI_TICK', {
+            value: kospiValue,
+            diff: kospiDiff,
+            rate: kospiRate,
+            moveRate: 0,
+            ticks: updatedTicks
+          });
+        }, 350);
       }
       return signedPct;
     }
@@ -1188,8 +1234,7 @@
       const kospiInput = document.getElementById('teacherKospiInput');
       if (kospiInput) kospiInput.value = kospiValue.toFixed(2);
       checkMarketStabilizers();
-      selectStock(selectedStockId);
-      updateAssets();
+      scheduleUiRefresh();
       broadcastMsg('KOSPI_TICK', { value: kospiValue, diff: kospiDiff, rate: kospiRate, moveRate: percent, ticks });
     }
 
@@ -1203,7 +1248,6 @@
       applyTeacherKospiMove(percent);
     }
 
-    // 교사가 설정한 장 운영 시간에 비례하여 서킷브레이커 시간을 축소 적용합니다.
     function getSimCbMs() { return Math.max(2000, Math.round(marketConfigMinutes * 2000)); }
     function getSimConditionMs() { return Math.max(1000, Math.round(marketConfigMinutes * 1000)); }
 
@@ -1225,7 +1269,6 @@
     }
 
     function closeMarketAlert() {
-      // 학생은 서킷브레이커 팝업을 임의로 닫을 수 없습니다.
       if (!isTeacherMode && circuitBreakerTriggeredAt) return;
       const el = document.getElementById('marketAlertModal');
       if (el) el.classList.add('hidden');
@@ -1235,8 +1278,6 @@
       stage = Number(stage);
       rate = Number(rate);
       if (![1, 2, 3].includes(stage) || !Number.isFinite(rate)) return;
-      // 교사 수동 발동은 현재 장 상태와 무관하게 즉시 발동합니다.
-      // 자동 발동은 ACTIVE 상태에서만 가능합니다.
       if (circuitBreakerStage >= stage || (!force && marketState !== 'ACTIVE')) return;
       if (circuitBreakerTimer) clearTimeout(circuitBreakerTimer);
 
@@ -1251,7 +1292,6 @@
       const message = `KOSPI가 기준 대비 ${rate.toFixed(2)}% 하락하여 시장 거래가 일시 중단됩니다.`;
       showMarketAlert('CB', title, message, durationMs);
 
-      // 교사 자신과 모든 학생이 동일한 시장 정지 상태를 갖도록 두 메시지를 모두 전송합니다.
       broadcastMsg('MARKET_ALERT', { kind:'CB', stage, rate, durationMs });
       broadcastMsg('MARKET_STATE_SYNC', {
         marketState: 'PAUSED', marketSeconds, marketConfigMinutes, seedMoney: SEED_MONEY,
@@ -1269,7 +1309,6 @@
             marketState: 'ACTIVE', marketSeconds, marketConfigMinutes, seedMoney: SEED_MONEY,
             stabilizer: 'CB_END', stabilizerStage: stage
           });
-          // 하락률이 계속 임계치를 넘는 경우 다음 단계 CB를 바로 판단합니다.
           setTimeout(() => checkMarketStabilizers(), 0);
         }
       }, durationMs);
@@ -1280,8 +1319,6 @@
       const totalRate = Number(kospiRate);
       if (!Number.isFinite(totalRate)) return;
 
-      // KOSPI 하락률에 따라 가장 높은 단계의 서킷브레이커를 즉시 발동합니다.
-      // 교사가 KOSPI를 직접 조절한 경우에도 이 함수를 즉시 호출하므로 누락되지 않습니다.
       let targetStage = 0;
       if (totalRate <= -20) targetStage = 3;
       else if (totalRate <= -15) targetStage = 2;
@@ -1303,7 +1340,6 @@
     }
 
     function applyKospiMove() {
-      // 상승/하락 방향을 50:50으로 결정한 뒤, 변동폭은 0.04%~0.20%에서 균등하게 생성
       const direction = Math.random() < 0.5 ? -1 : 1;
       const magnitude = 0.04 + Math.random() * 0.16;
       const moveRate = Number((direction * magnitude).toFixed(3));
@@ -1311,7 +1347,6 @@
       kospiDiff = Number((kospiValue - kospiBase).toFixed(2));
       kospiRate = Number(((kospiDiff / kospiBase) * 100).toFixed(2));
 
-      // 같은 지수 변동률을 모든 종목 가격에 반영
       const factor = 1 + moveRate / 100;
       const ticks = [];
       ALL_STOCKS.forEach(s => {
@@ -1339,26 +1374,14 @@
       tradeCount: 0
     };
 
-    let studentHeartbeatTimer = null;
-    let studentLoggedIn = false;
     let selectedStockId = '005930';
     let currentSector = 'ALL';
     let searchTerm = '';
     let marketConfigMinutes = 10;
     let marketSeconds = 10 * 60;
-    let marketState = 'WAITING'; // WAITING, ACTIVE, PAUSED, CLOSED
-    // 학생 화면은 마지막 교사 타이머 패킷을 기준으로 로컬에서 초를 계산해 통신 지연 중에도 멈추지 않게 합니다.
-    // 타이머는 교사 PC의 monotonic clock(performance.now)을 기준으로 계산합니다.
-    let studentTimerAnchorMs = null;
-    let studentTimerAnchorAt = 0;
-    let lastTimerSyncTimestamp = 0;
-    let teacherTimerAnchorMs = null;
-    let teacherTimerAnchorAt = 0;
-    let teacherTimerLastState = null;
-    let teacherTimerLastPublishedSecond = null;
+    let marketState = 'WAITING';
     let isTeacherMode = false;
     let selectedClass = '1반';
-    let qrSelectedClass = '1반';
 
     let classroomStudents = [];
     let bannedStudents = [];
@@ -1367,7 +1390,6 @@
     let currentNewsFilter = 'ALL';
     let newsSearchQuery = '';
     let currentCenterTab = 'chart';
-    let lastNewsWasGood = false;
 
     // 차트 상태 변수
     let chartHistoryOffset = 0;
@@ -1376,37 +1398,22 @@
     let dragStartX = 0;
     let dragStartOffset = 0;
 
-    let ws = null;
     let channel = null;
     let mqttClient = null;
     let mqttConnecting = false;
     let mqttSubscribed = false;
-    let mqttSubscribedRole = null; // 실제 MQTT 구독 당시의 역할(student/teacher)
     let mqttRetryTimer = null;
     let mqttPendingPackets = [];
-    // 모든 기기가 같은 브로커를 사용해야 교사와 학생이 서로 다른 메시지 공간으로 분리되지 않습니다.
-    // 현재는 HiveMQ에 고정하고, 장애 시 같은 브로커로 재시도합니다.
-    const MQTT_BROKERS = ['wss://broker.hivemq.com:8884/mqtt'];
-
-    let pendingStudentPresence = false;
-    let mqttRetryAttempt = 0;
-    let mqttLastConnectAt = 0;
 
     window.onload = function() {
       const p = new URLSearchParams(window.location.search);
       const roomParam = p.get('room');
+      if (roomParam) selectedClass = roomParam.trim();
       const classParam = p.get('class');
-      const parsedClass = parseInt(classParam || roomParam || '1', 10);
-      const safeClass = Number.isFinite(parsedClass) ? Math.max(1, Math.min(11, parsedClass)) : 1;
-      // QR 주소의 반 번호를 초기 학급으로 확정합니다.
-      // 숫자(2) 또는 '2반' 어느 형태로 들어와도 동일하게 처리합니다.
-      if (roomParam || classParam) selectedClass = `${safeClass}반`;
-      qrSelectedClass = selectedClass;
-      const inp = document.getElementById('inputClass');
-      if (inp) inp.value = safeClass;
-      // Supabase 없이 이 기기의 localStorage에서 시장 상태와 교사 명단을 복원합니다.
-      restoreLocalMarketState();
-      restoreLocalTeacherRoster();
+      if (classParam) {
+        const inp = document.getElementById('inputClass');
+        if (inp) inp.value = parseInt(classParam, 10) || 1;
+      }
       if (p.get('teacher') === '1') {
         enterTeacherDirectly();
       }
@@ -1423,12 +1430,6 @@
       initTimers();
       initKeyboardShortcuts();
       updateTeacherRankingTable();
-
-      // 같은 기기에서 QR을 다시 스캔해 재접속하면 마지막 학생 계정을 자동 복원합니다.
-      // 교사 모드에서는 학생 자동 로그인을 실행하지 않습니다.
-      if (p.get('teacher') !== '1') {
-        setTimeout(() => tryAutoRestoreStudentLogin(), 0);
-      }
     };
 
     function switchCenterTab(tab) {
@@ -1496,7 +1497,6 @@
       const targetStock = ALL_STOCKS[Math.floor(Math.random() * ALL_STOCKS.length)];
       if (!targetStock) return;
 
-      // 호재/악재를 번갈아 고정하지 않고 매 기사마다 독립적으로 무작위 결정
       const isGood = Math.random() < 0.5;
       const rateNumber = (Math.random() * 5 + 4).toFixed(1);
       const rateStr = (isGood ? '+' : '-') + rateNumber + '%';
@@ -1523,16 +1523,9 @@
         time: timeStr
       };
 
-      // 마스터에서 가격 변동 적용 및 브로드캐스트
       applyStockPriceMultiplier(targetStock.id, mult);
-
-      // 뉴스 이력 추가
       pushNewsToHistory(newsItem);
-
-      // 상단 티커 갱신
       updateTopNewsTicker(newsItem);
-
-      // 전체 학급으로 동시 전송
       broadcastMsg('AUTO_NEWS_EVENT', { news: newsItem });
     }
 
@@ -1607,8 +1600,6 @@
       if (allNewsHistory.length > 80) allNewsHistory.pop();
       updateNewsCounts();
 
-      // 현재 선택한 종목의 뉴스는 뉴스 탭을 직접 눌러야만 갱신되지 않도록
-      // 기사 수신 즉시 목록과 배지를 갱신합니다.
       const currentStock = ALL_STOCKS.find(st => st.id === selectedStockId);
       if (currentStock && (
         item.stockId === currentStock.id ||
@@ -1619,8 +1610,6 @@
       }
     }
 
-    // KOSPI 기사와 종목 기사가 동시에 발생해도 기존 기사를 즉시 덮어쓰지 않고
-    // 순서대로 표시합니다. 한 기사가 충분히 보이도록 8초간 유지합니다.
     let newsTickerQueue = [];
     let newsTickerTimer = null;
     const NEWS_TICKER_DISPLAY_MS = 8000;
@@ -1629,7 +1618,6 @@
       if (!item) return;
       newsTickerQueue.push(item);
 
-      // 같은 기사 중복 수신 방지 + 큐가 비정상적으로 길어지는 것을 방지
       const seen = new Set();
       newsTickerQueue = newsTickerQueue.filter(n => {
         if (!n || !n.id || seen.has(n.id)) return false;
@@ -1661,18 +1649,7 @@
     }
 
     function updateTopNewsTicker(item) {
-      // 새 기사는 현재 표시 중인 기사를 강제로 교체하지 않고 큐에 넣습니다.
       enqueueNewsTicker(item);
-    }
-
-    function openMarketGuideModal() {
-      const modal = document.getElementById('marketGuideModal');
-      if (modal) modal.classList.remove('hidden');
-    }
-
-    function closeMarketGuideModal() {
-      const modal = document.getElementById('marketGuideModal');
-      if (modal) modal.classList.add('hidden');
     }
 
     function openNewsHistoryModal() {
@@ -1808,12 +1785,12 @@
     let lastNewsCycleTime = 0;
 
     function initTimers() {
-      // 1. 주가 틱 타이머: 20~25초의 무작위 간격으로 교사 마스터만 계산하여 브로드캐스트
-      const scheduleNextMarketTick = () => {
-        const delay = Math.floor(Math.random() * 5001) + 20000; // 20,000~25,000ms
-        setTimeout(() => {
-          if (isTeacherMode && marketState === 'ACTIVE') {
-            const updates = [];
+      // 1. 주가 틱 타이머 (교사 마스터만 계산하여 브로드캐스트)
+      setInterval(() => {
+        if (!isTeacherMode) return;
+        if (marketState !== 'ACTIVE') return;
+
+        const updates = [];
         ALL_STOCKS.forEach(s => {
           const tick = getKrxTickSize(s.price);
           const dir = (Math.random() - 0.495) > 0 ? 1 : -1;
@@ -1826,33 +1803,24 @@
           updates.push({ id: s.id, p: s.price, d: s.diff, r: s.rate });
         });
 
-            // 차트 과거 탐색 중이면 offset 조정
-            if (chartHistoryOffset > 0) {
-              const curStock = ALL_STOCKS.find(st => st.id === selectedStockId);
-              if (curStock) chartHistoryOffset = Math.min(curStock.history.length - 10, chartHistoryOffset + 1);
-            }
+        if (chartHistoryOffset > 0) {
+          const curStock = ALL_STOCKS.find(st => st.id === selectedStockId);
+          if (curStock) chartHistoryOffset = Math.min(curStock.history.length - 10, chartHistoryOffset + 1);
+        }
 
-            selectStock(selectedStockId, false);
-            updateAssets();
+        scheduleUiRefresh();
+        broadcastMsg('MARKET_TICKS', { ticks: updates });
+      }, 1800);
 
-            // 전교생에게 시세 패킷 브로드캐스트
-            broadcastMsg('MARKET_TICKS', { ticks: updates });
-          }
-          scheduleNextMarketTick();
-        }, delay);
-      };
-      scheduleNextMarketTick();
-
-      // 2. 코스피 변동: 10~20초 사이의 랜덤한 간격으로 지수와 전체 종목을 함께 움직임
+      // 2. 코스피 변동
       const scheduleNextKospiTick = () => {
-        const delay = Math.floor(Math.random() * 10001) + 10000; // 10,000~20,000ms
+        const delay = Math.floor(Math.random() * 10001) + 10000;
         kospiSecondsToNext = Math.round(delay / 1000);
         setTimeout(() => {
           if (isTeacherMode && marketState === 'ACTIVE') {
             const result = applyKospiMove();
             generateKospiNews(result.moveRate);
-            selectStock(selectedStockId);
-            updateAssets();
+            scheduleUiRefresh();
             broadcastMsg('KOSPI_TICK', {
               value: kospiValue,
               diff: kospiDiff,
@@ -1866,170 +1834,31 @@
       };
       scheduleNextKospiTick();
 
-            // 3. 장 카운트다운: 교사 PC의 performance.now()를 기준으로 계산합니다.
-      // 학생은 교사가 보낸 남은 밀리초를 기준점으로 삼아 로컬에서 부드럽게 표시합니다.
+      // 3. 장 카운트다운 타이머
       setInterval(() => {
-        if (!isTeacherMode) {
-          if (studentTimerAnchorMs !== null && marketState === 'ACTIVE') {
-            const elapsedMs = Math.max(0, performance.now() - studentTimerAnchorAt);
-            const nextSeconds = Math.max(0, Math.ceil((studentTimerAnchorMs - elapsedMs) / 1000));
-            if (nextSeconds !== marketSeconds) {
-              marketSeconds = nextSeconds;
-              updateTimerDisplay();
-            }
-          }
-          return;
-        }
-
-        const nowPerf = performance.now();
+        if (!isTeacherMode) return;
         if (marketState === 'ACTIVE') {
-          if (teacherTimerLastState !== 'ACTIVE' || teacherTimerAnchorMs === null) {
-            teacherTimerAnchorMs = Math.max(0, marketSeconds * 1000);
-            teacherTimerAnchorAt = nowPerf;
-          }
-          const elapsedMs = Math.max(0, nowPerf - teacherTimerAnchorAt);
-          const remainingMs = Math.max(0, teacherTimerAnchorMs - elapsedMs);
-          const nextSeconds = Math.max(0, Math.ceil(remainingMs / 1000));
-          if (nextSeconds !== marketSeconds) {
-            marketSeconds = nextSeconds;
+          if (marketSeconds > 0) {
+            marketSeconds--;
             updateTimerDisplay();
-          }
+            broadcastMsg('TIMER_TICK', { seconds: marketSeconds, state: marketState });
 
-          if (teacherTimerLastPublishedSecond !== marketSeconds || teacherTimerLastState !== 'ACTIVE') {
-            teacherTimerLastPublishedSecond = marketSeconds;
-            broadcastMsg('TIMER_TICK', {
-              seconds: marketSeconds,
-              remainingMs,
-              state: marketState,
-              timerSeq: Math.floor((marketConfigMinutes * 60 * 1000 - remainingMs)),
-              sentAt: Date.now()
-            });
-          }
-
-          // 종목 뉴스는 10~20초 사이의 랜덤한 간격으로 발생
-          const nowTime = Date.now();
-          if (nowTime - lastNewsCycleTime >= 10000) {
-            lastNewsCycleTime = nowTime;
-            generateLiveStockNews();
-          }
-
-          if (remainingMs <= 0) {
-            marketSeconds = 0;
+            const nowTime = Date.now();
+            if (nowTime - lastNewsCycleTime >= 10000) {
+              lastNewsCycleTime = nowTime;
+              generateLiveStockNews();
+            }
+          } else {
             marketState = 'CLOSED';
-            teacherTimerAnchorMs = 0;
-            teacherTimerLastPublishedSecond = 0;
             updateTimerDisplay();
-            broadcastMsg('TIMER_TICK', { seconds: 0, remainingMs: 0, state: 'CLOSED', sentAt: Date.now() });
+            broadcastMsg('TIMER_TICK', { seconds: 0, state: 'CLOSED' });
             showMarketClosedModal();
           }
-        } else {
-          // ACTIVE에서 PAUSED/WAITING/CLOSED로 전환될 때 마지막 남은 시간을 고정합니다.
-          if (teacherTimerLastState === 'ACTIVE' && teacherTimerAnchorMs !== null) {
-            const elapsedMs = Math.max(0, nowPerf - teacherTimerAnchorAt);
-            const remainingMs = Math.max(0, teacherTimerAnchorMs - elapsedMs);
-            marketSeconds = Math.max(0, Math.ceil(remainingMs / 1000));
-            teacherTimerAnchorMs = marketSeconds * 1000;
-            updateTimerDisplay();
-            broadcastMsg('TIMER_TICK', { seconds: marketSeconds, remainingMs: teacherTimerAnchorMs, state: marketState, sentAt: Date.now() });
-          }
         }
-        teacherTimerLastState = marketState;
-      }, 100);
-
+      }, 1000);
     }
-
-    // Supabase 대체용 로컬 영속 저장: 현재 브라우저/기기에서만 복원됩니다.
-    // 시장 틱은 디바운스하여 저장 빈도를 제한하고, 마지막 상태는 pagehide 때 즉시 저장합니다.
-    const LOCAL_MARKET_STATE_KEY = 'krx_local_market_state_v2';
-    const LOCAL_TEACHER_ROSTER_KEY = 'krx_local_teacher_roster_v2';
-    let localStateSaveTimer = null;
-
-    function makeLocalMarketSnapshot() {
-      return {
-        version: 2,
-        savedAt: Date.now(),
-        marketState,
-        marketSeconds,
-        marketConfigMinutes,
-        seedMoney: SEED_MONEY,
-        kospi: { value: kospiValue, diff: kospiDiff, rate: kospiRate, secondsToNext: kospiSecondsToNext },
-        stocks: ALL_STOCKS.map(s => ({ id: s.id, price: s.price, diff: s.diff, rate: s.rate, history: Array.isArray(s.history) ? s.history.slice(-40) : [] })),
-        newsHistory: Array.isArray(allNewsHistory) ? allNewsHistory.slice(0, 20) : []
-      };
-    }
-
-    function restoreLocalMarketState() {
-      try {
-        const raw = localStorage.getItem(LOCAL_MARKET_STATE_KEY);
-        if (!raw) return false;
-        const saved = JSON.parse(raw);
-        if (!saved || saved.version !== 2 || !Array.isArray(saved.stocks)) return false;
-        saved.stocks.forEach(snap => {
-          const stock = STOCK_BY_ID.get(snap.id);
-          if (!stock || !Number.isFinite(Number(snap.price))) return;
-          stock.price = applyKrxPriceLimit(stock, Number(snap.price));
-          stock.diff = Number(snap.diff) || 0;
-          stock.rate = Number(snap.rate) || 0;
-          if (Array.isArray(snap.history) && snap.history.length) stock.history = snap.history.map(Number).filter(Number.isFinite).slice(-40);
-        });
-        if (saved.kospi) {
-          kospiValue = Number(saved.kospi.value) || kospiValue;
-          kospiDiff = Number(saved.kospi.diff) || 0;
-          kospiRate = Number(saved.kospi.rate) || 0;
-          kospiSecondsToNext = Number(saved.kospi.secondsToNext) || 30;
-        }
-        if (['WAITING','ACTIVE','PAUSED','CLOSED'].includes(saved.marketState)) marketState = saved.marketState;
-        if (Number.isFinite(Number(saved.marketSeconds))) marketSeconds = Number(saved.marketSeconds);
-        if (Number.isFinite(Number(saved.marketConfigMinutes))) marketConfigMinutes = Number(saved.marketConfigMinutes);
-        if (Array.isArray(saved.newsHistory)) allNewsHistory = saved.newsHistory.slice(0, 20);
-        return true;
-      } catch (err) { console.warn('로컬 시장 상태 복원 실패:', err); return false; }
-    }
-
-    function saveLocalMarketStateNow() {
-      try { localStorage.setItem(LOCAL_MARKET_STATE_KEY, JSON.stringify(makeLocalMarketSnapshot())); }
-      catch (err) { console.warn('로컬 시장 상태 저장 실패:', err); }
-    }
-
-    function scheduleLocalMarketSave() {
-      if (localStateSaveTimer) clearTimeout(localStateSaveTimer);
-      localStateSaveTimer = setTimeout(() => {
-        localStateSaveTimer = null;
-        saveLocalMarketStateNow();
-      }, 900);
-    }
-
-    function restoreLocalTeacherRoster() {
-      try {
-        const raw = localStorage.getItem(LOCAL_TEACHER_ROSTER_KEY);
-        if (!raw) return;
-        const saved = JSON.parse(raw);
-        if (!Array.isArray(saved)) return;
-        classroomStudents = saved.filter(s => s && s.id && s.name && !String(s.id).startsWith('teacher_') && Number(s.lastSeen) > Date.now() - 45000).slice(0, 500);
-      } catch (err) { console.warn('로컬 학생 명단 복원 실패:', err); }
-    }
-
-    function saveLocalTeacherRoster() {
-      if (!isTeacherMode) return;
-      try {
-        const safeRoster = classroomStudents.filter(s => s && s.id && s.name && !String(s.id).startsWith('teacher_')).map(s => ({
-          id: s.id, name: s.name, classNum: Math.max(1, Math.min(11, Number(s.classNum) || 1)), studentNum: Number(s.studentNum) || 1,
-          cash: Number(s.cash) || 0, portfolio: s.portfolio && typeof s.portfolio === 'object' ? s.portfolio : {},
-          totalAsset: Number(s.totalAsset) || 0, profitRate: Number(s.profitRate) || 0,
-          tradeCount: Number(s.tradeCount) || 0, lastSeen: Number(s.lastSeen) || 0
-        }));
-        localStorage.setItem(LOCAL_TEACHER_ROSTER_KEY, JSON.stringify(safeRoster));
-      } catch (err) { console.warn('로컬 학생 명단 저장 실패:', err); }
-    }
-
-    window.addEventListener('pagehide', () => {
-      saveLocalMarketStateNow();
-      saveLocalTeacherRoster();
-      if (typeof saveStudentState === 'function') saveStudentState();
-    });
 
     function initRealtimeSync() {
-      // 1. BroadcastChannel (같은 브라우저 탭 간 즉각 동기화)
       try {
         channel = new BroadcastChannel('krx_room_' + selectedClass);
         channel.onmessage = (e) => {
@@ -2037,7 +1866,6 @@
         };
       } catch (err) {}
 
-      // 2. LocalStorage storage event (오프라인/로컬 브라우저 간 이벤트 동기화)
       window.addEventListener('storage', (e) => {
         if (e.key === 'krx_sync_' + selectedClass && e.newValue) {
           try {
@@ -2047,10 +1875,8 @@
         }
       });
 
-      // 3. Cloud MQTT via WebSocket (교사 PC와 학생 스마트폰 LTE/Wi-Fi 동기화)
       initMqtt();
 
-      // 학생 접속 시 교사에게 전체 시세 요청
       if (!isTeacherMode) {
         setTimeout(() => {
           broadcastMsg('REQUEST_SYNC', { clientId: myClientId });
@@ -2058,211 +1884,8 @@
       }
     }
 
-    function getMqttTopicForClass(classValue) {
-      // 모든 반이 동일한 규칙을 사용하되, 반별 메시지 채널은 분리합니다.
-      const match = String(classValue || '1반').match(/\d+/);
-      const classNum = match ? Math.max(1, Math.min(11, parseInt(match[0], 10))) : 1;
-      return `krx_class_sync_${classNum}`;
-    }
-
     function getMqttTopic() {
-      return getMqttTopicForClass(selectedClass);
-    }
-
-    // 학생 입장/동기화 요청은 반별 채널과 분리된 공용 제어 채널로 전달합니다.
-    // QR 파라미터나 반별 구독 상태가 달라도 교사가 입장 신호를 받을 수 있습니다.
-    const MQTT_CONTROL_TOPIC = 'krx_control_presence_v1';
-
-    function getMqttTopicsForClient() {
-      const classTopics = Array.from({ length: 11 }, (_, i) => getMqttTopicForClass(`${i + 1}반`));
-      // 교사는 모든 반의 데이터 채널과 공용 제어 채널을 구독합니다.
-      if (isTeacherMode) return [...classTopics, MQTT_CONTROL_TOPIC];
-      // 학생은 자기 반 데이터 채널만 구독합니다. 공용 제어 채널에는 구독하지 않습니다.
-      return [getMqttTopic()];
-    }
-
-    function getMqttPublishTopics(packet) {
-      if (isTeacherMode) {
-        const allClassTopics = getMqttTopicsForClient().filter(t => t !== MQTT_CONTROL_TOPIC);
-        // 고빈도 시세·타이머 패킷은 실제 학생이 접속한 반에만 전송해 불필요한 트래픽을 줄입니다.
-        const highFrequency = packet && ['MARKET_TICKS', 'KOSPI_TICK', 'TIMER_TICK'].includes(packet.type);
-        if (highFrequency) {
-          const activeClasses = new Set((classroomStudents || [])
-            .map(s => parseInt(s.classNum, 10))
-            .filter(n => Number.isFinite(n) && n >= 1 && n <= 11));
-          if (activeClasses.size) {
-            return [...activeClasses].map(n => getMqttTopicForClass(`${n}반`));
-          }
-          // 명단 수신 전에는 초기 시세가 유실되지 않도록 전체 반 채널로 전송합니다.
-          return allClassTopics;
-        }
-        return allClassTopics;
-      }
-      // 접속 알림과 전체 상태 요청은 공용 제어 채널로 보내 교사가 받을 수 있게 합니다.
-      if (packet && ['STUDENT_JOIN', 'STUDENT_LEAVE', 'STUDENT_HEARTBEAT', 'REQUEST_SYNC'].includes(packet.type)) return [MQTT_CONTROL_TOPIC];
-      return [getMqttTopic()];
-    }
-
-    function publishMqttPacket(packet, options = {}) {
-      if (!mqttClient || !mqttClient.connected || !mqttSubscribed) return false;
-      const qos = options.qos ?? 1;
-      const topics = getMqttPublishTopics(packet);
-      if (!topics.length) return true; // 접속 학생이 없는 반에는 고빈도 패킷을 보내지 않습니다.
-      const serialized = JSON.stringify(packet); // 동일 패킷의 JSON 직렬화는 한 번만 수행합니다.
-      topics.forEach(topic => {
-        try { mqttClient.publish(topic, serialized, { qos, retain: false }); } catch (e) {}
-      });
-      return true;
-    }
-
-    function showMqttTestPanel(lines, state = 'running') {
-      let panel = document.getElementById('mqttTestPanel');
-      if (!panel) {
-        panel = document.createElement('div');
-        panel.id = 'mqttTestPanel';
-        panel.className = 'fixed bottom-4 right-4 z-[150] w-[min(420px,calc(100vw-2rem))] rounded-2xl border bg-white shadow-2xl p-4 text-sm';
-        document.body.appendChild(panel);
-      }
-      const border = state === 'ok' ? 'border-emerald-300' : state === 'fail' ? 'border-rose-300' : 'border-amber-300';
-      panel.className = `fixed bottom-4 right-4 z-[150] w-[min(420px,calc(100vw-2rem))] rounded-2xl border ${border} bg-white shadow-2xl p-4 text-sm`;
-      panel.innerHTML = '';
-      const header = document.createElement('div');
-      header.className = 'flex items-center justify-between gap-3 mb-2';
-      const title = document.createElement('strong');
-      title.className = 'font-black text-slate-900';
-      title.textContent = 'MQTT 연결 테스트 결과';
-      const close = document.createElement('button');
-      close.className = 'text-slate-500 hover:text-slate-900 font-bold px-2';
-      close.textContent = '닫기';
-      close.onclick = () => panel.remove();
-      header.append(title, close);
-      const body = document.createElement('div');
-      body.className = 'whitespace-pre-line text-slate-700 leading-6';
-      body.textContent = lines.join('\n');
-      panel.append(header, body);
-    }
-
-    function runMqttConnectionTest() {
-      const btn = document.getElementById('mqttTestBtn');
-      if (btn?.dataset.testing === '1') return;
-      if (!window.mqtt || typeof window.mqtt.connect !== 'function') {
-        showMqttTestPanel(['❌ MQTT 라이브러리: 로드 실패', '인터넷 연결 또는 MQTT.js CDN 접근을 확인하세요.'], 'fail');
-        return;
-      }
-      if (btn) {
-        btn.dataset.testing = '1';
-        btn.disabled = true;
-        btn.classList.add('opacity-60');
-        const label = btn.querySelector('span');
-        if (label) label.textContent = '테스트 중…';
-      }
-      const token = Math.random().toString(36).slice(2, 10);
-      const clientId = `krxtest_${Date.now().toString(36)}_${token}`.slice(0, 23);
-      const topic = `krx_mqtt_test/${token}`;
-      const payload = JSON.stringify({ test: token, at: Date.now() });
-      const reuseExisting = !!(mqttClient && mqttClient.connected);
-      const lines = [
-        '대상 서버: broker.hivemq.com:8884 (WSS)',
-        '① MQTT.js 라이브러리: 정상',
-        `② 서버 연결: ${reuseExisting ? '기존 앱 연결 사용' : '새 연결 시도 중…'}`,
-        '③ 테스트 토픽 구독: 대기 중…',
-        '④ 테스트 메시지 발행: 대기 중…',
-        '⑤ 발행 메시지 수신: 대기 중…'
-      ];
-      showMqttTestPanel(lines, 'running');
-      let client = null;
-      let ownsClient = false;
-      let finished = false;
-      let connectDone = reuseExisting;
-      let subscribed = false;
-      let published = false;
-      let timeout = null;
-      let onConnect, onMessage, onError, onClose;
-
-      function cleanup() {
-        if (timeout) clearTimeout(timeout);
-        if (!client) return;
-        try {
-          if (onConnect) client.removeListener('connect', onConnect);
-          if (onMessage) client.removeListener('message', onMessage);
-          if (onError) client.removeListener('error', onError);
-          if (onClose) client.removeListener('close', onClose);
-        } catch (e) {}
-        if (subscribed) { try { client.unsubscribe(topic); } catch (e) {} }
-        if (ownsClient) { try { client.end(true); } catch (e) {} }
-      }
-      function finish(ok, extra) {
-        if (finished) return;
-        finished = true;
-        cleanup();
-        if (extra) lines.push((ok ? 'ℹ️ ' : '❌ ') + extra);
-        showMqttTestPanel(lines, ok ? 'ok' : 'fail');
-        if (btn) {
-          btn.dataset.testing = '0';
-          btn.disabled = false;
-          btn.classList.remove('opacity-60');
-          const label = btn.querySelector('span');
-          if (label) label.textContent = 'MQTT 연결 테스트';
-        }
-      }
-      function beginRoundTrip() {
-        if (finished || !client || !client.connected) return;
-        lines[2] = '② 서버 연결: 성공';
-        lines[3] = '③ 테스트 토픽 구독: 진행 중…';
-        showMqttTestPanel(lines, 'running');
-        client.subscribe(topic, { qos: 0 }, (err) => {
-          if (finished) return;
-          if (err) { lines[3] = '③ 테스트 토픽 구독: 실패'; finish(false, `구독 오류: ${err.message || '알 수 없는 오류'}`); return; }
-          subscribed = true;
-          lines[3] = '③ 테스트 토픽 구독: 성공';
-          lines[4] = '④ 테스트 메시지 발행: 진행 중…';
-          showMqttTestPanel(lines, 'running');
-          client.publish(topic, payload, { qos: 0, retain: false }, (pubErr) => {
-            if (finished) return;
-            if (pubErr) { lines[4] = '④ 테스트 메시지 발행: 실패'; finish(false, `발행 오류: ${pubErr.message || '알 수 없는 오류'}`); return; }
-            published = true;
-            lines[4] = '④ 테스트 메시지 발행: 성공';
-            lines[5] = '⑤ 발행 메시지 수신: 대기 중…';
-            showMqttTestPanel(lines, 'running');
-          });
-        });
-      }
-      try {
-        if (reuseExisting) {
-          client = mqttClient;
-        } else {
-          client = window.mqtt.connect(MQTT_BROKERS[0], {
-            clientId, clean: true, connectTimeout: 20000, reconnectPeriod: 0,
-            keepalive: 30, protocolVersion: 4, rejectUnauthorized: true
-          });
-          ownsClient = true;
-        }
-        onConnect = () => { if (!finished) { connectDone = true; beginRoundTrip(); } };
-        onMessage = (receivedTopic, message) => {
-          if (finished || receivedTopic !== topic || message.toString() !== payload) return;
-          lines[5] = '⑤ 발행 메시지 수신: 성공';
-          finish(connectDone && subscribed && published, 'MQTT 메시지 왕복 확인 완료');
-        };
-        onError = (err) => {
-          if (finished) return;
-          if (!connectDone) lines[2] = '② 서버 연결: 실패';
-          finish(false, `오류: ${err?.message || '알 수 없는 MQTT 오류'}`);
-        };
-        onClose = () => {
-          if (!finished && !connectDone) finish(false, '연결이 닫혔습니다. 네트워크 또는 브로커 상태를 확인하세요.');
-        };
-        client.on('message', onMessage);
-        client.on('error', onError);
-        client.on('close', onClose);
-        if (reuseExisting) beginRoundTrip();
-        else client.on('connect', onConnect);
-        timeout = setTimeout(() => {
-          if (!connectDone) finish(false, 'CONNACK 시간 초과: 이 페이지의 MQTT 연결이 서버 승인 응답을 받지 못했습니다.');
-          else if (!subscribed) finish(false, '구독 단계 시간 초과');
-          else if (!published) finish(false, '발행 단계 시간 초과');
-          else finish(false, '메시지 수신 시간 초과: 구독과 발행은 됐지만 왕복 메시지를 받지 못했습니다.');
-        }, 25000);
-      } catch (err) { finish(false, `테스트 시작 실패: ${err?.message || err}`); }
+      return `krx_class_sync_${encodeURIComponent(String(selectedClass || '1반'))}`;
     }
 
     function setMqttStatus(text, ok = false) {
@@ -2278,29 +1901,22 @@
     function flushMqttPendingPackets() {
       if (!mqttClient || !mqttClient.connected || !mqttSubscribed) return;
       if (!mqttPendingPackets.length) return;
-      // 재연결 뒤에는 오래된 시세/타이머/하트비트를 몰아서 보내지 않습니다.
-      // 학생이 다시 연결되면 REQUEST_SYNC로 현재 시장 상태를 새로 받습니다.
-      const queue = mqttPendingPackets.splice(0).filter(packet =>
-        packet && !['MARKET_TICKS', 'KOSPI_TICK', 'TIMER_TICK', 'STUDENT_HEARTBEAT'].includes(packet.type)
-      );
+      const queue = mqttPendingPackets.splice(0);
       queue.forEach(packet => {
-        const sent = publishMqttPacket(packet);
-        if (!sent) mqttPendingPackets.push(packet);
+        try {
+          mqttClient.publish(getMqttTopic(), JSON.stringify(packet), { qos: 0, retain: false });
+        } catch (e) {
+          mqttPendingPackets.unshift(packet);
+        }
       });
     }
 
     function scheduleMqttRetry() {
-      if (mqttRetryTimer) return;
-      mqttRetryAttempt = Math.min(mqttRetryAttempt + 1, 8);
-      // 재접속이 한꺼번에 몰리는 현상을 줄이기 위해 지수형 지연 + 무작위 지연 적용
-      const baseDelay = Math.min(2000 * (2 ** (mqttRetryAttempt - 1)), 30000);
-      const jitter = Math.floor(Math.random() * 1200);
-      const delay = baseDelay + jitter;
-      // 브로커를 기기별로 바꾸지 않습니다. 서로 다른 공개 브로커는 상태를 공유하지 않습니다.
+      clearTimeout(mqttRetryTimer);
       mqttRetryTimer = setTimeout(() => {
         mqttRetryTimer = null;
         initMqtt();
-      }, delay);
+      }, 3000);
     }
 
     function initMqtt() {
@@ -2310,10 +1926,8 @@
       setMqttStatus('실시간 연결 중…', false);
 
       try {
-        const connectingAsTeacher = !!isTeacherMode;
-        const topics = getMqttTopicsForClient();
-        const topicSet = new Set(topics);
-        const brokerUrl = MQTT_BROKERS[0];
+        const topic = getMqttTopic();
+        const brokerUrl = 'wss://broker.emqx.io:8084/mqtt';
         if (!window.mqtt || typeof window.mqtt.connect !== 'function') {
           throw new Error('MQTT 라이브러리 로드 실패');
         }
@@ -2322,7 +1936,7 @@
         mqttClient = window.mqtt.connect(brokerUrl, {
           clientId: myClientId,
           clean: true,
-          connectTimeout: 10000,
+          connectTimeout: 15000,
           reconnectPeriod: 0,
           keepalive: 30,
           protocolVersion: 4
@@ -2330,51 +1944,40 @@
 
         mqttClient.on('connect', () => {
           mqttConnecting = false;
-          mqttRetryAttempt = 0;
-          mqttLastConnectAt = Date.now();
-          mqttClient.subscribe(topics, { qos: 1 }, (err) => {
+          mqttClient.subscribe(topic, { qos: 0 }, (err) => {
             if (err) {
               mqttSubscribed = false;
-              mqttSubscribedRole = null;
-              setMqttStatus('채널 구독 실패 · 재연결 중…', false);
-              try { mqttClient.end(true); } catch (e) {}
+              setMqttStatus('채널 구독 실패', false);
               scheduleMqttRetry();
               return;
             }
             mqttSubscribed = true;
-            mqttSubscribedRole = connectingAsTeacher ? 'teacher' : 'student';
             setMqttStatus('실시간 연결됨', true);
             flushMqttPendingPackets();
             if (!isTeacherMode && student.name) {
               setTimeout(() => {
                 broadcastMsg('STUDENT_JOIN', { student: { ...student }, joinedAt: Date.now() });
-                broadcastMsg('STUDENT_UPDATE', { student: { ...student } });
-                broadcastMsg('REQUEST_SYNC', { clientId: myClientId });
-                pendingStudentPresence = false;
               }, 150);
             }
           });
         });
 
         mqttClient.on('message', (receivedTopic, message) => {
-          if (!topicSet.has(receivedTopic)) return;
+          if (receivedTopic !== topic) return;
           try { handleIncomingMessage(JSON.parse(message.toString())); } catch (e) {}
         });
 
         mqttClient.on('error', (err) => {
           mqttConnecting = false;
           mqttSubscribed = false;
-          mqttSubscribedRole = null;
           const msg = err && err.message ? err.message : '연결 오류';
-          setMqttStatus('실시간 오류 · 재연결 중…', false);
-          scheduleMqttRetry();
+          setMqttStatus('실시간 오류 · ' + msg.substring(0, 28), false);
         });
 
         mqttClient.on('close', () => {
           mqttConnecting = false;
           mqttSubscribed = false;
-          mqttSubscribedRole = null;
-          setMqttStatus('실시간 연결 끊김 · 같은 서버 재연결 중…', false);
+          setMqttStatus('실시간 연결 끊김 · 재연결 중…', false);
           scheduleMqttRetry();
         });
       } catch (e) {
@@ -2387,142 +1990,53 @@
     }
 
     function broadcastMsg(type, payload) {
-      if (type === 'MARKET_TICKS' || type === 'KOSPI_TICK' || type === 'FULL_ROOM_SYNC' || type === 'MARKET_STATE') scheduleLocalMarketSave();
       const packet = { type, payload, senderId: myClientId, timestamp: Date.now() };
       try { if (channel) channel.postMessage(packet); } catch (e) {}
-      // 중요한 이벤트는 다른 탭에도 전달합니다.
-      if (type !== 'MARKET_TICKS') {
+      // 고빈도 틱 데이터는 localStorage 직렬화 생략으로 메인 스레드 부하 방지
+      if (type !== 'MARKET_TICKS' && type !== 'TIMER_TICK') {
         try { localStorage.setItem('krx_sync_' + selectedClass, JSON.stringify(packet)); } catch (e) {}
       }
-
+      // 중요 이벤트는 QoS 1, 일반 실시간 틱은 QoS 0으로 브로커 부하 최소화
+      const qos = (type === 'MARKET_TICKS' || type === 'TIMER_TICK' || type === 'KOSPI_TICK') ? 0 : 1;
       if (mqttClient && mqttClient.connected && mqttSubscribed) {
         try {
-          const highFrequency = ['MARKET_TICKS', 'KOSPI_TICK', 'TIMER_TICK'].includes(type);
-          const qos = highFrequency ? 0 : 1;
-          // 로그아웃은 명단에서 반드시 제거되어야 하므로 제어 토픽에 QoS 1로 직접 발행하고,
-          // 브로커 확인(PUBACK)을 기다립니다. 일반 메시지와 달리 실패 시 재시도합니다.
-          if (type === 'STUDENT_LEAVE') {
-            const serialized = JSON.stringify(packet);
-            mqttClient.publish(MQTT_CONTROL_TOPIC, serialized, { qos: 1, retain: false }, (err) => {
-              if (err) {
-                setTimeout(() => {
-                  try {
-                    if (mqttClient && mqttClient.connected && mqttSubscribed) {
-                      mqttClient.publish(MQTT_CONTROL_TOPIC, serialized, { qos: 1, retain: false }, (retryErr) => {
-                        if (retryErr && !mqttPendingPackets.some(p => p.type === 'STUDENT_LEAVE' && p.payload?.student?.id === payload?.student?.id)) mqttPendingPackets.push(packet);
-                      });
-                    } else if (!mqttPendingPackets.some(p => p.type === 'STUDENT_LEAVE' && p.payload?.student?.id === payload?.student?.id)) {
-                      mqttPendingPackets.push(packet);
-                    }
-                  } catch (e) {
-                    if (!mqttPendingPackets.some(p => p.type === 'STUDENT_LEAVE' && p.payload?.student?.id === payload?.student?.id)) mqttPendingPackets.push(packet);
-                  }
-                }, 350);
-              }
-            });
-            return;
-          }
-          publishMqttPacket(packet, { qos });
+          mqttClient.publish(getMqttTopic(), JSON.stringify(packet), { qos, retain: false });
           return;
         } catch (e) {}
       }
-      // 연결이 끊긴 동안에는 오래된 시세/타이머/하트비트를 쌓지 않습니다.
-      if (['MARKET_TICKS', 'KOSPI_TICK', 'TIMER_TICK', 'STUDENT_HEARTBEAT'].includes(type)) return;
-      // 로그아웃은 재연결 후에도 전달되어야 하므로 대기열에 남깁니다.
-      if (type === 'STUDENT_LEAVE') {
-        mqttPendingPackets = mqttPendingPackets.filter(p => !(p.type === 'STUDENT_LEAVE' && p.payload?.student?.id === payload?.student?.id));
-      }
       mqttPendingPackets.push(packet);
-      if (mqttPendingPackets.length > 30) mqttPendingPackets.shift();
+      if (mqttPendingPackets.length > 50) mqttPendingPackets.shift();
     }
 
-
-    const studentPresenceNoticeTimes = new Map();
-    function showStudentPresenceNotice(std, action = 'join') {
-      const name = String(std?.name || '학생');
+    function showStudentJoinNotice(std) {
+      const name = std?.name || '학생';
       const classNum = std?.classNum ? `${std.classNum}반` : selectedClass;
-      const studentId = String(std?.id || `${classNum}:${name}`);
-      const now = Date.now();
-      // 입장 메시지는 재연결 시 중복 발행될 수 있으므로 같은 학생의 4초 이내 중복 팝업은 합칩니다.
-      const dedupeKey = `${action}:${studentId}`;
-      const previousAt = studentPresenceNoticeTimes.get(dedupeKey) || 0;
-      if (now - previousAt < 4000) return;
-      studentPresenceNoticeTimes.set(dedupeKey, now);
-      if (studentPresenceNoticeTimes.size > 300) {
-        for (const [key, at] of studentPresenceNoticeTimes) if (now - at > 30000) studentPresenceNoticeTimes.delete(key);
+      let el = document.getElementById('studentJoinNotice');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'studentJoinNotice';
+        el.className = 'fixed top-16 right-4 z-[120] w-[min(360px,calc(100vw-2rem))] bg-white border border-emerald-200 shadow-2xl rounded-2xl p-3 flex items-start gap-3 cursor-pointer';
+        document.body.appendChild(el);
       }
-
-      const isJoin = action === 'join';
-      const id = `studentPresenceNotice_${now}_${Math.random().toString(36).slice(2, 7)}`;
-      let stack = document.getElementById('studentJoinNoticeStack');
-      if (!stack) {
-        stack = document.createElement('div');
-        stack.id = 'studentJoinNoticeStack';
-        stack.className = 'fixed top-16 right-4 z-[120] w-[min(360px,calc(100vw-2rem))] flex flex-col gap-2 pointer-events-none';
-        document.body.appendChild(stack);
-      }
-
-      const el = document.createElement('div');
-      el.id = id;
-      el.className = `bg-white border ${isJoin ? 'border-emerald-200' : 'border-amber-200'} shadow-2xl rounded-2xl p-3 flex items-start gap-3 pointer-events-auto`;
-      const iconBox = document.createElement('div');
-      iconBox.className = `w-9 h-9 rounded-xl ${isJoin ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'} flex items-center justify-center flex-shrink-0`;
-      iconBox.innerHTML = isJoin ? '<i class="fa-solid fa-user-plus"></i>' : '<i class="fa-solid fa-user-minus"></i>';
-      const content = document.createElement('div');
-      content.className = 'min-w-0 flex-1';
-      const heading = document.createElement('div');
-      heading.className = `text-xs font-black ${isJoin ? 'text-emerald-700' : 'text-amber-700'}`;
-      heading.textContent = isJoin ? '학생 입장 알림' : '학생 퇴장 알림';
-      const studentName = document.createElement('div');
-      studentName.className = 'text-sm font-black text-slate-900 break-words';
-      studentName.textContent = name;
-      const detail = document.createElement('div');
-      detail.className = 'text-[11px] text-slate-500';
-      detail.textContent = `${classNum} 학생이 ${isJoin ? '입장했습니다.' : '퇴장했습니다.'}`;
-      content.append(heading, studentName, detail);
-      const close = document.createElement('button');
-      close.type = 'button';
-      close.className = 'text-slate-400 hover:text-slate-700 text-xs';
-      close.setAttribute('aria-label', '알림 닫기');
-      close.innerHTML = '<i class="fa-solid fa-xmark"></i>';
-      close.addEventListener('click', () => el.remove());
-      el.append(iconBox, content, close);
-      stack.appendChild(el);
-
-      setTimeout(() => {
-        el.remove();
-        if (stack && !stack.children.length) stack.remove();
-      }, 6000);
-
-      try {
-        if ('Notification' in window && Notification.permission === 'granted') {
-          new Notification(`KRX 모의주식 - 학생 ${isJoin ? '입장' : '퇴장'}`, { body: `${name} (${classNum}) 학생이 ${isJoin ? '입장했습니다.' : '퇴장했습니다.'}` });
-        }
-      } catch (e) {}
+      el.innerHTML = `
+        <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
+          <i class="fa-solid fa-user-plus"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-black text-emerald-700">학생 입장 알림</div>
+          <div class="text-sm font-black text-slate-900 truncate">${name}</div>
+          <div class="text-[11px] text-slate-500">${classNum} 학생이 입장했습니다.</div>
+        </div>
+        <button type="button" class="text-slate-400 hover:text-slate-700 text-xs" onclick="this.closest('#studentJoinNotice')?.remove()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>`;
+      clearTimeout(window.__studentJoinNoticeTimer);
+      window.__studentJoinNoticeTimer = setTimeout(() => { if (el) el.remove(); }, 3500);
     }
 
-    // 고빈도 시세 메시지가 짧은 시간에 연속 도착해도 화면은 프레임당 한 번만 갱신합니다.
-    let marketUiRefreshQueued = false;
-    function scheduleMarketUiRefresh() {
-      if (marketUiRefreshQueued) return;
-      marketUiRefreshQueued = true;
-      const run = () => {
-        marketUiRefreshQueued = false;
-        selectStock(selectedStockId, false);
-        updateAssets();
-      };
-      if (typeof window.requestAnimationFrame === 'function') {
-        window.requestAnimationFrame(run);
-      } else {
-        setTimeout(run, 80);
-      }
-    }
-
-    const processedTradeIds = new Set();
     function handleIncomingMessage(packet) {
       if (!packet || packet.senderId === myClientId) return;
       const { type, payload } = packet;
-      if (['MARKET_TICKS','KOSPI_TICK','FULL_ROOM_SYNC','MARKET_STATE','ORDER_FLOW_IMPACT','KOSPI_NEWS_EVENT'].includes(type)) scheduleLocalMarketSave();
 
       if (type === 'MARKET_ALERT' && payload?.kind === 'CB') {
         if (!isTeacherMode) {
@@ -2545,7 +2059,7 @@
         updateKospiDisplay();
         if (Array.isArray(payload.ticks)) {
           payload.ticks.forEach(t => {
-            const s = STOCK_BY_ID.get(t.id);
+            const s = ALL_STOCKS.find(st => st.id === t.id);
             if (s) {
               s.price = applyKrxPriceLimit(s, t.p);
               s.diff = t.d;
@@ -2555,11 +2069,10 @@
             }
           });
         }
-        scheduleMarketUiRefresh();
+        scheduleUiRefresh();
       } else if (type === 'MARKET_TICKS' && payload?.ticks) {
-        // 교사로부터 전송받은 100개 종목의 정확한 틱 가격 반영
         payload.ticks.forEach(t => {
-          const s = STOCK_BY_ID.get(t.id);
+          const s = ALL_STOCKS.find(st => st.id === t.id);
           if (s) {
             s.price = applyKrxPriceLimit(s, t.p);
             s.diff = t.d;
@@ -2574,9 +2087,8 @@
           if (curStock) chartHistoryOffset = Math.min(curStock.history.length - 10, chartHistoryOffset + 1);
         }
 
-        scheduleMarketUiRefresh();
+        scheduleUiRefresh();
       } else if (type === 'ORDER_FLOW_IMPACT' && payload?.stock) {
-        // 교사 마스터가 계산한 수급 효과를 모든 학생 화면에 동일하게 적용합니다.
         const s = ALL_STOCKS.find(st => st.id === payload.stock.id);
         if (s) {
           s.price = applyKrxPriceLimit(s, Number(payload.stock.p));
@@ -2591,49 +2103,26 @@
           kospiRate = Number(payload.kospi.rate ?? kospiRate);
           updateKospiDisplay();
         }
-        selectStock(selectedStockId);
-        updateAssets();
+        scheduleUiRefresh();
       } else if (type === 'TIMER_TICK' && payload) {
-        // 중요: teacher와 student의 PC 시계는 몇 초씩 다를 수 있으므로,
-        // teacher의 epoch timestamp와 student의 Date.now()를 빼서 보정하지 않습니다.
-        // 메시지 수신 시점의 remaining seconds를 기준으로 학생 기기에서 로컬 카운트다운합니다.
         if (!isTeacherMode) {
-          const sentAt = Number(packet.timestamp || payload.sentAt || 0);
-          if (sentAt && sentAt < lastTimerSyncTimestamp) return; // 늦게 도착한 오래된 패킷 무시
-          if (sentAt) lastTimerSyncTimestamp = sentAt;
+          marketSeconds = payload.seconds;
           const oldState = marketState;
-          // 학생은 서킷브레이커 중 임의로 정상장(ACTIVE)으로 복귀할 수 없습니다.
           if (!(circuitBreakerTriggeredAt && payload.state === 'ACTIVE')) {
             marketState = payload.state;
           }
-          marketSeconds = Math.max(0, Number(payload.seconds ?? 0));
-          studentTimerAnchorMs = Number.isFinite(Number(payload.remainingMs))
-            ? Math.max(0, Number(payload.remainingMs))
-            : marketSeconds * 1000;
-          studentTimerAnchorAt = performance.now();
           updateTimerDisplay();
 
           if (oldState !== 'CLOSED' && payload.state === 'CLOSED') {
-            studentTimerAnchorMs = 0;
             showMarketClosedModal();
           }
         }
       } else if (type === 'MARKET_STATE_SYNC' && payload) {
         if (!isTeacherMode) {
-          // CB 발동 중에는 학생 측에서 ACTIVE 상태를 받아도 정상장(ACTIVE)으로 복귀시키지 않습니다.
           const isCbEnd = payload.stabilizer === 'CB_END';
-          const sentAt = Number(packet.timestamp || 0);
-          if (sentAt && sentAt < lastTimerSyncTimestamp) return;
           if (circuitBreakerTriggeredAt && payload.marketState === 'ACTIVE' && !isCbEnd) return;
-          if (sentAt) lastTimerSyncTimestamp = sentAt;
           marketState = payload.marketState;
-          if (typeof payload.marketSeconds === 'number') {
-            // 기기 간 시스템 시각 차이로 countdown이 2~3초씩 건너뛰지 않도록
-            // 수신 시각을 로컬 기준점으로 사용합니다.
-            marketSeconds = Math.max(0, payload.marketSeconds);
-            studentTimerAnchorMs = marketSeconds * 1000;
-            studentTimerAnchorAt = performance.now();
-          }
+          if (typeof payload.marketSeconds === 'number') marketSeconds = payload.marketSeconds;
           if (typeof payload.marketConfigMinutes === 'number') marketConfigMinutes = payload.marketConfigMinutes;
           if (typeof payload.seedMoney === 'number') setSeedMoney(payload.seedMoney);
           if (isCbEnd) {
@@ -2649,7 +2138,6 @@
         updateTopNewsTicker(item);
       } else if (type === 'CATALYST_EVENT' && payload) {
         if (payload.macro && payload.news?.mult) {
-          // 거시경제 이벤트는 반드시 전 종목에 동일한 시장 충격을 반영합니다.
           const macroMult = Number(payload.news.mult);
           if (Number.isFinite(macroMult) && macroMult > 0) {
             ALL_STOCKS.forEach(s => {
@@ -2685,88 +2173,32 @@
         if (payload.focusStockId) {
           selectStock(payload.focusStockId);
         } else {
-          selectStock(selectedStockId);
-        }
-        updateAssets();
-      } else if (type === 'STUDENT_LEAVE' && payload?.student) {
-        const leaving = payload.student;
-        if (isTeacherMode && leaving.id) {
-          const knownStudent = classroomStudents.find(s => s.id === leaving.id) || leaving;
-          showStudentPresenceNotice(knownStudent, 'leave');
-          classroomStudents = classroomStudents.filter(s => s.id !== leaving.id);
-          saveLocalTeacherRoster();
-          updateTeacherRankingTable();
-        }
-      } else if (type === 'STUDENT_HEARTBEAT' && payload?.student) {
-        const heartbeatStudent = payload.student;
-        if (isTeacherMode && heartbeatStudent.id) {
-          const heartbeatIdx = classroomStudents.findIndex(s => s.id === heartbeatStudent.id);
-          if (heartbeatIdx >= 0) {
-            classroomStudents[heartbeatIdx].lastSeen = Number(payload.sentAt || packet.timestamp || Date.now());
-          }
+          scheduleUiRefresh();
         }
       } else if ((type === 'STUDENT_JOIN' || type === 'STUDENT_UPDATE') && payload?.student) {
         const std = payload.student;
         if (std.name === '선생님 (교사)' || std.id?.startsWith('teacher_')) return;
-
-        // 학생 화면은 자기 반 학생만 처리하지만, 교사 화면은 모든 반의 입장/갱신을 수신합니다.
-        // 교사가 여러 반 MQTT 채널을 구독하는데도 selectedClass(기본 1반)로 필터링하면
-        // 2반 이후 학생의 접속 메시지가 여기서 폐기되어 명단에 표시되지 않습니다.
-        if (!isTeacherMode && String(std.classNum) !== String(parseInt(selectedClass, 10))) return;
+        if (String(std.classNum) !== String(parseInt(selectedClass, 10))) return;
 
         const idx = classroomStudents.findIndex(s => s.id === std.id);
-        if (idx >= 0) classroomStudents[idx] = { ...classroomStudents[idx], ...std, lastSeen: Date.now() };
-        else classroomStudents.push({ ...std, lastSeen: Date.now() });
+        if (idx >= 0) classroomStudents[idx] = { ...classroomStudents[idx], ...std };
+        else classroomStudents.push({ ...std });
 
-        // 학생 한 명의 매수·매도도 교사 마스터가 시장 수급으로 반영하여 전 학생에게 같은 가격을 전파합니다.
         if (isTeacherMode && payload.trade && payload.trade.stockId && (payload.trade.side === 'BUY' || payload.trade.side === 'SELL')) {
-          const tradeId = payload.trade.tradeId;
-          const isDuplicateTrade = tradeId && processedTradeIds.has(tradeId);
-          if (!isDuplicateTrade) {
-            if (tradeId) {
-              processedTradeIds.add(tradeId);
-              if (processedTradeIds.size > 5000) processedTradeIds.delete(processedTradeIds.values().next().value);
-            }
-            const tradedStock = ALL_STOCKS.find(st => st.id === payload.trade.stockId);
-            if (tradedStock) {
-              applyOrderFlowImpact(tradedStock, payload.trade.side, Number(payload.trade.qty) || 0, tradedStock.price);
-              selectStock(selectedStockId);
-              updateAssets();
-            }
+          const tradedStock = ALL_STOCKS.find(st => st.id === payload.trade.stockId);
+          if (tradedStock) {
+            applyOrderFlowImpact(tradedStock, payload.trade.side, Number(payload.trade.qty) || 0, tradedStock.price);
+            scheduleUiRefresh();
           }
         }
-        updateTeacherRankingTable();
+        scheduleTeacherTableRefresh();
 
-        // 교사 화면에 새 학생 입장 즉시 알림
         if (type === 'STUDENT_JOIN' && isTeacherMode) {
-          showStudentPresenceNotice(std, 'join');
-        }
-
-        // 새 학생 입장 시 교사가 보유한 최신 시장 상태를 즉시 전송
-        if (type === 'STUDENT_JOIN' && isTeacherMode) {
-          setTimeout(() => {
-            broadcastMsg('FULL_ROOM_SYNC', {
-              marketState,
-              marketSeconds,
-              marketConfigMinutes,
-              seedMoney: SEED_MONEY,
-              kospi: { value: kospiValue, diff: kospiDiff, rate: kospiRate, secondsToNext: kospiSecondsToNext },
-              newsHistory: allNewsHistory.slice(0, 15),
-              stocks: ALL_STOCKS.map(s => ({ id: s.id, price: s.price, diff: s.diff, rate: s.rate, history: s.history.slice(-12) }))
-            });
-          }, 100);
+          showStudentJoinNotice(std);
+          broadcastFullRoomSyncThrottled();
         }
       } else if (type === 'REQUEST_SYNC' && isTeacherMode) {
-        // 교사가 새로 접속한 학생에게 룸 전체 스냅샷 응답
-        broadcastMsg('FULL_ROOM_SYNC', {
-          marketState,
-          marketSeconds,
-          marketConfigMinutes,
-          seedMoney: SEED_MONEY,
-          kospi: { value: kospiValue, diff: kospiDiff, rate: kospiRate, secondsToNext: kospiSecondsToNext },
-          newsHistory: allNewsHistory.slice(0, 15),
-          stocks: ALL_STOCKS.map(s => ({ id: s.id, price: s.price, diff: s.diff, rate: s.rate, history: s.history.slice(-12) }))
-        });
+        broadcastFullRoomSyncThrottled();
       } else if (type === 'FULL_ROOM_SYNC' && !isTeacherMode && payload) {
         marketState = payload.marketState;
         marketSeconds = payload.marketSeconds;
@@ -2783,7 +2215,7 @@
 
         if (Array.isArray(payload.stocks)) {
           payload.stocks.forEach(snap => {
-            const s = STOCK_BY_ID.get(snap.id);
+            const s = ALL_STOCKS.find(st => st.id === snap.id);
             if (s) {
               s.price = applyKrxPriceLimit(s, snap.price);
               s.diff = snap.diff;
@@ -2791,7 +2223,7 @@
               s.history = snap.history || [snap.price];
             }
           });
-          selectStock(selectedStockId);
+          scheduleUiRefresh();
         }
         if (Array.isArray(payload.newsHistory)) {
           allNewsHistory = payload.newsHistory;
@@ -2802,7 +2234,6 @@
         if (!isTeacherMode && student.name) {
           student.cash += payload.amount;
           updateAssets();
-          saveStudentState();
           calculateOrderTotal();
           renderPortfolio();
         }
@@ -2811,7 +2242,7 @@
           window.location.reload();
         }
         classroomStudents = classroomStudents.filter(s => s.id !== payload.student.id);
-        updateTeacherRankingTable();
+        scheduleTeacherTableRefresh();
       }
     }
 
@@ -2823,8 +2254,7 @@
       s.rate = Number(((s.diff / s.base) * 100).toFixed(2));
       s.history.push(s.price);
       if (s.history.length > 300) s.history.shift();
-      if (selectedStockId === stockId) selectStock(stockId);
-      updateAssets();
+      scheduleUiRefresh();
     }
 
     function onChartSliderInput(val) {
@@ -2847,7 +2277,6 @@
 
       window.addEventListener('resize', drawChart);
 
-      // 마우스 드래그로 과거/최신 시세 탐색
       canvas.addEventListener('mousedown', (e) => {
         isDraggingChart = true;
         dragStartX = e.clientX;
@@ -2867,7 +2296,6 @@
 
       window.addEventListener('mouseup', () => { isDraggingChart = false; });
 
-      // 터치 스와이프로 과거/최신 탐색
       canvas.addEventListener('touchstart', (e) => {
         if (e.touches && e.touches.length > 0) {
           isDraggingChart = true;
@@ -2912,7 +2340,6 @@
       const maxOffset = Math.max(0, data.length - 10);
       chartHistoryOffset = Math.max(0, Math.min(maxOffset, chartHistoryOffset));
 
-      // 과거 윈도우 슬라이싱
       const endIdx = Math.max(5, data.length - chartHistoryOffset);
       const startIdx = Math.max(0, endIdx - chartWindowSize);
       const visibleData = data.slice(startIdx, endIdx);
@@ -2930,7 +2357,6 @@
       const getY = v => pad.top + chartH - ((v - minVal) / range) * chartH;
       const getX = i => pad.left + (visibleData.length > 1 ? (i / (visibleData.length - 1)) * chartW : chartW / 2);
 
-      // 1. 기준가 점선
       const baseY = getY(s.base);
       ctx.save();
       ctx.strokeStyle = '#cbd5e1';
@@ -2945,7 +2371,6 @@
       ctx.fillText('기준가', pad.left + chartW + 4, baseY + 3);
       ctx.restore();
 
-      // 2. 주가 영역 채우기 & 선 그리기
       const lastVal = visibleData[visibleData.length - 1];
       const isUp = lastVal >= s.base;
       const lineColor = isUp ? '#e11d48' : '#2563eb';
@@ -2965,7 +2390,6 @@
       ctx.fillStyle = grad;
       ctx.fill();
 
-      // 주가 라인
       ctx.beginPath();
       ctx.moveTo(getX(0), getY(visibleData[0]));
       for (let i = 1; i < visibleData.length; i++) {
@@ -2976,7 +2400,6 @@
       ctx.lineJoin = 'round';
       ctx.stroke();
 
-      // 3. 마지막 관측점 마커
       const lastX = getX(visibleData.length - 1);
       const lastY = getY(lastVal);
       ctx.beginPath();
@@ -2991,7 +2414,6 @@
       ctx.font = 'bold 11px Pretendard, monospace';
       ctx.fillText(`${lastVal.toLocaleString()}원`, pad.left + chartW + 4, lastY + 4);
 
-      // 4. 슬라이더 및 뱃지 상태 동기화
       const slider = document.getElementById('chartSlider');
       if (slider) {
         slider.max = maxOffset;
@@ -3036,7 +2458,6 @@
       calculateOrderTotal();
     }
 
-    // 매수 전용 비율 버튼 (현금 잔고 기준)
     function setBuyPercent(pct) {
       const s = ALL_STOCKS.find(st => st.id === selectedStockId);
       if (!s) return;
@@ -3047,7 +2468,6 @@
       calculateOrderTotal();
     }
 
-    // 매도 전용 비율 버튼 (보유량 기준)
     function setSellPercent(pct) {
       const s = ALL_STOCKS.find(st => st.id === selectedStockId);
       if (!s) return;
@@ -3095,14 +2515,12 @@
       calculateOrderTotal();
       renderPortfolio();
 
-      saveStudentState();
       const trade = { stockId: s.id, side: type, qty, price: s.price, value: cost, tradeId: `trade_${Date.now()}_${Math.random().toString(36).slice(2,7)}` };
       if (!isTeacherMode && student.name) {
         broadcastMsg('STUDENT_UPDATE', { student, trade });
       } else if (isTeacherMode) {
         applyOrderFlowImpact(s, type, qty, s.price);
-        selectStock(selectedStockId);
-        updateAssets();
+        scheduleUiRefresh();
       }
     }
 
@@ -3166,7 +2584,7 @@
       }).join('');
     }
 
-    function selectStock(id, refreshList = true) {
+    function selectStock(id) {
       selectedStockId = id;
       const s = ALL_STOCKS.find(st => st.id === id);
       if (!s) return;
@@ -3186,15 +2604,13 @@
       rEl.textContent = `${isUp ? '+' : ''}${s.diff.toLocaleString()} (${isUp ? '+' : ''}${s.rate}%)`;
       rEl.className = `text-xs md:text-sm font-black num-font ${isUp ? 'text-rose-600' : 'text-blue-600'}`;
 
-      if (refreshList) {
-        renderStockList();
-        calculateOrderTotal();
-        if (currentCenterTab === 'chart') drawChart();
-        else renderStockNewsList();
+      renderStockList();
+      calculateOrderTotal();
+
+      if (currentCenterTab === 'chart') {
+        drawChart();
       } else {
-        // 고빈도 시세 틱에서는 상세 가격만 갱신하고 종목 목록·차트·뉴스 DOM은 재생성하지 않습니다.
-        const qtyInput = document.getElementById('orderQtyInput');
-        if (qtyInput) calculateOrderTotal();
+        renderStockNewsList();
       }
     }
 
@@ -3500,13 +2916,10 @@
     }
 
     function applyMacroShock(shock, teacherRate = null) {
-      // 거시경제 충격은 교사가 입력한 변동률을 전 종목과 KOSPI에 공통으로 반영합니다.
       const rate = Number.isFinite(Number(teacherRate)) ? Math.min(30, Math.max(1, Math.abs(Number(teacherRate)))) : Math.abs((Number(shock.rateMult) - 1) * 100);
       const signedRate = shock.isUp ? rate : -rate;
       const mult = 1 + (signedRate / 100);
       const rateStr = `${signedRate > 0 ? '+' : ''}${rate}%`;
-      // 거시경제 충격은 특정 종목만이 아니라 전 종목에 공통으로 반영합니다.
-      // 업종/관련 종목 정보는 뉴스 설명용으로만 사용하고 가격 영향은 전 종목에 적용합니다.
       const stockUpdates = [];
       let firstStockId = ALL_STOCKS[0]?.id || null;
 
@@ -3519,7 +2932,6 @@
         stockUpdates.push({ id: s.id, mult });
       });
 
-      // 거시경제 충격은 KOSPI에도 반영하여 지수와 개별 종목이 일관되게 움직이도록 합니다.
       const macroRate = signedRate;
       kospiValue = Math.max(1000, Number((kospiValue * mult).toFixed(2)));
       kospiDiff = Number((kospiValue - kospiBase).toFixed(2));
@@ -3564,10 +2976,8 @@
       triggerCircuitBreaker(stage, rate, true);
     }
 
-
     function teacherToggleMarket() {
       marketState = marketState === 'ACTIVE' ? 'PAUSED' : 'ACTIVE';
-      scheduleLocalMarketSave();
       const btn = document.getElementById('btnTeacherMarketToggle');
       btn.innerHTML = marketState === 'ACTIVE' ? '<i class="fa-solid fa-pause"></i> <span>장 일시정지</span>' : '<i class="fa-solid fa-play"></i> <span>정규장 개장 (시작)</span>';
       updateTimerDisplay();
@@ -3575,13 +2985,8 @@
     }
 
     function teacherRestartMarket() {
-      teacherTimerAnchorMs = marketConfigMinutes * 60 * 1000;
-      teacherTimerAnchorAt = performance.now();
-      teacherTimerLastState = 'WAITING';
-      teacherTimerLastPublishedSecond = null;
       marketSeconds = marketConfigMinutes * 60;
       marketState = 'WAITING';
-      scheduleLocalMarketSave();
       kospiValue = KOSPI_INITIAL;
       kospiDiff = 0;
       kospiRate = 0;
@@ -3668,79 +3073,10 @@
       }
     }
 
-    // 안전한 로컬 부하 시뮬레이터: 실제 MQTT/계좌/시장 상태를 수정하지 않습니다.
-    let loadTestRunToken = 0;
-    function openLoadTestModal() {
-      if (!isTeacherMode) return;
-      document.getElementById('loadTestModal').classList.remove('hidden');
-    }
-    function closeLoadTestModal() {
-      loadTestRunToken++;
-      document.getElementById('loadTestModal').classList.add('hidden');
-      const btn = document.getElementById('loadTestRunBtn');
-      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-play mr-1"></i>테스트 실행'; }
-    }
-    function resetLocalLoadTest() {
-      loadTestRunToken++;
-      ['loadTestEvents','loadTestErrors'].forEach(id => document.getElementById(id).textContent = '0');
-      ['loadTestAvg','loadTestMax'].forEach(id => document.getElementById(id).textContent = '—');
-      document.getElementById('loadTestProgress').style.width = '0%';
-      document.getElementById('loadTestStatus').textContent = '결과가 초기화되었습니다.';
-      const btn = document.getElementById('loadTestRunBtn');
-      btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-play mr-1"></i>테스트 실행';
-    }
-    async function runLocalLoadTest() {
-      const btn = document.getElementById('loadTestRunBtn');
-      if (btn.disabled) return;
-      btn.disabled = true; btn.textContent = '테스트 실행 중…';
-      const token = ++loadTestRunToken;
-      const users = Number(document.getElementById('loadTestUsers').value) || 30;
-      const durationMs = (Number(document.getElementById('loadTestDuration').value) || 15) * 1000;
-      const rate = Number(document.getElementById('loadTestRate').value) || 2;
-      const targetEvents = users * rate * durationMs / 1000;
-      let events = 0, errors = 0, totalMs = 0, maxMs = 0;
-      const startedAt = performance.now();
-      document.getElementById('loadTestStatus').textContent = `${users}명 가상 학생 · 초당 약 ${users * rate}개 이벤트 처리 테스트 중`;
-      document.getElementById('loadTestProgress').style.width = '0%';
-      try {
-        // 실제 학생/주가 데이터에 손대지 않고 가상 패킷을 만들고 검증합니다.
-        while (performance.now() - startedAt < durationMs) {
-          if (token !== loadTestRunToken) return;
-          const batchStart = performance.now();
-          for (let i = 0; i < users * rate; i++) {
-            try {
-              const virtualId = `LOADTEST-${i % users}`;
-              const packet = { type: 'STUDENT_UPDATE', student: { id: virtualId, classNum: 1 + (i % 11), studentNum: 1 + (i % 30), name: `가상학생${i % users}`, cash: 10000000, holdings: {}, trades: [] }, sentAt: Date.now() };
-              const serialized = JSON.stringify(packet);
-              const parsed = JSON.parse(serialized);
-              if (parsed.type !== 'STUDENT_UPDATE' || !parsed.student.id) throw new Error('가상 패킷 검증 실패');
-              events++;
-            } catch (err) { errors++; }
-          }
-          const elapsed = performance.now() - batchStart;
-          totalMs += elapsed; maxMs = Math.max(maxMs, elapsed);
-          const progress = Math.min(100, ((performance.now() - startedAt) / durationMs) * 100);
-          document.getElementById('loadTestProgress').style.width = `${progress}%`;
-          document.getElementById('loadTestEvents').textContent = events.toLocaleString();
-          document.getElementById('loadTestErrors').textContent = errors.toLocaleString();
-          document.getElementById('loadTestAvg').textContent = `${(totalMs / Math.max(1, Math.ceil((performance.now() - startedAt) / 100))).toFixed(2)} ms`;
-          document.getElementById('loadTestMax').textContent = `${maxMs.toFixed(2)} ms`;
-          await new Promise(resolve => setTimeout(resolve, 100));
-        }
-        if (token !== loadTestRunToken) return;
-        document.getElementById('loadTestProgress').style.width = '100%';
-        document.getElementById('loadTestStatus').textContent = `완료 · ${events.toLocaleString()}개 이벤트 처리 · ${errors ? '오류 확인 필요' : '시뮬레이션 오류 없음'} (실제 MQTT 연결 테스트 아님)`;
-      } catch (err) {
-        document.getElementById('loadTestStatus').textContent = `테스트 중 오류: ${String(err?.message || err)}`;
-      } finally {
-        if (token === loadTestRunToken) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-rotate-right mr-1"></i>다시 실행'; }
-      }
-    }
-
     function initKeyboardShortcuts() {
       window.addEventListener('keydown', e => {
         const isModifier = e.ctrlKey || e.metaKey || e.altKey;
-        if (isModifier && e.key === '3') {
+        if (isModifier && e.key === '1') {
           e.preventDefault();
           enterTeacherDirectly();
         } else if (isModifier && e.key === '2') {
@@ -3768,25 +3104,11 @@
     function toggleTeacherModal(show) {
       document.getElementById('teacherModal').classList.toggle('hidden', !show);
       if (show) {
-        const wasTeacherMode = isTeacherMode;
         isTeacherMode = true;
-        // 학생 화면에서 교사 관제로 전환한 경우 전체 반 채널을 다시 구독합니다.
-        if (!wasTeacherMode && (mqttClient || mqttConnecting)) {
-          try { if (mqttClient) mqttClient.end(true); } catch (e) {}
-          mqttClient = null;
-          mqttConnecting = false;
-          mqttSubscribed = false;
-          mqttSubscribedRole = null;
-          clearTimeout(mqttRetryTimer);
-          mqttRetryTimer = null;
-          initMqtt();
-        }
         document.getElementById('roleBadge').textContent = '교사 관제자';
         document.getElementById('roleBadge').className = 'px-1.5 py-0.5 rounded text-[11px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200';
         const qrBtn = document.getElementById('headerQRBtn');
         if (qrBtn) qrBtn.classList.remove('hidden');
-        const mqttTestBtn = document.getElementById('mqttTestBtn');
-        if (mqttTestBtn) mqttTestBtn.classList.remove('hidden');
         updateTeacherRankingTable();
       }
     }
@@ -3803,26 +3125,9 @@
 
       const qrBtn = document.getElementById('headerQRBtn');
       if (qrBtn) qrBtn.classList.remove('hidden');
-      const mqttTestBtn = document.getElementById('mqttTestBtn');
-      if (mqttTestBtn) mqttTestBtn.classList.remove('hidden');
 
       classroomStudents = classroomStudents.filter(s => s.name !== '선생님 (교사)' && !s.id?.startsWith('teacher_'));
       updateTeacherRankingTable();
-
-      // isTeacherMode가 먼저 true로 바뀌므로 toggleTeacherModal의 역할 변경 감지만으로는
-      // 학생용 토픽 구독을 교사용 전체 반+제어 토픽 구독으로 전환하지 못할 수 있습니다.
-      // 실제 구독 역할을 확인하고 다르면 기존 연결을 종료한 뒤 교사 구독으로 다시 연결합니다.
-      if (mqttSubscribedRole !== 'teacher') {
-        clearTimeout(mqttRetryTimer);
-        mqttRetryTimer = null;
-        const oldClient = mqttClient;
-        mqttClient = null;
-        mqttConnecting = false;
-        mqttSubscribed = false;
-        mqttSubscribedRole = null;
-        try { if (oldClient) oldClient.end(true); } catch (e) {}
-        setTimeout(() => initMqtt(), 80);
-      }
       toggleTeacherModal(true);
     }
 
@@ -3834,14 +3139,12 @@
       const nextClass = String(newClass || '').trim() || '1반';
       if (selectedClass === nextClass) return;
 
-      // 기존 반의 실시간 채널 정리
       try { if (channel) channel.close(); } catch (e) {}
       channel = null;
       try {
         if (mqttClient && mqttClient.connected) mqttClient.end(true);
       } catch (e) {}
       mqttClient = null;
-      mqttConnecting = false;
       mqttSubscribed = false;
       mqttPendingPackets = [];
       clearTimeout(mqttRetryTimer);
@@ -3849,7 +3152,6 @@
 
       selectedClass = nextClass;
 
-      // 새 반의 화면/동기화 채널로 전환
       try {
         channel = new BroadcastChannel('krx_room_' + selectedClass);
         channel.onmessage = (e) => handleIncomingMessage(e.data);
@@ -3857,213 +3159,47 @@
 
       initMqtt();
       renderStockList();
-
-      // 현재 학생이 새 반 채널에서 교사에게 동기화 요청
-      if (!isTeacherMode) {
-        setTimeout(() => {
-          broadcastMsg('REQUEST_SYNC', { clientId: myClientId });
-        }, 300);
-      }
     }
 
-    // 학생 접속 상태는 주기적으로 갱신합니다. 비정상 종료 시에도 교사 명단에서 자동 정리합니다.
-    function startStudentHeartbeat() {
-      clearInterval(studentHeartbeatTimer);
-      if (isTeacherMode || !student.id || !student.name) return;
-      studentHeartbeatTimer = setInterval(() => {
-        if (studentLoggedIn && student.id) {
-          broadcastMsg('STUDENT_HEARTBEAT', { student: { id: student.id, name: student.name, classNum: student.classNum, studentNum: student.studentNum }, sentAt: Date.now() });
-        }
-      }, 10000);
-    }
-
-    // 교사 명단에서 45초 이상 신호가 없는 학생은 접속 종료로 처리합니다.
-    setInterval(() => {
-      if (!isTeacherMode) return;
-      const cutoff = Date.now() - 45000;
-      const before = classroomStudents.length;
-      classroomStudents = classroomStudents.filter(s => !s.lastSeen || Number(s.lastSeen) >= cutoff);
-      if (classroomStudents.length !== before) {
-        saveLocalTeacherRoster();
-        updateTeacherRankingTable();
-      }
-    }, 15000);
-
-    function logoutStudent() {
-      if (isTeacherMode || !studentLoggedIn) return;
-      saveStudentState(); // 계좌 잔액과 보유 종목은 보존하고, 접속 정보만 로그아웃 처리
-      const leavingStudent = { id: student.id, name: student.name, classNum: student.classNum, studentNum: student.studentNum };
-      broadcastMsg('STUDENT_LEAVE', { student: leavingStudent, leftAt: Date.now() });
-      studentLoggedIn = false;
-      clearInterval(studentHeartbeatTimer);
-      studentHeartbeatTimer = null;
-      try { localStorage.removeItem(LOCAL_LAST_STUDENT_KEY); } catch (e) {}
-      classroomStudents = classroomStudents.filter(s => s.id !== leavingStudent.id);
-      updateTeacherRankingTable();
-      student.id = '';
-      student.name = '';
-      student.cash = SEED_MONEY;
-      student.totalAsset = SEED_MONEY;
-      student.profitRate = 0;
-      student.portfolio = {};
-      student.tradeCount = 0;
-      const nameEl = document.getElementById('headerStudentName');
-      const classEl = document.getElementById('headerStudentClass');
-      if (nameEl) nameEl.textContent = '로그인 대기';
-      if (classEl) classEl.textContent = '계좌 미개설';
-      const logoutBtn = document.getElementById('studentLogoutBtn');
-      if (logoutBtn) logoutBtn.classList.add('hidden');
-      updateAssets();
-      document.getElementById('inputName').value = '';
-      document.getElementById('loginModal').classList.remove('hidden');
-      alertMessage('로그아웃되었습니다. 계좌 정보는 저장되어 있습니다.');
-    }
-
-    // 마지막 학생 정보는 QR 재접속 편의를 위해 저장하되, 로그아웃 시 삭제합니다.
-    const LOCAL_LAST_STUDENT_KEY = 'krx_last_student_identity_v1';
-
-    function tryAutoRestoreStudentLogin() {
-      try {
-        const raw = localStorage.getItem(LOCAL_LAST_STUDENT_KEY);
-        if (!raw) return;
-        const saved = JSON.parse(raw);
-        if (!saved || !saved.name || !Number.isFinite(Number(saved.classNum)) || !Number.isFinite(Number(saved.studentNum))) return;
-        const classInput = document.getElementById('inputClass');
-        const numberInput = document.getElementById('inputNumber');
-        const nameInput = document.getElementById('inputName');
-        if (!classInput || !numberInput || !nameInput) return;
-        classInput.value = String(saved.classNum);
-        numberInput.value = String(saved.studentNum);
-        nameInput.value = String(saved.name);
-        handleLoginSubmit({ preventDefault() {} });
-      } catch (err) {
-        console.warn('자동 로그인 정보 복원 실패:', err);
-      }
-    }
-
-    // 학생 계좌는 같은 브라우저/기기의 localStorage에 저장합니다.
-    function getStudentSaveKey(classNum, studentNum, name) {
-      return `krx_student_state_v1_${classNum}_${studentNum}_${encodeURIComponent(String(name || '').trim())}`;
-    }
-
-    function getStudentAccountKey(classNum, studentNum, name) {
-      return `${Number(classNum)}:${Number(studentNum)}:${String(name || '').trim().normalize('NFKC')}`;
-    }
-
-    function accountStateSnapshot() {
-      return { cash: Number(student.cash) || 0, portfolio: student.portfolio || {},
-        tradeCount: Number(student.tradeCount) || 0, totalAsset: Number(student.totalAsset) || 0,
-        profitRate: Number(student.profitRate) || 0, savedAt: new Date().toISOString() };
-    }
-
-    function applyAccountState(saved) {
-      if (!saved || typeof saved.cash !== 'number' || !saved.portfolio || typeof saved.portfolio !== 'object') return false;
-      student.cash = saved.cash;
-      student.portfolio = saved.portfolio;
-      student.tradeCount = Number(saved.tradeCount) || 0;
-      student.totalAsset = Number(saved.totalAsset) || saved.cash;
-      student.profitRate = Number(saved.profitRate) || 0;
-      return true;
-    }
-
-    function loadSavedStudentState(classNum, studentNum, name) {
-      try {
-        const raw = localStorage.getItem(getStudentSaveKey(classNum, studentNum, name));
-        return raw ? applyAccountState(JSON.parse(raw)) : false;
-      } catch (err) { console.warn('로컬 계정 복구 실패:', err); return false; }
-    }
-
-    // 현재는 Supabase를 사용하지 않고, 계좌를 해당 브라우저의 localStorage에 저장합니다.
-    // 다른 기기/브라우저 간 계좌 영구 동기화는 이 구성만으로 제공되지 않습니다.
-    function saveStudentState() {
-      if (isTeacherMode || !student.name || !student.id) return;
-      const snapshot = accountStateSnapshot();
-      try {
-        localStorage.setItem(getStudentSaveKey(student.classNum, student.studentNum, student.name), JSON.stringify(snapshot));
-      } catch (err) { console.warn('로컬 계정 저장 실패:', err); }
-    }
-
-    window.addEventListener('pagehide', () => {
-      saveStudentState();
-      if (!isTeacherMode && studentLoggedIn && student.id) {
-        // 페이지를 떠날 때 계좌 데이터는 보존하고 자동 로그인 정보만 제거합니다.
-        // 퇴장 메시지가 브라우저 종료 전에 전달되지 않는 경우에도 다음 접속은 로그인 화면부터 시작합니다.
-        const leavingStudent = { id: student.id, name: student.name, classNum: student.classNum, studentNum: student.studentNum };
-        try { localStorage.removeItem(LOCAL_LAST_STUDENT_KEY); } catch (e) {}
-        broadcastMsg('STUDENT_LEAVE', { student: leavingStudent, leftAt: Date.now() });
-        clearInterval(studentHeartbeatTimer);
-        studentHeartbeatTimer = null;
-        studentLoggedIn = false;
-      }
-    });
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') saveStudentState();
-    });
-
-    async function handleLoginSubmit(e) {
+    function handleLoginSubmit(e) {
       e.preventDefault();
-      const c = Math.max(1, Math.min(11, parseInt(document.getElementById('inputClass').value, 10) || 1));
+      const c = parseInt(document.getElementById('inputClass').value, 10) || 1;
       const n = parseInt(document.getElementById('inputNumber').value, 10) || 1;
       const name = document.getElementById('inputName').value.trim();
       if (!name) return;
 
       const newId = `std_${c}_${n}_${encodeURIComponent(name)}`;
-      if (studentLoggedIn && student.id && student.id !== newId) {
-        broadcastMsg('STUDENT_LEAVE', { student: { id: student.id, name: student.name, classNum: student.classNum, studentNum: student.studentNum }, leftAt: Date.now() });
-        clearInterval(studentHeartbeatTimer);
-        studentHeartbeatTimer = null;
-      }
       if (bannedStudents.some(b => b.id === newId)) {
         alertMessage('강퇴 처리된 계정입니다. 선생님께 문의하세요.');
         return;
       }
 
-      // 먼저 학생 정보를 확정한 뒤 해당 반의 실시간 채널로 전환합니다.
-      // QR로 2반·3반 등에 들어온 경우에도 입장 신호가 올바른 반 채널로 전달됩니다.
+      switchClassRoom(`${c}반`);
+
       student.id = newId;
       student.classNum = c;
       student.studentNum = n;
       student.name = name;
-      studentLoggedIn = true;
-      // QR 재접속 때 같은 학생을 자동으로 찾을 수 있도록 마지막 학생 정보를 저장합니다.
-      try {
-        localStorage.setItem(LOCAL_LAST_STUDENT_KEY, JSON.stringify({ classNum: c, studentNum: n, name }));
-      } catch (err) { console.warn('자동 로그인 정보 저장 실패:', err); }
-      // 다른 학생으로 로그인하는 경우 이전 계정의 잔액/보유 종목을 먼저 초기화한 뒤 저장본을 불러옵니다.
       student.cash = SEED_MONEY;
       student.totalAsset = SEED_MONEY;
       student.profitRate = 0;
       student.portfolio = {};
       student.tradeCount = 0;
-      const restored = loadSavedStudentState(c, n, name);
-      switchClassRoom(`${c}반`);
 
       document.getElementById('headerStudentName').textContent = name;
       document.getElementById('headerStudentClass').textContent = `3학년 ${c}반 ${n}번`;
       document.getElementById('loginModal').classList.add('hidden');
-      const logoutBtn = document.getElementById('studentLogoutBtn');
-      if (logoutBtn) logoutBtn.classList.remove('hidden');
       updateAssets();
-      saveStudentState();
-      startStudentHeartbeat();
 
       const idx = classroomStudents.findIndex(s => s.id === newId);
       if (idx >= 0) classroomStudents[idx] = { ...student };
       else classroomStudents.push({ ...student });
       updateTeacherRankingTable();
 
-      // MQTT 연결 전 로그인해도 입장 정보가 재연결 후 전송되도록 대기 상태를 기록
-      pendingStudentPresence = true;
+      // 중복 요청을 줄이고 입장 패킷 1회만 전송 (교사 측에서 자동 동기화 응답)
       broadcastMsg('STUDENT_JOIN', { student: { ...student }, joinedAt: Date.now() });
-      broadcastMsg('STUDENT_UPDATE', { student: { ...student } });
-      broadcastMsg('REQUEST_SYNC', { clientId: myClientId });
 
-      // 이미 연결되어 있다면 즉시 한 번 더 확실하게 입장 알림
-      if (mqttClient && mqttClient.connected && mqttSubscribed) {
-        setTimeout(() => {
-          broadcastMsg('STUDENT_JOIN', { student: { ...student }, joinedAt: Date.now() });
-        }, 150);
-      } else {
+      if (!mqttClient || !mqttClient.connected) {
         initMqtt();
       }
     }
@@ -4154,7 +3290,6 @@
     }
 
     function updateTeacherRankingTable() {
-      saveLocalTeacherRoster();
       const tbody = document.getElementById('teacherRankingTbody');
       if (!tbody) return;
 
@@ -4256,23 +3391,20 @@
     }
 
     function openQRModal() {
-      if (!qrSelectedClass) qrSelectedClass = selectedClass || '1반';
       const m = document.getElementById('qrModal');
       m.classList.remove('hidden');
       const pills = document.getElementById('qrClassPills');
-      const classes = Array.from({ length: 11 }, (_, i) => `${i + 1}반`);
+      const classes = ['1반', '2반', '3반', '4반', '5반', '6반', '7반', '8반', '9반', '10반'];
       pills.innerHTML = classes.map(c => `
-        <button onclick="selectQRClass('${c}')" class="px-3 py-1 rounded-xl text-xs font-black transition cursor-pointer ${qrSelectedClass === c ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 border border-slate-200'}">${c}</button>
+        <button onclick="selectQRClass('${c}')" class="px-3 py-1 rounded-xl text-xs font-black transition cursor-pointer ${selectedClass === c ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 border border-slate-200'}">${c}</button>
       `).join('');
       renderQRCodeCanvas();
     }
 
     function selectQRClass(cls) {
-      // QR 대상 반만 변경합니다. 교사의 실제 실시간 연동 반(selectedClass)은 변경하지 않습니다.
-      qrSelectedClass = String(cls || '1반').trim();
+      selectedClass = cls;
       openQRModal();
-      const badge = document.getElementById('headerRoomBadge');
-      if (badge) badge.textContent = qrSelectedClass + ' QR코드';
+      document.getElementById('headerRoomBadge').textContent = cls + ' QR코드';
     }
 
     function toggleQRModal(show) {
@@ -4280,13 +3412,11 @@
     }
 
     function buildQRUrls() {
-      const targetClass = String(qrSelectedClass || '1반').trim();
-      const classNumMatch = targetClass.match(/\d+/);
-      const classNum = classNumMatch ? Math.max(1, Math.min(11, parseInt(classNumMatch[0], 10))) : 1;
+      const classNumMatch = selectedClass.match(/\d+/);
+      const classNum = classNumMatch ? classNumMatch[0] : '1';
       const githubBaseUrl = 'https://kia6073-ux.github.io/sik/';
-      // QR에는 숫자 반 번호를 사용해 브라우저/QR 인코더별 한글 URL 처리 차이를 없앱니다.
       const sep = githubBaseUrl.includes('?') ? '&' : '?';
-      const githubUrl = `${githubBaseUrl}${sep}room=${classNum}&class=${classNum}`;
+      const githubUrl = `${githubBaseUrl}${sep}room=${encodeURIComponent(selectedClass)}&class=${classNum}`;
       return { github: githubUrl };
     }
 
@@ -4313,7 +3443,7 @@
     }
 
     function renderQRCodeCanvas() {
-      document.getElementById('qrTargetClassLabel').textContent = `KRX 모의주식 [${qrSelectedClass}] 입장 QR`;
+      document.getElementById('qrTargetClassLabel').textContent = `KRX 모의주식 [${selectedClass}] 입장 QR`;
       const urls = buildQRUrls();
       const activeUrl = urls.github;
 
@@ -4347,7 +3477,7 @@
       clone.style.maxHeight = '560px';
       clone.style.imageRendering = 'pixelated';
       big.appendChild(clone);
-      title.textContent = `KRX 모의주식 [${qrSelectedClass}] 입장 QR`;
+      title.textContent = `KRX 모의주식 [${selectedClass}] 입장 QR`;
       modal.classList.remove('hidden');
     }
 
@@ -4387,6 +3517,7 @@
       setTimeout(() => { toast.remove(); }, 3000);
     }
   </script>
+
   <div id="qrBigViewModal" class="hidden fixed inset-0 z-[100] bg-slate-950/95 flex flex-col items-center justify-center p-6" onclick="if(event.target===this) closeQRBigView()">
     <div class="absolute top-5 left-6 text-white">
       <div id="qrBigTitle" class="text-2xl md:text-3xl font-black">KRX 모의주식 입장 QR</div>
@@ -4397,34 +3528,6 @@
     </button>
     <div id="qrBigCode" class="bg-white p-6 md:p-10 rounded-3xl shadow-2xl flex items-center justify-center"></div>
     <div class="mt-6 text-white/80 text-sm">ESC 또는 닫기 버튼으로 돌아가기</div>
-  </div>
-
-  <!-- 로컬 부하 테스트: 실제 학생 데이터와 MQTT 브로커에 영향을 주지 않는 시뮬레이션 -->
-  <div id="loadTestModal" class="hidden fixed inset-0 z-[95] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeLoadTestModal()">
-    <div class="w-full max-w-2xl rounded-3xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="flex items-center justify-between p-4 border-b border-slate-200">
-        <div><h3 class="text-base font-black text-slate-900"><i class="fa-solid fa-gauge-high text-amber-500 mr-2"></i>30명 부하 테스트</h3><p class="text-xs text-slate-500 mt-1">로컬 시뮬레이션 · 실제 MQTT 연결이나 학생 계좌는 변경하지 않음</p></div>
-        <button onclick="closeLoadTestModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="p-4 space-y-4">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <label class="text-xs font-bold text-slate-600">가상 학생 수<select id="loadTestUsers" class="mt-1 w-full border border-slate-300 rounded-xl p-2 bg-white text-slate-900"><option value="5">5명</option><option value="10">10명</option><option value="20">20명</option><option value="30" selected>30명</option></select></label>
-          <label class="text-xs font-bold text-slate-600">실행 시간<select id="loadTestDuration" class="mt-1 w-full border border-slate-300 rounded-xl p-2 bg-white text-slate-900"><option value="5">5초</option><option value="15" selected>15초</option><option value="30">30초</option><option value="60">60초</option></select></label>
-          <label class="text-xs font-bold text-slate-600">이벤트 빈도<select id="loadTestRate" class="mt-1 w-full border border-slate-300 rounded-xl p-2 bg-white text-slate-900"><option value="1">학생당 1회/초</option><option value="2" selected>학생당 2회/초</option><option value="4">학생당 4회/초</option></select></label>
-          <div class="flex items-end"><button id="loadTestRunBtn" onclick="runLocalLoadTest()" class="w-full p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black"><i class="fa-solid fa-play mr-1"></i>테스트 실행</button></div>
-        </div>
-        <div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div id="loadTestProgress" class="h-full bg-indigo-500 rounded-full" style="width:0%"></div></div>
-        <div id="loadTestStatus" class="text-xs font-bold text-slate-600">설정을 선택하고 테스트를 실행하세요.</div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3"><div class="text-[10px] text-slate-500 font-bold">처리 이벤트</div><div id="loadTestEvents" class="text-xl font-black text-slate-900">0</div></div>
-          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3"><div class="text-[10px] text-slate-500 font-bold">평균 처리 시간</div><div id="loadTestAvg" class="text-xl font-black text-slate-900">—</div></div>
-          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3"><div class="text-[10px] text-slate-500 font-bold">최대 처리 시간</div><div id="loadTestMax" class="text-xl font-black text-slate-900">—</div></div>
-          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3"><div class="text-[10px] text-slate-500 font-bold">오류</div><div id="loadTestErrors" class="text-xl font-black text-emerald-700">0</div></div>
-        </div>
-        <div class="text-[11px] leading-relaxed text-slate-500 bg-amber-50 border border-amber-200 rounded-xl p-3"><b class="text-amber-800">테스트 범위:</b> 브라우저에서 가상 학생 이벤트를 처리하는 속도와 오류를 측정합니다. 실제 30대 휴대폰 연결, 인터넷 지연, MQTT 브로커 한도는 측정하지 않습니다.</div>
-        <div class="flex justify-end gap-2"><button onclick="resetLocalLoadTest()" class="px-3 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold">결과 초기화</button><button onclick="closeLoadTestModal()" class="px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">닫기</button></div>
-      </div>
-    </div>
   </div>
 
   <!-- 교사 모드 참여 학생 명단 -->
