@@ -397,6 +397,13 @@
           <label class="block text-xs font-bold text-slate-600 mb-1">성명 (실명)</label>
           <input id="inputName" type="text" placeholder="예: 김민준" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:border-indigo-500">
         </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-bold text-slate-600">보안 입장코드 (6자리)</label>
+            <span id="loginPinHint" class="text-[10px] font-bold text-emerald-600">QR 스캔 시 자동 입력</span>
+          </div>
+          <input id="inputRoomPin" type="text" maxlength="10" placeholder="QR 스캔 시 자동 입력 (미입력 시 기본 채널)" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-black tracking-widest text-indigo-700 focus:outline-none focus:border-indigo-500">
+        </div>
         <div class="bg-indigo-50/80 border border-indigo-100 p-3 rounded-2xl flex items-center justify-between">
           <span class="text-xs font-black text-indigo-950">초기 투자금</span>
           <span id="loginSeedDisplay" class="text-xs font-black text-indigo-700 num-font bg-white px-2.5 py-1 rounded-xl border border-indigo-200">10,000,000원</span>
@@ -705,12 +712,20 @@
       </div>
 
       <div class="w-full bg-indigo-50/60 p-2.5 rounded-2xl border border-indigo-100">
-        <div class="flex items-center gap-1.5 mb-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span class="text-xs font-black text-indigo-950">참여자 접속 주소</span>
+        <div class="flex items-center justify-between gap-1.5 mb-2">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="text-xs font-black text-indigo-950">보안 세션 접속 주소</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[11px] font-mono font-black tracking-wider">보안코드: <span id="qrSecurityPinBadge">------</span></span>
+            <button type="button" onclick="regenerateQRPin()" title="새 보안코드 재발급" class="px-2 py-0.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-[10px] font-black text-slate-700 cursor-pointer">
+              <i class="fa-solid fa-rotate"></i> 재발급
+            </button>
+          </div>
         </div>
         <div class="p-2 rounded-xl bg-white border border-indigo-200">
-          <div class="text-[11px] font-black text-indigo-700">GitHub Pages</div>
+          <div class="text-[11px] font-black text-indigo-700">GitHub Pages (1회용 보안 채널 적용)</div>
           <div id="qrGithubUrlPreview" class="mt-0.5 text-[10px] font-mono text-slate-500 truncate"></div>
         </div>
         <button type="button" onclick="openQRBigView()" class="mt-2 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black transition cursor-pointer">
@@ -863,6 +878,30 @@
       <button onclick="closeMarketClosedModal()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-md transition active:scale-95 cursor-pointer">
         최종 결과 확인 완료
       </button>
+    </div>
+  </div>
+
+  <!-- 전자칠판 QR 크게 보기 모달 -->
+  <div id="qrBigViewModal" class="hidden fixed inset-0 z-[100] bg-slate-950/95 flex flex-col items-center justify-center p-6" onclick="if(event.target===this) closeQRBigView()">
+    <div class="absolute top-5 left-6 text-white">
+      <div id="qrBigTitle" class="text-2xl md:text-3xl font-black">KRX 모의주식 입장 QR</div>
+      <div id="qrBigPinSubtitle" class="text-sm md:text-base text-emerald-300 font-mono font-black mt-1">보안코드: ------ · 휴대폰 카메라로 QR코드를 스캔하세요.</div>
+    </div>
+    <button onclick="closeQRBigView()" class="absolute top-5 right-6 w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 text-white text-2xl cursor-pointer">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <div id="qrBigCode" class="bg-white p-6 md:p-10 rounded-3xl shadow-2xl flex items-center justify-center"></div>
+    <div class="mt-6 text-white/80 text-sm">배경 클릭 또는 닫기 버튼으로 돌아가기</div>
+  </div>
+
+  <!-- 교사 모드 참여 인원 명단 -->
+  <div id="teacherStudentListModal" class="hidden fixed inset-0 z-[90] bg-slate-950/50 backdrop-blur-[2px] flex items-center justify-center p-4" onclick="if(event.target===this) closeTeacherStudentList()">
+    <div class="w-full max-w-md max-h-[80vh] bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+      <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div><div class="text-base font-black text-slate-900">참여 인원 명단</div><div id="teacherStudentListSubtitle" class="text-[11px] text-slate-500 font-medium mt-0.5">현재 참여 중인 인원 0명</div></div>
+        <button type="button" onclick="closeTeacherStudentList()" class="w-8 h-8 rounded-xl hover:bg-slate-200 text-slate-500 hover:text-slate-800 cursor-pointer flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="teacherStudentListBody" class="p-4 overflow-y-auto"></div>
     </div>
   </div>
 
@@ -1240,7 +1279,6 @@
       updateKospiDisplay();
 
       if (broadcast) {
-        // 350ms 동안 들어온 주문을 묶어서 1번에 브로드캐스트하여 60명 동시 주문 부하 방지
         pendingOrderFlowUpdates[stock.id] = { id: stock.id, p: stock.price, d: stock.diff, r: stock.rate };
         if (!orderFlowBroadcastTimer) {
           orderFlowBroadcastTimer = setTimeout(() => {
@@ -1394,6 +1432,15 @@
     let marketState = 'WAITING';
     let isTeacherMode = false;
     let selectedClass = '1반';
+    let roomPin = '';
+
+    function generateRoomPin() {
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    function getSyncChannelKey() {
+      return roomPin ? `${selectedClass}_${roomPin}` : selectedClass;
+    }
 
     let classroomStudents = [];
     let bannedStudents = [];
@@ -1413,7 +1460,6 @@
       if (!secStocks || !secChart || !secOrder) return;
 
       if (!mobileNow) {
-        // 크롬북 / PC 화면: 3단 전체 대시보드 자동 복원
         secStocks.classList.remove('hidden');
         secChart.classList.remove('hidden');
         secChart.classList.add('flex');
@@ -1421,7 +1467,6 @@
         secOrder.classList.add('flex');
         requestAnimationFrame(() => drawChart());
       } else {
-        // 스마트폰 화면: 현재 선택된 모바일 탭 화면으로 자동 정렬
         switchMobileTab(currentMobileTab, false);
       }
     }
@@ -1486,6 +1531,18 @@
       const p = new URLSearchParams(window.location.search);
       const roomParam = p.get('room');
       if (roomParam) selectedClass = roomParam.trim();
+      const pinParam = p.get('pin');
+      if (pinParam) {
+        roomPin = pinParam.trim();
+        const pinInp = document.getElementById('inputRoomPin');
+        if (pinInp) {
+          pinInp.value = roomPin;
+          pinInp.readOnly = true;
+          pinInp.classList.add('bg-emerald-50/70', 'border-emerald-200');
+        }
+        const pinHint = document.getElementById('loginPinHint');
+        if (pinHint) pinHint.textContent = '🔒 보안 채널 자동 인증됨';
+      }
       const classParam = p.get('class');
       if (classParam) {
         const inp = document.getElementById('inputClass');
@@ -1946,14 +2003,14 @@
 
     function initRealtimeSync() {
       try {
-        channel = new BroadcastChannel('krx_room_' + selectedClass);
+        channel = new BroadcastChannel('krx_room_' + getSyncChannelKey());
         channel.onmessage = (e) => {
           handleIncomingMessage(e.data);
         };
       } catch (err) {}
 
       window.addEventListener('storage', (e) => {
-        if (e.key === 'krx_sync_' + selectedClass && e.newValue) {
+        if (e.key === 'krx_sync_' + getSyncChannelKey() && e.newValue) {
           try {
             const data = JSON.parse(e.newValue);
             handleIncomingMessage(data);
@@ -1971,7 +2028,8 @@
     }
 
     function getMqttTopic() {
-      return `krx_class_sync_${encodeURIComponent(String(selectedClass || '1반'))}`;
+      const base = `krx_class_sync_${encodeURIComponent(String(selectedClass || '1반'))}`;
+      return roomPin ? `${base}_${encodeURIComponent(roomPin)}` : base;
     }
 
     function setMqttStatus(text, ok = false) {
@@ -2081,7 +2139,7 @@
       const packet = { type, payload, senderId: myClientId, timestamp: Date.now() };
       try { if (channel) channel.postMessage(packet); } catch (e) {}
       if (useLocalStorage) {
-        try { localStorage.setItem('krx_sync_' + selectedClass, JSON.stringify(packet)); } catch (e) {}
+        try { localStorage.setItem('krx_sync_' + getSyncChannelKey(), JSON.stringify(packet)); } catch (e) {}
       }
       if (mqttClient && mqttClient.connected && mqttSubscribed) {
         try {
@@ -3263,6 +3321,10 @@
       document.getElementById('teacherModal').classList.toggle('hidden', !show);
       if (show) {
         isTeacherMode = true;
+        if (!roomPin) {
+          roomPin = generateRoomPin();
+          switchClassRoom(selectedClass, roomPin, true);
+        }
         document.getElementById('roleBadge').textContent = '교사 관제자';
         document.getElementById('roleBadge').className = 'px-1 sm:px-1.5 py-0.5 rounded text-[10px] sm:text-[11px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 flex-shrink-0';
         const qrBtn = document.getElementById('headerQRBtn');
@@ -3273,13 +3335,17 @@
 
     function enterTeacherDirectly() {
       isTeacherMode = true;
+      if (!roomPin) {
+        roomPin = generateRoomPin();
+        switchClassRoom(selectedClass, roomPin, true);
+      }
       document.getElementById('loginModal').classList.add('hidden');
       const logoutBtn = document.getElementById('headerLogoutBtn');
       if (logoutBtn) logoutBtn.classList.add('hidden');
       student.name = '선생님 (교사)';
       student.id = 'teacher_admin';
       document.getElementById('headerStudentName').textContent = '선생님 (교사)';
-      document.getElementById('headerStudentClass').textContent = '실시간 관제자';
+      document.getElementById('headerStudentClass').textContent = `관제자 (보안코드: ${roomPin})`;
       document.getElementById('roleBadge').textContent = '교사 관제자';
       document.getElementById('roleBadge').className = 'px-1 sm:px-1.5 py-0.5 rounded text-[10px] sm:text-[11px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 flex-shrink-0';
 
@@ -3295,9 +3361,10 @@
       document.getElementById('loginModal').classList.remove('hidden');
     }
 
-    function switchClassRoom(newClass) {
+    function switchClassRoom(newClass, nextPin = roomPin, forceReconnect = false) {
       const nextClass = String(newClass || '').trim() || '1반';
-      if (selectedClass === nextClass) return;
+      const normalizedPin = String(nextPin || '').trim();
+      if (!forceReconnect && selectedClass === nextClass && roomPin === normalizedPin) return;
 
       try { if (channel) channel.close(); } catch (e) {}
       channel = null;
@@ -3312,9 +3379,10 @@
       mqttRetryTimer = null;
 
       selectedClass = nextClass;
+      roomPin = normalizedPin;
 
       try {
-        channel = new BroadcastChannel('krx_room_' + selectedClass);
+        channel = new BroadcastChannel('krx_room_' + getSyncChannelKey());
         channel.onmessage = (e) => handleIncomingMessage(e.data);
       } catch (e) {}
 
@@ -3345,14 +3413,12 @@
       const leavingClass = student.classNum;
       const leavingName = student.name;
 
-      // 교사 관제 및 참여자 명단에서 즉시 제거되도록 퇴장 패킷 전송
       if (leavingId) {
         broadcastMsg('STUDENT_LEAVE', { studentId: leavingId, classNum: leavingClass }, true, 1);
         classroomStudents = classroomStudents.filter(s => s.id !== leavingId);
         updateTeacherRankingTable();
       }
 
-      // 학생 계정 및 포트폴리오 완전 초기화
       student = {
         id: '',
         name: '',
@@ -3389,10 +3455,12 @@
         const classInput = document.getElementById('inputClass');
         const numInput = document.getElementById('inputNumber');
         const nameInput = document.getElementById('inputName');
+        const pinInput = document.getElementById('inputRoomPin');
 
         const c = Math.max(1, parseInt(classInput ? classInput.value : '1', 10) || 1);
         const n = Math.max(1, parseInt(numInput ? numInput.value : '1', 10) || 1);
         const name = (nameInput ? nameInput.value : '').trim();
+        const enteredPin = (pinInput ? pinInput.value : roomPin).trim();
 
         if (!name) {
           alertMessage('이름을 입력해 주세요.');
@@ -3415,7 +3483,7 @@
         const qrBtn = document.getElementById('headerQRBtn');
         if (qrBtn) qrBtn.classList.add('hidden');
 
-        switchClassRoom(`${c}반`);
+        switchClassRoom(`${c}반`, enteredPin);
 
         student.id = newId;
         student.classNum = c;
@@ -3490,7 +3558,7 @@
     }
 
     function kickStudent(id, name, classNum, studentNum) {
-      const reason = '진행자 조치 (강퇴)';
+      const reason = '교사 조치 (강퇴)';
       const now = new Date();
       const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
       const bannedInfo = { id, name, classNum, studentNum, reason, time: timeStr };
@@ -3563,7 +3631,7 @@
             <tr>
               <td colspan="7" class="py-12 text-center text-slate-400">
                 <i class="fa-solid fa-user-check text-2xl text-slate-300 mb-2"></i>
-                <div class="text-xs font-black text-slate-600">강퇴된 계정이 없습니다.</div>
+                <div class="text-xs font-black text-slate-600">강퇴된 인원이 없습니다.</div>
               </td>
             </tr>
           `;
@@ -3641,6 +3709,10 @@
     }
 
     function openQRModal() {
+      if (!roomPin) {
+        roomPin = generateRoomPin();
+        switchClassRoom(selectedClass, roomPin, true);
+      }
       const m = document.getElementById('qrModal');
       m.classList.remove('hidden');
       const pills = document.getElementById('qrClassPills');
@@ -3651,10 +3723,20 @@
       renderQRCodeCanvas();
     }
 
+    function regenerateQRPin() {
+      roomPin = generateRoomPin();
+      classroomStudents = [];
+      updateTeacherRankingTable();
+      switchClassRoom(selectedClass, roomPin, true);
+      document.getElementById('headerStudentClass').textContent = `관제자 (보안코드: ${roomPin})`;
+      renderQRCodeCanvas();
+      alertMessage(`새 보안코드 [${roomPin}]가 발급되었습니다.`);
+    }
+
     function selectQRClass(cls) {
-      switchClassRoom(cls);
+      switchClassRoom(cls, roomPin, true);
       openQRModal();
-      document.getElementById('headerRoomBadge').textContent = cls + ' QR';
+      document.getElementById('headerRoomBadge').textContent = cls + ' QR코드';
     }
 
     function toggleQRModal(show) {
@@ -3666,7 +3748,8 @@
       const classNum = classNumMatch ? classNumMatch[0] : '1';
       const githubBaseUrl = 'https://kia6073-ux.github.io/sik/';
       const sep = githubBaseUrl.includes('?') ? '&' : '?';
-      const githubUrl = `${githubBaseUrl}${sep}room=${encodeURIComponent(selectedClass)}&class=${classNum}`;
+      const pinQuery = roomPin ? `&pin=${encodeURIComponent(roomPin)}` : '';
+      const githubUrl = `${githubBaseUrl}${sep}room=${encodeURIComponent(selectedClass)}&class=${classNum}${pinQuery}`;
       return { github: githubUrl };
     }
 
@@ -3694,6 +3777,9 @@
 
     function renderQRCodeCanvas() {
       document.getElementById('qrTargetClassLabel').textContent = `KRX 모의주식 [${selectedClass}] 입장 QR`;
+      const pinBadge = document.getElementById('qrSecurityPinBadge');
+      if (pinBadge) pinBadge.textContent = roomPin || '------';
+
       const urls = buildQRUrls();
       const activeUrl = urls.github;
 
@@ -3717,6 +3803,7 @@
       const modal = document.getElementById('qrBigViewModal');
       const big = document.getElementById('qrBigCode');
       const title = document.getElementById('qrBigTitle');
+      const sub = document.getElementById('qrBigPinSubtitle');
       const src = document.querySelector('#qrcodeSingleContainer img, #qrcodeSingleContainer canvas');
       if (!modal || !big || !src) return;
       big.innerHTML = '';
@@ -3728,6 +3815,7 @@
       clone.style.imageRendering = 'pixelated';
       big.appendChild(clone);
       title.textContent = `KRX 모의주식 [${selectedClass}] 입장 QR`;
+      if (sub) sub.textContent = `보안 입장코드: ${roomPin || '없음'} · 휴대폰 카메라로 QR코드를 스캔하세요.`;
       modal.classList.remove('hidden');
     }
 
@@ -3761,40 +3849,11 @@
 
     function alertMessage(msg) {
       const toast = document.createElement('div');
-      toast.className = 'fixed bottom-16 md:bottom-4 right-4 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-2xl z-[100] flex items-center gap-2 border border-slate-700 animate-bounce';
+      toast.className = 'fixed bottom-16 md:bottom-4 right-4 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-2xl z-[100] flex items-center gap-2 border border-slate-700';
       toast.innerHTML = `<i class="fa-solid fa-circle-info text-indigo-400"></i><span>${msg}</span>`;
       document.body.appendChild(toast);
       setTimeout(() => { toast.remove(); }, 2500);
     }
   </script>
-
-  <!-- QR코드 전자칠판 크게 보기 모달 -->
-  <div id="qrBigViewModal" class="hidden fixed inset-0 z-[100] bg-slate-950/95 flex flex-col items-center justify-center p-6" onclick="if(event.target===this) closeQRBigView()">
-    <div class="absolute top-5 left-6 text-white">
-      <div id="qrBigTitle" class="text-2xl md:text-3xl font-black">KRX 모의주식 입장 QR</div>
-      <div class="text-sm md:text-base text-slate-300 mt-1">휴대폰 카메라로 QR코드를 스캔하세요.</div>
-    </div>
-    <button onclick="closeQRBigView()" class="absolute top-5 right-6 w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 text-white text-2xl cursor-pointer">
-      <i class="fa-solid fa-xmark"></i>
-    </button>
-    <div id="qrBigCode" class="bg-white p-6 md:p-10 rounded-3xl shadow-2xl flex items-center justify-center"></div>
-    <div class="mt-6 text-white/80 text-sm">ESC 또는 닫기 버튼으로 돌아가기</div>
-  </div>
-
-  <!-- 교사 모드 참여 인원 명단 -->
-  <div id="teacherStudentListModal" class="hidden fixed inset-0 z-[90] bg-slate-950/50 backdrop-blur-[2px] flex items-center justify-center p-4" onclick="if(event.target===this) closeTeacherStudentList()">
-    <div class="w-full max-w-md max-h-[80vh] bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
-      <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-        <div>
-          <div class="text-base font-black text-slate-900">참여 인원 명단</div>
-          <div id="teacherStudentListSubtitle" class="text-[11px] text-slate-500 font-medium mt-0.5">현재 참여 중인 인원 0명</div>
-        </div>
-        <button type="button" onclick="closeTeacherStudentList()" class="w-8 h-8 rounded-xl hover:bg-slate-200 text-slate-500 hover:text-slate-800 cursor-pointer flex items-center justify-center">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div id="teacherStudentListBody" class="p-4 overflow-y-auto"></div>
-    </div>
-  </div>
 </body>
 </html>
