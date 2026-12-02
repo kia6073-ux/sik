@@ -1389,13 +1389,21 @@
       }
     }
 
+    // 전 종목 평균 등락률을 기준으로 KOSPI 지수를 동기화하고 서킷브레이커 조건을 점검
+    function syncKospiFromStocksAndCheckCB() {
+      if (!ALL_STOCKS.length) return;
+      const avgRate = ALL_STOCKS.reduce((sum, s) => sum + (Number(s.rate) || 0), 0) / ALL_STOCKS.length;
+      kospiRate = Number(avgRate.toFixed(2));
+      kospiValue = Math.max(1000, Number((kospiBase * (1 + kospiRate / 100)).toFixed(2)));
+      kospiDiff = Number((kospiValue - kospiBase).toFixed(2));
+      updateKospiDisplay();
+      checkMarketStabilizers();
+    }
+
     function applyKospiMove() {
       const direction = Math.random() < 0.5 ? -1 : 1;
       const magnitude = 0.04 + Math.random() * 0.16;
       const moveRate = Number((direction * magnitude).toFixed(3));
-      kospiValue = Math.max(1000, Number((kospiValue * (1 + moveRate / 100)).toFixed(2)));
-      kospiDiff = Number((kospiValue - kospiBase).toFixed(2));
-      kospiRate = Number(((kospiDiff / kospiBase) * 100).toFixed(2));
 
       const factor = 1 + moveRate / 100;
       const ticks = [];
@@ -1407,8 +1415,7 @@
         if (s.history.length > 300) s.history.shift();
         ticks.push({ id: s.id, p: s.price, d: s.diff, r: s.rate });
       });
-      updateKospiDisplay();
-      checkMarketStabilizers();
+      syncKospiFromStocksAndCheckCB();
       return { moveRate, ticks };
     }
 
@@ -1546,7 +1553,13 @@
       const classParam = p.get('class');
       if (classParam) {
         const inp = document.getElementById('inputClass');
-        if (inp) inp.value = parseInt(classParam, 10) || 1;
+        if (inp) {
+          inp.value = parseInt(classParam, 10) || 1;
+          if (pinParam) {
+            inp.readOnly = true;
+            inp.classList.add('bg-emerald-50/70', 'border-emerald-200', 'text-emerald-800');
+          }
+        }
       }
       if (p.get('teacher') === '1') {
         enterTeacherDirectly();
@@ -2935,6 +2948,7 @@
       const rateStr = `${signedRate > 0 ? '+' : ''}${signedRate}%`;
 
       applyStockPriceMultiplier(stockId, mult);
+      syncKospiFromStocksAndCheckCB();
 
       const now = new Date();
       const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
@@ -2962,228 +2976,7 @@
       broadcastMsg('CATALYST_EVENT', {
         stockUpdates: [{ id: stockId, mult }],
         news: newsItem,
-        focusStockId: stockId
-      });
-    }
-
-    function selectTeacherSector(k) {
-      currentTeacherSector = k;
-      renderTeacherSectorCatalysts();
-    }
-
-    function renderTeacherSectorCatalysts() {
-      const keys = Object.keys(SECTOR_CATALYSTS);
-      const chips = document.getElementById('teacherSectorChips');
-      if (!chips) return;
-
-      chips.innerHTML = keys.map(k => {
-        const item = SECTOR_CATALYSTS[k];
-        const isSel = currentTeacherSector === k;
-        return `
-          <button onclick="selectTeacherSector('${k}')" class="px-2 py-1.5 rounded-xl text-xs font-black transition flex flex-col items-center justify-center gap-0.5 border cursor-pointer ${isSel ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}">
-            <span class="text-base">${item.icon}</span>
-            <span class="text-[11px]">${k}</span>
-          </button>
-        `;
-      }).join('');
-
-      const sData = SECTOR_CATALYSTS[currentTeacherSector];
-      if (!sData) return;
-
-      document.getElementById('teacherSelectedSectorBanner').innerHTML = `
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">${sData.icon}</span>
-          <div>
-            <span class="font-black text-indigo-950 text-xs">${sData.name} 대표 기업군</span>
-            <div class="text-[11px] text-slate-500 font-medium">${sData.stocksHint}</div>
-          </div>
-        </div>
-        <span class="text-[11px] font-black text-indigo-700 bg-white px-2 py-1 rounded-lg border border-indigo-200">
-          업종 일괄 적용
-        </span>
-      `;
-
-      document.getElementById('labelSectorGood').textContent = `[${sData.name}] 호재 4종 (소속 종목 일제히 상승)`;
-      document.getElementById('labelSectorBad').textContent = `[${sData.name}] 악재 4종 (소속 종목 일제히 하락)`;
-
-      const goodGrid = document.getElementById('gridSectorGood');
-      goodGrid.innerHTML = sData.good.map(cat => `
-        <button onclick="applySectorCatalystById('${sData.name}', '${cat.id}', true)" class="p-3 rounded-2xl bg-white hover:bg-rose-50 border border-rose-200 text-left transition shadow-2xs flex flex-col justify-between cursor-pointer">
-          <div>
-            <div class="flex items-center justify-between gap-1 pb-1 border-b border-rose-100">
-              <span class="font-black text-xs text-rose-700 leading-snug">${cat.name}</span>
-            </div>
-            <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed font-medium">${cat.desc}</p>
-          </div>
-          <div class="mt-2 pt-1 border-t border-rose-100 text-[10px] font-bold text-rose-600">클릭 시 업종 전체 주가 즉시 반영</div>
-        </button>
-      `).join('');
-
-      const badGrid = document.getElementById('gridSectorBad');
-      badGrid.innerHTML = sData.bad.map(cat => `
-        <button onclick="applySectorCatalystById('${sData.name}', '${cat.id}', false)" class="p-3 rounded-2xl bg-white hover:bg-blue-50 border border-blue-200 text-left transition shadow-2xs flex flex-col justify-between cursor-pointer">
-          <div>
-            <div class="flex items-center justify-between gap-1 pb-1 border-b border-blue-100">
-              <span class="font-black text-xs text-blue-700 leading-snug">${cat.name}</span>
-            </div>
-            <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed font-medium">${cat.desc}</p>
-          </div>
-          <div class="mt-2 pt-1 border-t border-blue-100 text-[10px] font-bold text-blue-600">클릭 시 업종 전체 주가 즉시 반영</div>
-        </button>
-      `).join('');
-    }
-
-    function applySectorCatalystById(secName, catId, isGood) {
-      const sData = SECTOR_CATALYSTS[secName];
-      if (!sData) return;
-      const pool = isGood ? sData.good : sData.bad;
-      const cat = pool.find(c => c.id === catId);
-      if (cat) applySectorCatalystDirect(secName, cat, isGood);
-    }
-
-    function applySectorCatalystDirect(secName, cat, isGood) {
-      const rate = getTeacherCatalystRate();
-      const signedRate = isGood ? rate : -rate;
-      const mult = 1 + (signedRate / 100);
-      const rateStr = `${signedRate > 0 ? '+' : ''}${signedRate}%`;
-      const stockUpdates = [];
-      let firstStockId = null;
-
-      ALL_STOCKS.forEach(s => {
-        if (s.cat === secName) {
-          if (!firstStockId) firstStockId = s.id;
-          s.price = applyKrxPriceLimit(s, s.price * mult);
-          s.diff = s.price - s.base;
-          s.rate = Number(((s.diff / s.base) * 100).toFixed(2));
-          s.history.push(s.price);
-          if (s.history.length > 300) s.history.shift();
-          stockUpdates.push({ id: s.id, mult });
-        }
-      });
-
-      const now = new Date();
-      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-      const newsItem = {
-        id: 'news_' + Date.now(),
-        stockId: firstStockId,
-        stockName: secName + ' 업종',
-        stockCat: secName,
-        title: `[업종속보] ${cat.name} (${rateStr})`,
-        preview: `${secName} 업종에 ${cat.name} 소식이 전해지며 소속 기업들의 주가가 일제히 ${rateStr} 급변동했습니다.`,
-        body: `${secName} 업종 전반에 걸친 중요 시장 변동이 발표되었습니다.\n${cat.desc}`,
-        comment: `업종별 동반 상승/하락 흐름을 파악하여 포트폴리오를 분산하세요.`,
-        press: 'KRX 업종분석',
-        isUp: isGood,
-        rateStr,
-        mult,
-        time: timeStr
-      };
-
-      pushNewsToHistory(newsItem);
-      updateTopNewsTicker(newsItem);
-      if (firstStockId) selectStock(firstStockId);
-      updateAssets();
-
-      broadcastMsg('CATALYST_EVENT', {
-        stockUpdates,
-        news: newsItem,
-        focusStockId: firstStockId
-      });
-    }
-
-    function renderTeacherShocks() {
-      const goodGrid = document.getElementById('gridGoodShocks');
-      goodGrid.innerHTML = MACRO_GOOD_SHOCKS.map(s => `
-        <button onclick="applyMacroShockById('${s.id}')" class="p-3 rounded-2xl bg-white hover:bg-rose-50 border border-rose-200 text-left transition shadow-2xs flex flex-col justify-between cursor-pointer">
-          <div>
-            <div class="flex justify-between items-center font-black text-xs text-rose-700 pb-1 border-b border-rose-100">
-              <span>${s.title}</span>
-            </div>
-            <p class="text-[11px] text-slate-700 mt-2 leading-relaxed font-medium">${s.msg}</p>
-          </div>
-          <div class="mt-2 pt-1 border-t border-rose-100 text-[10px] font-bold text-slate-500">수혜: ${s.shockSector}</div>
-        </button>
-      `).join('');
-
-      const badGrid = document.getElementById('gridBadShocks');
-      badGrid.innerHTML = MACRO_BAD_SHOCKS.map(s => `
-        <button onclick="applyMacroShockById('${s.id}')" class="p-3 rounded-2xl bg-white hover:bg-blue-50 border border-blue-200 text-left transition shadow-2xs flex flex-col justify-between cursor-pointer">
-          <div>
-            <div class="flex justify-between items-center font-black text-xs text-blue-700 pb-1 border-b border-blue-100">
-              <span>${s.title}</span>
-            </div>
-            <p class="text-[11px] text-slate-700 mt-2 leading-relaxed font-medium">${s.msg}</p>
-          </div>
-          <div class="mt-2 pt-1 border-t border-blue-100 text-[10px] font-bold text-slate-500">피해: ${s.shockSector}</div>
-        </button>
-      `).join('');
-    }
-
-    function getTeacherMacroRate() {
-      const input = document.getElementById('teacherMacroRate');
-      let rate = Number(input?.value);
-      if (!Number.isFinite(rate)) rate = 15;
-      rate = Math.min(30, Math.max(1, Math.abs(rate)));
-      if (input) input.value = String(rate);
-      return rate;
-    }
-
-    function applyMacroShockById(id) {
-      const shock = MACRO_GOOD_SHOCKS.find(s => s.id === id) || MACRO_BAD_SHOCKS.find(s => s.id === id);
-      if (shock) applyMacroShock(shock, getTeacherMacroRate());
-    }
-
-    function applyMacroShock(shock, teacherRate = null) {
-      const rate = Number.isFinite(Number(teacherRate)) ? Math.min(30, Math.max(1, Math.abs(Number(teacherRate)))) : Math.abs((Number(shock.rateMult) - 1) * 100);
-      const signedRate = shock.isUp ? rate : -rate;
-      const mult = 1 + (signedRate / 100);
-      const rateStr = `${signedRate > 0 ? '+' : ''}${rate}%`;
-      const stockUpdates = [];
-      let firstStockId = ALL_STOCKS[0]?.id || null;
-
-      ALL_STOCKS.forEach(s => {
-        s.price = applyKrxPriceLimit(s, s.price * mult);
-        s.diff = s.price - s.base;
-        s.rate = Number(((s.diff / s.base) * 100).toFixed(2));
-        s.history.push(s.price);
-        if (s.history.length > 300) s.history.shift();
-        stockUpdates.push({ id: s.id, mult });
-      });
-
-      const macroRate = signedRate;
-      kospiValue = Math.max(1000, Number((kospiValue * mult).toFixed(2)));
-      kospiDiff = Number((kospiValue - kospiBase).toFixed(2));
-      kospiRate = Number(((kospiDiff / kospiBase) * 100).toFixed(2));
-      updateKospiDisplay();
-      checkMarketStabilizers(macroRate);
-
-      const now = new Date();
-      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-      const newsItem = {
-        id: 'news_' + Date.now(),
-        stockId: firstStockId,
-        stockName: '거시경제',
-        title: `[거시경제] ${shock.title} (${rateStr})`,
-        preview: shock.msg,
-        body: shock.msg + '\n\n' + shock.summary,
-        comment: shock.summary,
-        press: 'KRX 거시경제속보',
-        isUp: shock.isUp,
-        rateStr,
-        mult,
-        time: timeStr
-      };
-
-      pushNewsToHistory(newsItem);
-      updateTopNewsTicker(newsItem);
-      if (firstStockId) selectStock(firstStockId);
-      updateAssets();
-
-      broadcastMsg('CATALYST_EVENT', {
-        stockUpdates,
-        news: newsItem,
-        focusStockId: firstStockId,
-        macro: true,
+        focusStockId: stockId,
         kospi: { value: kospiValue, diff: kospiDiff, rate: kospiRate }
       });
     }
@@ -3303,6 +3096,257 @@
           else toggleTeacherModal(isHidden);
         }
       });
+    }
+
+    function selectTeacherSector(k) {
+      currentTeacherSector = k;
+      renderTeacherSectorCatalysts();
+    }
+
+    function renderTeacherSectorCatalysts() {
+      const keys = Object.keys(SECTOR_CATALYSTS);
+      const chips = document.getElementById('teacherSectorChips');
+      if (!chips) return;
+
+      chips.innerHTML = keys.map(k => {
+        const item = SECTOR_CATALYSTS[k];
+        const isSel = currentTeacherSector === k;
+        return `
+          <button onclick="selectTeacherSector('${k}')" class="px-2 py-1.5 rounded-xl text-xs font-black transition flex flex-col items-center justify-center gap-0.5 border cursor-pointer ${isSel ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}">
+            <span class="text-base">${item.icon}</span>
+            <span class="text-[11px]">${k}</span>
+          </button>
+        `;
+      }).join('');
+
+      const sData = SECTOR_CATALYSTS[currentTeacherSector];
+      if (!sData) return;
+
+      document.getElementById('teacherSelectedSectorBanner').innerHTML = `
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">${sData.icon}</span>
+          <div>
+            <span class="font-black text-indigo-950 text-xs">${sData.name} 대표 기업군</span>
+            <div class="text-[11px] text-slate-500 font-medium">${sData.stocksHint}</div>
+          </div>
+        </div>
+        <span class="text-[11px] font-black text-indigo-700 bg-white px-2 py-1 rounded-lg border border-indigo-200">
+          업종 일괄 적용
+        </span>
+      `;
+
+      document.getElementById('labelSectorGood').textContent = `[${sData.name}] 호재 4종 (소속 종목 일제히 상승)`;
+      document.getElementById('labelSectorBad').textContent = `[${sData.name}] 악재 4종 (소속 종목 일제히 하락)`;
+
+      const goodGrid = document.getElementById('gridSectorGood');
+      goodGrid.innerHTML = sData.good.map(cat => `
+        <button onclick="applySectorCatalystById('${sData.name}', '${cat.id}', true)" class="p-3 rounded-2xl bg-white hover:bg-rose-50 border border-rose-200 text-left transition shadow-2xs flex flex-col justify-between cursor-pointer">
+          <div>
+            <div class="flex items-center justify-between gap-1 pb-1 border-b border-rose-100">
+              <span class="font-black text-xs text-rose-700 leading-snug">${cat.name}</span>
+            </div>
+            <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed font-medium">${cat.desc}</p>
+          </div>
+          <div class="mt-2 pt-1 border-t border-rose-100 text-[10px] font-bold text-rose-600">클릭 시 업종 전체 주가 즉시 반영</div>
+        </button>
+      `).join('');
+
+      const badGrid = document.getElementById('gridSectorBad');
+      badGrid.innerHTML = sData.bad.map(cat => `
+        <button onclick="applySectorCatalystById('${sData.name}', '${cat.id}', false)" class="p-3 rounded-2xl bg-white hover:bg-blue-50 border border-blue-200 text-left transition shadow-2xs flex flex-col justify-between cursor-pointer">
+          <div>
+            <div class="flex items-center justify-between gap-1 pb-1 border-b border-blue-100">
+              <span class="font-black text-xs text-blue-700 leading-snug">${cat.name}</span>
+            </div>
+            <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed font-medium">${cat.desc}</p>
+          </div>
+          <div class="mt-2 pt-1 border-t border-blue-100 text-[10px] font-bold text-blue-600">클릭 시 업종 전체 주가 즉시 반영</div>
+        </button>
+      `).join('');
+    }
+
+    function applySectorCatalystById(secName, catId, isGood) {
+      const sData = SECTOR_CATALYSTS[secName];
+      if (!sData) return;
+      const pool = isGood ? sData.good : sData.bad;
+      const cat = pool.find(c => c.id === catId);
+      if (cat) applySectorCatalystDirect(secName, cat, isGood);
+    }
+
+    function applySectorCatalystDirect(secName, cat, isGood) {
+      const rate = getTeacherCatalystRate();
+      const signedRate = isGood ? rate : -rate;
+      const mult = 1 + (signedRate / 100);
+      const rateStr = `${signedRate > 0 ? '+' : ''}${signedRate}%`;
+      const stockUpdates = [];
+      let firstStockId = null;
+
+      ALL_STOCKS.forEach(s => {
+        if (s.cat === secName) {
+          if (!firstStockId) firstStockId = s.id;
+          s.price = applyKrxPriceLimit(s, s.price * mult);
+          s.diff = s.price - s.base;
+          s.rate = Number(((s.diff / s.base) * 100).toFixed(2));
+          s.history.push(s.price);
+          if (s.history.length > 300) s.history.shift();
+          stockUpdates.push({ id: s.id, mult });
+        }
+      });
+
+      syncKospiFromStocksAndCheckCB();
+
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+      const newsItem = {
+        id: 'news_' + Date.now(),
+        stockId: firstStockId,
+        stockName: secName + ' 업종',
+        stockCat: secName,
+        title: `[업종속보] ${cat.name} (${rateStr})`,
+        preview: `${secName} 업종에 ${cat.name} 소식이 전해지며 소속 기업들의 주가가 일제히 ${rateStr} 급변동했습니다.`,
+        body: `${secName} 업종 전반에 걸친 중요 시장 변동이 발표되었습니다.\n${cat.desc}`,
+        comment: `업종별 동반 상승/하락 흐름을 파악하여 포트폴리오를 분산하세요.`,
+        press: 'KRX 업종분석',
+        isUp: isGood,
+        rateStr,
+        mult,
+        time: timeStr
+      };
+
+      pushNewsToHistory(newsItem);
+      updateTopNewsTicker(newsItem);
+      if (firstStockId) selectStock(firstStockId);
+      updateAssets();
+
+      broadcastMsg('CATALYST_EVENT', {
+        stockUpdates,
+        news: newsItem,
+        focusStockId: firstStockId,
+        kospi: { value: kospiValue, diff: kospiDiff, rate: kospiRate }
+      });
+    }
+
+    function renderTeacherShocks() {
+      const goodGrid = document.getElementById('gridGoodShocks');
+      if (goodGrid) {
+        goodGrid.innerHTML = MACRO_GOOD_SHOCKS.map(s => `
+          <button onclick="applyMacroShockById('${s.id}')" class="p-3 rounded-2xl bg-white hover:bg-rose-50 border border-rose-200 text-left transition shadow-2xs flex flex-col justify-between cursor-pointer">
+            <div>
+              <div class="flex justify-between items-center font-black text-xs text-rose-700 pb-1 border-b border-rose-100">
+                <span>${s.title}</span>
+              </div>
+              <p class="text-[11px] text-slate-700 mt-2 leading-relaxed font-medium">${s.msg}</p>
+            </div>
+            <div class="mt-2 pt-1 border-t border-rose-100 text-[10px] font-bold text-slate-500">수혜: ${s.shockSector}</div>
+          </button>
+        `).join('');
+      }
+
+      const badGrid = document.getElementById('gridBadShocks');
+      if (badGrid) {
+        badGrid.innerHTML = MACRO_BAD_SHOCKS.map(s => `
+          <button onclick="applyMacroShockById('${s.id}')" class="p-3 rounded-2xl bg-white hover:bg-blue-50 border border-blue-200 text-left transition shadow-2xs flex flex-col justify-between cursor-pointer">
+            <div>
+              <div class="flex justify-between items-center font-black text-xs text-blue-700 pb-1 border-b border-blue-100">
+                <span>${s.title}</span>
+              </div>
+              <p class="text-[11px] text-slate-700 mt-2 leading-relaxed font-medium">${s.msg}</p>
+            </div>
+            <div class="mt-2 pt-1 border-t border-blue-100 text-[10px] font-bold text-slate-500">피해: ${s.shockSector}</div>
+          </button>
+        `).join('');
+      }
+    }
+
+    function getTeacherMacroRate() {
+      const input = document.getElementById('teacherMacroRate');
+      let rate = Number(input?.value);
+      if (!Number.isFinite(rate)) rate = 15;
+      rate = Math.min(30, Math.max(1, Math.abs(rate)));
+      if (input) input.value = String(rate);
+      return rate;
+    }
+
+    function applyMacroShockById(id) {
+      const shock = MACRO_GOOD_SHOCKS.find(s => s.id === id) || MACRO_BAD_SHOCKS.find(s => s.id === id);
+      if (shock) applyMacroShock(shock, getTeacherMacroRate());
+    }
+
+    function applyMacroShock(shock, teacherRate = null) {
+      const rate = Number.isFinite(Number(teacherRate)) ? Math.min(30, Math.max(1, Math.abs(Number(teacherRate)))) : Math.abs((Number(shock.rateMult) - 1) * 100);
+      const signedRate = shock.isUp ? rate : -rate;
+      const mult = 1 + (signedRate / 100);
+      const rateStr = `${signedRate > 0 ? '+' : ''}${rate}%`;
+      const stockUpdates = [];
+      const firstStockId = ALL_STOCKS[0]?.id || null;
+
+      ALL_STOCKS.forEach(s => {
+        s.price = applyKrxPriceLimit(s, s.price * mult);
+        s.diff = s.price - s.base;
+        s.rate = Number(((s.diff / s.base) * 100).toFixed(2));
+        s.history.push(s.price);
+        if (s.history.length > 300) s.history.shift();
+        stockUpdates.push({ id: s.id, mult });
+      });
+
+      syncKospiFromStocksAndCheckCB();
+
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+      const newsItem = {
+        id: 'news_' + Date.now(),
+        stockId: firstStockId,
+        stockName: '거시경제',
+        title: `[거시경제] ${shock.title} (${rateStr})`,
+        preview: shock.msg,
+        body: shock.msg + '\n\n' + shock.summary,
+        comment: shock.summary,
+        press: 'KRX 거시경제속보',
+        isUp: shock.isUp,
+        rateStr,
+        mult,
+        time: timeStr
+      };
+
+      pushNewsToHistory(newsItem);
+      updateTopNewsTicker(newsItem);
+      if (firstStockId) selectStock(firstStockId);
+      updateAssets();
+
+      broadcastMsg('CATALYST_EVENT', {
+        stockUpdates,
+        news: newsItem,
+        focusStockId: firstStockId,
+        macro: true,
+        kospi: { value: kospiValue, diff: kospiDiff, rate: kospiRate }
+      });
+    }
+
+    function teacherRestartMarket() {
+      marketSeconds = marketConfigMinutes * 60;
+      marketState = 'WAITING';
+      ALL_STOCKS.forEach(s => {
+        s.price = s.base;
+        s.diff = 0;
+        s.rate = 0;
+      });
+      kospiValue = KOSPI_INITIAL;
+      kospiDiff = 0;
+      kospiRate = 0;
+      Object.keys(orderFlowByStock).forEach(k => delete orderFlowByStock[k]);
+      updateKospiDisplay();
+      circuitBreakerStage = 0;
+      circuitBreakerTriggeredAt = 0;
+      circuitBreakerConditionSince = 0;
+      if (circuitBreakerTimer) clearTimeout(circuitBreakerTimer);
+      circuitBreakerTimer = null;
+      const alertModal = document.getElementById('marketAlertModal');
+      if (alertModal) alertModal.classList.add('hidden');
+      const btn = document.getElementById('btnTeacherMarketToggle');
+      if (btn) btn.innerHTML = '<i class="fa-solid fa-play"></i> <span>정규장 개장 (시작)</span>';
+      updateTimerDisplay();
+      scheduleUiRefresh();
+      broadcastMsg('MARKET_STATE_SYNC', { marketState: 'WAITING', marketSeconds, marketConfigMinutes, seedMoney: SEED_MONEY });
     }
 
     let secretCount = 0;
