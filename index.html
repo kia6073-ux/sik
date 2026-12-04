@@ -263,7 +263,7 @@
           <span class="text-xs font-black text-slate-800 flex items-center gap-1">
             <i class="fa-solid fa-bolt text-amber-500"></i> 초간편 주문
           </span>
-          <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">즉시 체결</span>
+          <span id="orderRuleBadge" class="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200">보유 30초 · 세금 0.5%</span>
         </div>
         <div class="grid grid-cols-2 gap-1.5 text-xs">
           <div class="bg-slate-50 p-2 rounded-xl border border-slate-100">
@@ -321,9 +321,19 @@
           </div>
         </div>
 
-        <div class="p-2 rounded-xl bg-indigo-50/70 border border-indigo-100 flex justify-between items-center text-xs">
-          <span class="font-bold text-indigo-900">총 주문금액</span>
-          <span id="orderTotalCost" class="font-black text-indigo-700 num-font text-xs">284,000원</span>
+        <div class="p-2 rounded-xl bg-indigo-50/70 border border-indigo-100 space-y-1 text-xs">
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-indigo-900">총 주문금액</span>
+            <span id="orderTotalCost" class="font-black text-indigo-700 num-font text-xs">284,000원</span>
+          </div>
+          <div class="flex justify-between items-center text-[11px] text-rose-700 bg-white/80 px-2 py-1 rounded-lg border border-rose-100">
+            <span class="font-bold">매도 예상 수수료·세금 (<span id="orderFeeRateLabel">0.5</span>%)</span>
+            <span id="orderEstimatedFee" class="font-mono font-black text-rose-600 num-font">-1,420원</span>
+          </div>
+          <div class="flex justify-between items-center text-[11px] text-slate-600 px-0.5">
+            <span class="font-bold">매도 시 예상 실수령액</span>
+            <span id="orderNetSellProceeds" class="font-mono font-black text-blue-700 num-font">282,580원</span>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2">
@@ -331,9 +341,9 @@
             <i class="fa-solid fa-arrow-trend-up"></i>
             <span>매수 (사기)</span>
           </button>
-          <button onclick="executeTrade('SELL')" class="h-11 md:h-10 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md transition active:scale-95 cursor-pointer">
+          <button id="btnExecuteSell" onclick="executeTrade('SELL')" class="h-11 md:h-10 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md transition active:scale-95 cursor-pointer">
             <i class="fa-solid fa-arrow-trend-down"></i>
-            <span>매도 (팔기)</span>
+            <span id="btnSellText">매도 (팔기)</span>
           </button>
         </div>
       </div>
@@ -464,7 +474,7 @@
       </div>
 
       <!-- 제어 바 -->
-      <div class="my-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col gap-2.5 flex-shrink-0">
+      <div class="my-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col gap-2 flex-shrink-0">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 flex-wrap">
             <button id="btnTeacherMarketToggle" onclick="teacherToggleMarket()" class="px-3.5 py-1.5 rounded-xl text-xs font-black shadow-xs transition flex items-center gap-1.5 cursor-pointer text-white bg-emerald-600 hover:bg-emerald-700">
@@ -531,6 +541,43 @@
           <span id="teacherSeedDisplay" class="text-[11px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
             현재 설정: 10,000,000원
           </span>
+        </div>
+
+        <!-- 초단타 방지 교육 규칙 설정 (최소 보유 시간 + 매도 거래세) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+          <div class="flex items-center gap-3 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-black text-indigo-950 flex items-center gap-1">
+                <i class="fa-solid fa-hourglass-half text-amber-600"></i> 매수 후 매도 잠금:
+              </span>
+              <div class="flex items-center bg-white rounded-xl border border-slate-300 shadow-2xs px-1.5 py-0.5">
+                <input id="teacherHoldInput" oninput="onHoldInputChange(this.value)" type="number" min="0" max="600" step="5" value="30" class="w-12 text-center text-xs font-black text-amber-700 bg-transparent focus:outline-none num-font">
+                <span class="text-[11px] font-bold text-slate-600">초</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="setAntiScalpingRules(0, sellFeeRate)" id="btnHold0" class="px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-amber-50 text-slate-700 border border-slate-200 cursor-pointer">없음</button>
+                <button type="button" onclick="setAntiScalpingRules(30, sellFeeRate)" id="btnHold30" class="px-2 py-0.5 rounded-lg text-xs font-black bg-amber-600 text-white cursor-pointer">30초</button>
+                <button type="button" onclick="setAntiScalpingRules(60, sellFeeRate)" id="btnHold60" class="px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-amber-50 text-slate-700 border border-slate-200 cursor-pointer">60초</button>
+              </div>
+            </div>
+            <div class="h-4 w-px bg-slate-300 hidden sm:block"></div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-black text-indigo-950 flex items-center gap-1">
+                <i class="fa-solid fa-receipt text-rose-600"></i> 매도 거래세·수수료:
+              </span>
+              <div class="flex items-center bg-white rounded-xl border border-slate-300 shadow-2xs px-1.5 py-0.5">
+                <input id="teacherFeeInput" oninput="onFeeInputChange(this.value)" type="number" min="0" max="10" step="0.1" value="0.5" class="w-12 text-center text-xs font-black text-rose-700 bg-transparent focus:outline-none num-font">
+                <span class="text-[11px] font-bold text-slate-600">%</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="setAntiScalpingRules(minHoldSeconds, 0)" id="btnFee0" class="px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-rose-50 text-slate-700 border border-slate-200 cursor-pointer">0%</button>
+                <button type="button" onclick="setAntiScalpingRules(minHoldSeconds, 0.3)" id="btnFee03" class="px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-rose-50 text-slate-700 border border-slate-200 cursor-pointer">0.3%</button>
+                <button type="button" onclick="setAntiScalpingRules(minHoldSeconds, 0.5)" id="btnFee05" class="px-2 py-0.5 rounded-lg text-xs font-black bg-rose-600 text-white cursor-pointer">0.5%</button>
+                <button type="button" onclick="setAntiScalpingRules(minHoldSeconds, 1.0)" id="btnFee10" class="px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-rose-50 text-slate-700 border border-slate-200 cursor-pointer">1.0%</button>
+              </div>
+            </div>
+          </div>
+          <span class="text-[11px] text-slate-500 font-bold">※ 숫자 직접 입력 시 전원에게 즉시 적용</span>
         </div>
       </div>
 
@@ -1250,6 +1297,8 @@
 
     const myClientId = 'user_' + Math.random().toString(36).substring(2, 9) + '_' + Date.now();
     let SEED_MONEY = 10000000;
+    let minHoldSeconds = 30; // 매수 후 최소 보유 시간 (초단타 방지)
+    let sellFeeRate = 0.5;   // 매도 거래세 및 수수료 (%)
 
     const KOSPI_INITIAL = 6853.89;
     let kospiValue = KOSPI_INITIAL;
@@ -1364,6 +1413,7 @@
       broadcastMsg('MARKET_ALERT', { kind:'CB', stage, rate, durationMs });
       broadcastMsg('MARKET_STATE_SYNC', {
         marketState: 'PAUSED', marketSeconds, marketConfigMinutes, seedMoney: SEED_MONEY,
+        minHoldSeconds, sellFeeRate,
         stabilizer: 'CB', stabilizerStage: stage, stabilizerDurationMs: durationMs
       });
 
@@ -1376,6 +1426,7 @@
           updateTimerDisplay();
           broadcastMsg('MARKET_STATE_SYNC', {
             marketState: 'ACTIVE', marketSeconds, marketConfigMinutes, seedMoney: SEED_MONEY,
+            minHoldSeconds, sellFeeRate,
             stabilizer: 'CB_END', stabilizerStage: stage
           });
           setTimeout(() => checkMarketStabilizers(), 0);
@@ -1598,6 +1649,7 @@
       renderTeacherShocks();
       initTeacherStockSelect();
       renderTeacherSectorCatalysts();
+      updateAntiScalpingUI();
       initRealtimeSync();
       updateKospiDisplay();
       initTimers();
@@ -2038,6 +2090,14 @@
           }
         }
       }, 1000);
+
+      // 4. 매수 후 최소 보유 시간(매도 잠금) 카운트다운 갱신
+      setInterval(() => {
+        if (!isTeacherMode && minHoldSeconds > 0 && Object.keys(student.portfolio).length > 0) {
+          updateSellLockState();
+          renderPortfolio();
+        }
+      }, 1000);
     }
 
     function initRealtimeSync() {
@@ -2208,6 +2268,8 @@
           marketSeconds,
           marketConfigMinutes,
           seedMoney: SEED_MONEY,
+          minHoldSeconds,
+          sellFeeRate,
           kospi: { value: kospiValue, diff: kospiDiff, rate: kospiRate, secondsToNext: kospiSecondsToNext },
           newsHistory: allNewsHistory.slice(0, 15),
           stocks: ALL_STOCKS.map(s => ({
@@ -2362,6 +2424,13 @@
           if (typeof payload.marketSeconds === 'number') marketSeconds = payload.marketSeconds;
           if (typeof payload.marketConfigMinutes === 'number') marketConfigMinutes = payload.marketConfigMinutes;
           if (typeof payload.seedMoney === 'number') setSeedMoney(payload.seedMoney);
+          if (typeof payload.minHoldSeconds === 'number' || typeof payload.sellFeeRate === 'number') {
+            setAntiScalpingRules(
+              typeof payload.minHoldSeconds === 'number' ? payload.minHoldSeconds : minHoldSeconds,
+              typeof payload.sellFeeRate === 'number' ? payload.sellFeeRate : sellFeeRate,
+              false
+            );
+          }
           if (isCbEnd) {
             circuitBreakerTriggeredAt = 0;
             circuitBreakerConditionSince = 0;
@@ -2446,6 +2515,13 @@
         marketSeconds = payload.marketSeconds;
         marketConfigMinutes = payload.marketConfigMinutes;
         setSeedMoney(payload.seedMoney);
+        if (typeof payload.minHoldSeconds === 'number' || typeof payload.sellFeeRate === 'number') {
+          setAntiScalpingRules(
+            typeof payload.minHoldSeconds === 'number' ? payload.minHoldSeconds : minHoldSeconds,
+            typeof payload.sellFeeRate === 'number' ? payload.sellFeeRate : sellFeeRate,
+            false
+          );
+        }
         if (payload.kospi) {
           kospiValue = Number(payload.kospi.value ?? KOSPI_INITIAL);
           kospiDiff = Number(payload.kospi.diff ?? 0);
@@ -2679,11 +2755,102 @@
       }
     }
 
+    function setAntiScalpingRules(holdSec, feePct, shouldBroadcast = true) {
+      minHoldSeconds = Math.max(0, Math.min(600, Math.round(Number(holdSec) || 0)));
+      const parsedFee = Number(feePct);
+      sellFeeRate = Number.isFinite(parsedFee) ? Math.max(0, Math.min(10, Number(parsedFee.toFixed(2)))) : 0;
+      updateAntiScalpingUI();
+      calculateOrderTotal();
+      renderPortfolio();
+      if (shouldBroadcast && isTeacherMode) {
+        broadcastMsg('MARKET_STATE_SYNC', {
+          marketState, marketSeconds, marketConfigMinutes, seedMoney: SEED_MONEY,
+          minHoldSeconds, sellFeeRate
+        });
+      }
+    }
+
+    function onHoldInputChange(val) {
+      if (val === '') return;
+      setAntiScalpingRules(parseInt(val, 10) || 0, sellFeeRate);
+    }
+
+    function onFeeInputChange(val) {
+      if (val === '') return;
+      setAntiScalpingRules(minHoldSeconds, parseFloat(val) || 0);
+    }
+
+    function updateAntiScalpingUI() {
+      const holdInput = document.getElementById('teacherHoldInput');
+      if (holdInput && document.activeElement !== holdInput) {
+        holdInput.value = String(minHoldSeconds);
+      }
+      const feeInput = document.getElementById('teacherFeeInput');
+      if (feeInput && document.activeElement !== feeInput) {
+        feeInput.value = String(sellFeeRate);
+      }
+
+      const ruleBadge = document.getElementById('orderRuleBadge');
+      if (ruleBadge) {
+        const holdTxt = minHoldSeconds > 0 ? `보유 ${minHoldSeconds}초` : '즉시매도';
+        const feeTxt = sellFeeRate > 0 ? `세금 ${sellFeeRate}%` : '세금 면제';
+        ruleBadge.textContent = `${holdTxt} · ${feeTxt}`;
+      }
+      const feeRateLabel = document.getElementById('orderFeeRateLabel');
+      if (feeRateLabel) feeRateLabel.textContent = String(sellFeeRate);
+
+      // 교사 관제 버튼 하이라이트 갱신
+      [0, 30, 60].forEach(sec => {
+        const btn = document.getElementById(`btnHold${sec}`);
+        if (!btn) return;
+        btn.className = minHoldSeconds === sec
+          ? 'px-2 py-0.5 rounded-lg text-xs font-black bg-amber-600 text-white cursor-pointer'
+          : 'px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-amber-50 text-slate-700 border border-slate-200 cursor-pointer';
+      });
+      [[0, '0'], [0.3, '03'], [0.5, '05'], [1.0, '10']].forEach(([val, key]) => {
+        const btn = document.getElementById(`btnFee${key}`);
+        if (!btn) return;
+        btn.className = Math.abs(sellFeeRate - val) < 0.01
+          ? 'px-2 py-0.5 rounded-lg text-xs font-black bg-rose-600 text-white cursor-pointer'
+          : 'px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-rose-50 text-slate-700 border border-slate-200 cursor-pointer';
+      });
+      updateSellLockState();
+    }
+
+    function getRemainingSellLockSeconds(stockId) {
+      if (isTeacherMode || minHoldSeconds <= 0) return 0;
+      const heldItem = student.portfolio[stockId];
+      if (!heldItem || !heldItem.qty || !heldItem.lastBuyAt) return 0;
+      const elapsedSec = Math.floor((Date.now() - heldItem.lastBuyAt) / 1000);
+      return Math.max(0, minHoldSeconds - elapsedSec);
+    }
+
+    function updateSellLockState() {
+      const btn = document.getElementById('btnExecuteSell');
+      const txt = document.getElementById('btnSellText');
+      if (!btn || !txt) return;
+      const rem = getRemainingSellLockSeconds(selectedStockId);
+      if (rem > 0) {
+        btn.className = 'h-11 md:h-10 rounded-xl bg-slate-400 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-xs cursor-not-allowed';
+        txt.textContent = `매도 잠금 (${rem}초)`;
+      } else {
+        btn.className = 'h-11 md:h-10 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md transition active:scale-95 cursor-pointer';
+        txt.textContent = '매도 (팔기)';
+      }
+    }
+
     function calculateOrderTotal() {
       const s = ALL_STOCKS.find(st => st.id === selectedStockId);
       if (!s) return;
       const qty = parseInt(document.getElementById('orderQtyInput').value, 10) || 1;
-      document.getElementById('orderTotalCost').textContent = `${(s.price * qty).toLocaleString()}원`;
+      const totalVal = s.price * qty;
+      const estFee = Math.round(totalVal * (sellFeeRate / 100));
+      const netSell = Math.max(0, totalVal - estFee);
+      document.getElementById('orderTotalCost').textContent = `${totalVal.toLocaleString()}원`;
+      const estFeeEl = document.getElementById('orderEstimatedFee');
+      if (estFeeEl) estFeeEl.textContent = estFee > 0 ? `-${estFee.toLocaleString()}원` : '0원 (면제)';
+      const netSellEl = document.getElementById('orderNetSellProceeds');
+      if (netSellEl) netSellEl.textContent = `${netSell.toLocaleString()}원`;
       document.getElementById('orderCash').textContent = `${student.cash.toLocaleString()}원`;
       const held = student.portfolio[s.id]?.qty || 0;
       document.getElementById('orderHeld').textContent = `${held}주`;
@@ -2691,6 +2858,7 @@
       const maxBuy = Math.floor(student.cash / s.price);
       document.getElementById('orderMaxBuyHint').textContent = `매수가능: ${maxBuy}주`;
       document.getElementById('orderMaxSellHint').textContent = `매도가능: ${held}주`;
+      updateSellLockState();
     }
 
     function changeQty(delta) {
@@ -2738,21 +2906,30 @@
           return;
         }
         student.cash -= cost;
-        const cur = student.portfolio[s.id] || { qty: 0, avgPrice: 0 };
+        const cur = student.portfolio[s.id] || { qty: 0, avgPrice: 0, lastBuyAt: 0 };
         const newQty = cur.qty + qty;
         const newAvg = Math.round((cur.avgPrice * cur.qty + cost) / newQty);
-        student.portfolio[s.id] = { qty: newQty, avgPrice: newAvg };
-        alertMessage(`${s.name} ${qty}주 매수 체결!`);
+        student.portfolio[s.id] = { qty: newQty, avgPrice: newAvg, lastBuyAt: Date.now() };
+        const holdNote = (!isTeacherMode && minHoldSeconds > 0) ? ` (${minHoldSeconds}초간 매도 잠금)` : '';
+        alertMessage(`${s.name} ${qty}주 매수 체결!${holdNote}`);
       } else {
         const cur = student.portfolio[s.id];
         if (!cur || cur.qty < qty) {
           alertMessage('매도할 수 있는 보유 수량이 부족합니다.');
           return;
         }
-        student.cash += cost;
+        const remLock = getRemainingSellLockSeconds(s.id);
+        if (remLock > 0) {
+          alertMessage(`초단타 방지를 위해 매수 후 ${minHoldSeconds}초 동안 매도할 수 없습니다. (${remLock}초 후 가능)`);
+          return;
+        }
+        const fee = !isTeacherMode ? Math.round(cost * (sellFeeRate / 100)) : 0;
+        const netProceeds = Math.max(0, cost - fee);
+        student.cash += netProceeds;
         cur.qty -= qty;
         if (cur.qty <= 0) delete student.portfolio[s.id];
-        alertMessage(`${s.name} ${qty}주 매도 체결!`);
+        const feeNote = fee > 0 ? ` (거래세·수수료 ${fee.toLocaleString()}원 차감)` : '';
+        alertMessage(`${s.name} ${qty}주 매도 체결!${feeNote}`);
       }
 
       student.tradeCount = (student.tradeCount || 0) + 1;
@@ -2814,6 +2991,10 @@
         const diffVal = evalVal - buyVal;
         const rate = Number(((diffVal / buyVal) * 100).toFixed(2));
         const isUp = diffVal >= 0;
+        const remLock = getRemainingSellLockSeconds(id);
+        const lockBadge = remLock > 0
+          ? `<span class="text-[9px] font-black px-1 py-0.2 rounded bg-amber-100 text-amber-800 border border-amber-200">⏳ ${remLock}초</span>`
+          : '';
 
         return `
           <div onclick="selectStock('${s.id}')" class="py-2 px-1 flex items-center justify-between hover:bg-slate-50 cursor-pointer transition">
@@ -2822,6 +3003,7 @@
                 <span class="text-sm">${s.icon}</span>
                 <span class="font-black text-xs text-slate-900 truncate">${s.name}</span>
                 <span class="text-[10px] text-indigo-700 font-mono font-bold bg-indigo-50 px-1 rounded">${item.qty}주</span>
+                ${lockBadge}
               </div>
               <div class="text-[10px] text-slate-400 mt-0.5">평단 ${item.avgPrice.toLocaleString()}원 → 현재 ${s.price.toLocaleString()}원</div>
             </div>
@@ -3034,7 +3216,10 @@
       const btn = document.getElementById('btnTeacherMarketToggle');
       btn.innerHTML = marketState === 'ACTIVE' ? '<i class="fa-solid fa-pause"></i> <span>장 일시정지</span>' : '<i class="fa-solid fa-play"></i> <span>정규장 개장 (시작)</span>';
       updateTimerDisplay();
-      broadcastMsg('MARKET_STATE_SYNC', { marketState, marketSeconds, marketConfigMinutes, seedMoney: SEED_MONEY });
+      broadcastMsg('MARKET_STATE_SYNC', {
+        marketState, marketSeconds, marketConfigMinutes, seedMoney: SEED_MONEY,
+        minHoldSeconds, sellFeeRate
+      });
     }
 
     function setMinutes(m) {
@@ -3065,7 +3250,10 @@
         calculateOrderTotal();
       }
       if (isTeacherMode) {
-        broadcastMsg('MARKET_STATE_SYNC', { marketState, marketSeconds, marketConfigMinutes, seedMoney: clamped });
+        broadcastMsg('MARKET_STATE_SYNC', {
+          marketState, marketSeconds, marketConfigMinutes, seedMoney: clamped,
+          minHoldSeconds, sellFeeRate
+        });
       }
     }
     function onSeedInputChange(v) { setSeedMoney(parseInt(v, 10) || 100000); }
@@ -3369,7 +3557,10 @@
       if (btn) btn.innerHTML = '<i class="fa-solid fa-play"></i> <span>정규장 개장 (시작)</span>';
       updateTimerDisplay();
       scheduleUiRefresh();
-      broadcastMsg('MARKET_STATE_SYNC', { marketState: 'WAITING', marketSeconds, marketConfigMinutes, seedMoney: SEED_MONEY });
+      broadcastMsg('MARKET_STATE_SYNC', {
+        marketState: 'WAITING', marketSeconds, marketConfigMinutes, seedMoney: SEED_MONEY,
+        minHoldSeconds, sellFeeRate
+      });
     }
 
     let secretCount = 0;
