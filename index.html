@@ -1079,7 +1079,7 @@
       {"id":"096770","name":"SK이노베이션","cat":"2차전지","icon":"🛢️","base":122000,"desc":"정유 화학 사업과 포드 전기차에 들어가는 SK온 파우치 배터리를 아우릅니다."},
       {"id":"010130","name":"고려아연","cat":"2차전지","icon":"🪙","base":765000,"desc":"아연과 은 제련 기술을 바탕으로 2차전지 전지박과 황산니켈을 생산합니다."},
       {"id":"004020","name":"현대제철","cat":"2차전지","icon":"🏗️","base":29200,"desc":"자동차 차체에 들어가는 고장력 강판과 대형 건설용 철근 형강을 만듭니다."},
-      {"id":"034020","name":"두산에너빌리티","cat":"2차전지","icon":"⚛️","base":212000,"desc":"대형 원자력 발전소와 가스터빈, 해상풍력 발전 설비를 제작하는 에너지 장비사입니다."},
+      {"id":"034020","name":"두산에너빌리티","cat":"2차전지","icon":"⚛️","base":21200,"desc":"대형 원자력 발전소와 가스터빈, 해상풍력 발전 설비를 제작하는 에너지 장비사입니다."},
       {"id":"267250","name":"HD현대일렉트릭","cat":"2차전지","icon":"⚡","base":312000,"desc":"AI 데이터센터 전력 수요 폭증으로 초고압 변압기를 북미에 대량 수출하는 전력기기 대장주입니다."},
       {"id":"051910","name":"LG화학","cat":"2차전지","icon":"⚗️","base":342000,"desc":"첨단 양극재, 바이오 플라스틱, 엔지니어링 소재를 공급하는 대한민국 1등 화학 기업입니다."},
 
@@ -1095,34 +1095,52 @@
       {"id":"039490","name":"키움증권","cat":"금융/지주","icon":"📊","base":134000,"desc":"영웅문 플랫폼으로 개인 주식투자자 점유율 1위를 지켜온 온라인 증권사입니다."},
       {"id":"005940","name":"NH투자증권","cat":"금융/지주","icon":"🌾","base":14500,"desc":"나무(NAMUH) 모바일 증권 앱과 농협 금융 네트워크를 기반으로 한 대형 증권사입니다."},
       {"id":"024110","name":"기업은행","cat":"금융/지주","icon":"🏭","base":14800,"desc":"중소기업과 소상공인에게 정책 자금 대출을 지원하는 국책 은행입니다."},
-      {"id":"003550","name":"LG","cat":"금융/지주","icon":"🔴","base":78500,"desc":"LG전자, LG화학, LG생활건강 등 세계적 기술 기업을 자회사로 둔 구광모 회장의 LG 지주사입니다."},
+      {"id":"003550","name":"LG","cat":"금융/지주","icon":"🔴","base":78500,"desc":"LG전자, LG화학, LG생활건강 등 세계적 기술 기업을 자회사로 둔 구광모 회장의 LG 지주사입니다."}
     ];
 
-    // 거시경제 쇼크 20종 시나리오
+    // 거시경제 쇼크 20종 시나리오 (수혜/피해 업종별 각 2개씩 묶음 정렬)
     const MACRO_GOOD_SHOCKS = [
-      { id:"BOOM_KFOOD", title:"🍜 K-푸드 글로벌 열풍", msg:"불닭볶음면·만두 등 글로벌 품절 대란! 해외 수출 신기록 달성으로 음식료 기업 실적이 급증합니다.", isUp:true, shockSector:"식품/외식", rateStr:"+15%", rateMult:1.15, relatedCodes:["003230","004370","271560","097950"], targetSectors:["식품/외식","뷰티/유통"], summary:"해외 매장 품절 대란과 K-컬처 인기로 음식료 기업들의 해외 매출 비중이 사상 최대치를 경신했습니다." },
-      { id:"BOOM_AI_TECH", title:"🤖 AI 반도체 수주 잭팟", msg:"빅테크 기업의 초거대 AI 인프라 투자 확대로 HBM 메모리와 차세대 본더 장비 독점 공급 계약이 체결되었습니다.", isUp:true, shockSector:"IT/반도체", rateStr:"+16%", rateMult:1.16, relatedCodes:["005930","000660","042700","058470"], targetSectors:["IT/반도체"], summary:"글로벌 AI 가속기 생산에 필수적인 초고대역폭 메모리 주문량이 폭증하며 반도체 밸류체인이 급등합니다." },
-      { id:"BOOM_BATTERY", title:"🔋 2차전지 초대형 공급계약", msg:"북미 완성차 제조사와 수십조 원 규모의 차세대 전기차 배터리 장기 납품 계약이 전격 성사되었습니다.", isUp:true, shockSector:"2차전지", rateStr:"+14%", rateMult:1.14, relatedCodes:["373220","003670","247540","006400"], targetSectors:["2차전지","모빌리티"], summary:"하이니켈 양극재 및 파우치 배터리 대규모 수주로 2차전지 관련 기업들의 가동률이 급상승하고 있습니다." },
-      { id:"BOOM_BIO_FDA", title:"🧬 바이오 FDA 품목승인", msg:"국산 토종 항암 신약이 미국 FDA 최종 품목허가를 취득하며 글로벌 제약 시장 처방이 본격화됩니다.", isUp:true, shockSector:"바이오", rateStr:"+18%", rateMult:1.18, relatedCodes:["000100","207940","196170","128940"], targetSectors:["바이오"], summary:"신약 후보물질의 미국 시장 독점 판매권 확보로 막대한 마일스톤과 로열티 유입이 기대됩니다." },
-      { id:"BOOM_RATE_CUT", title:"🏦 기준금리 전격 인하", msg:"중앙은행이 경기 부양을 위해 기준금리를 기습 인하하며 풍부한 시중 유동성이 주식 시장으로 대거 유입됩니다.", isUp:true, shockSector:"거시경제", rateStr:"+15%", rateMult:1.15, relatedCodes:["035420","035720","259960","000100"], targetSectors:["IT/반도체","게임/엔터","바이오"], summary:"시중 자금 조달 금리 인하로 미래 가치가 높은 테크·성장 기업들의 밸류에이션이 대폭 재평가됩니다." },
-      { id:"BOOM_TAX_CREDIT", title:"👑 반도체 메가클러스터 전폭 세제 지원", msg:"정부가 국가첨단전략산업 시설투자 세액공제를 대폭 확대하고 전력·용수 인프라 국비 지원을 확정했습니다.", isUp:true, shockSector:"IT/반도체", rateStr:"+14%", rateMult:1.14, relatedCodes:["005930","000660","042700","058470"], targetSectors:["IT/반도체"], summary:"기업들의 조 단위 설비 투자 비용 절감 및 차세대 파운드리·메모리 양산에 탄력이 붙었습니다." },
+      // 1. IT/반도체 (2개)
+      { id:"BOOM_AI_TECH", title:"🤖 AI 반도체 수주 잭팟", msg:"빅테크 기업의 초거대 AI 인프라 투자 확대로 HBM 메모리와 차세대 본더 장비 독점 공급 계약이 체결되었습니다.", isUp:true, shockSector:"IT/반도체", rateStr:"+16%", rateMult:1.16, relatedCodes:["005930","000660","042700","009150"], targetSectors:["IT/반도체"], summary:"글로벌 AI 가속기 생산에 필수적인 초고대역폭 메모리 주문량이 폭증하며 반도체 밸류체인이 급등합니다." },
+      { id:"BOOM_TAX_CREDIT", title:"👑 반도체 메가클러스터 전폭 세제 지원", msg:"정부가 국가첨단전략산업 시설투자 세액공제를 대폭 확대하고 전력·용수 인프라 국비 지원을 확정했습니다.", isUp:true, shockSector:"IT/반도체", rateStr:"+14%", rateMult:1.14, relatedCodes:["005930","000660","042700","035420"], targetSectors:["IT/반도체"], summary:"기업들의 조 단위 설비 투자 비용 절감 및 차세대 파운드리·메모리 양산에 탄력이 붙었습니다." },
+
+      // 2. 금융/지주 (2개)
       { id:"BOOM_CREDIT_UPGRADE", title:"📈 국가 신용등급 역대 최고 상향", msg:"국제 신용평가사가 한국의 재정 건전성과 수출 경쟁력을 높이 평가해 국가 신용등급을 전격 상향 조정했습니다.", isUp:true, shockSector:"금융/지주", rateStr:"+13%", rateMult:1.13, relatedCodes:["105560","055550","086790","316140"], targetSectors:["금융/지주","모빌리티"], summary:"국가 대외 신인도 제고로 한국 기업들의 해외 채권 발행 금리가 급락하고 외국인 투자 자금이 유입됩니다." },
-      { id:"BOOM_GLOBAL_RALLY", title:"🌐 글로벌 증시 불장 & 외국인 3조 순매수", msg:"뉴욕 증시 기술주 랠리와 함께 외국인 투자자가 국내 대표 지수를 하루 만에 3조 원 넘게 순매수했습니다.", isUp:true, shockSector:"거시경제", rateStr:"+15%", rateMult:1.15, relatedCodes:["005930","000660","005380","000270"], targetSectors:["IT/반도체","모빌리티","바이오"], summary:"환율 안정과 글로벌 자산운용사들의 비중 확대 전략에 힘입어 전 업종 대형주에 강력한 매수세가 집중되었습니다." },
-      { id:"BOOM_LOGISTICS_DOWN", title:"🚢 국제 해상 운임·유류비 안정화", msg:"글로벌 물류 병목이 해소되고 국제 유가와 해상 운임 지수가 하향 안정화되며 제조업계 부담이 덜어졌습니다.", isUp:true, shockSector:"모빌리티", rateStr:"+13%", rateMult:1.13, relatedCodes:["003490","011200","005380","000270"], targetSectors:["모빌리티","식품/외식","뷰티/유통"], summary:"선박 운임과 항공 화물비 정상화로 완성차, 가공식품, 화장품 등 수출 기업들의 영업이익률이 개선되었습니다." },
-      { id:"BOOM_VALUE_UP", title:"💎 기업 밸류업 프로그램 & 자사주 소각 붐", msg:"상장사들의 파격적인 배당 확대, 자사주 소각 의무화가 시행되며 코리아 디스카운트가 해소됩니다.", isUp:true, shockSector:"금융/지주", rateStr:"+16%", rateMult:1.16, relatedCodes:["105560","055550","086790","005380"], targetSectors:["금융/지주","모빌리티"], summary:"저PBR 가치주들의 주주환원율이 선진국 수준으로 상향되며 배당 투자자와 글로벌 펀드 자금이 유입됩니다." }
+      { id:"BOOM_VALUE_UP", title:"💎 기업 밸류업 프로그램 & 자사주 소각 붐", msg:"상장사들의 파격적인 배당 확대, 자사주 소각 의무화가 시행되며 코리아 디스카운트가 해소됩니다.", isUp:true, shockSector:"금융/지주", rateStr:"+16%", rateMult:1.16, relatedCodes:["105560","055550","086790","003550"], targetSectors:["금융/지주","모빌리티"], summary:"저PBR 가치주들의 주주환원율이 선진국 수준으로 상향되며 배당 투자자와 글로벌 펀드 자금이 유입됩니다." },
+
+      // 3. 모빌리티 (2개)
+      { id:"BOOM_LOGISTICS_DOWN", title:"🚢 국제 해상 운임·유류비 안정화", msg:"글로벌 물류 병목이 해소되고 국제 유가와 해상 운임 지수가 하향 안정화되며 제조업계 부담이 덜어졌습니다.", isUp:true, shockSector:"모빌리티", rateStr:"+13%", rateMult:1.13, relatedCodes:["003490","011200","005380","000270"], targetSectors:["모빌리티","식품/외식","뷰티/유통"], summary:"선박 운임과 항공 화물비 정상화로 완성차, 항공, 해운 등 수출 기업들의 영업이익률이 개선되었습니다." },
+      { id:"BOOM_MOBILITY_EXPORT", title:"🚗 K-모빌리티·조선·방산 초대형 수주", msg:"북미 전기차·하이브리드 판매 신기록과 친환경 LNG선·방산 대규모 수출 계약이 동시에 성사되었습니다.", isUp:true, shockSector:"모빌리티", rateStr:"+15%", rateMult:1.15, relatedCodes:["005380","000270","009540","012450"], targetSectors:["모빌리티","2차전지"], summary:"고부가가치 친환경 선박과 주력 수출 차량의 글로벌 점유율 확대로 모빌리티 업종 전반이 강세를 보입니다." },
+
+      // 4. 식품/외식 (2개)
+      { id:"BOOM_KFOOD", title:"🍜 K-푸드 글로벌 열풍", msg:"불닭볶음면·만두 등 글로벌 품절 대란! 해외 수출 신기록 달성으로 음식료 기업 실적이 급증합니다.", isUp:true, shockSector:"식품/외식", rateStr:"+15%", rateMult:1.15, relatedCodes:["003230","004370","271560","097950"], targetSectors:["식품/외식","뷰티/유통"], summary:"해외 매장 품절 대란과 K-컬처 인기로 음식료 기업들의 해외 매출 비중이 사상 최대치를 경신했습니다." },
+      { id:"BOOM_GRAIN_STABLE", title:"🌾 국제 곡물가 하락 & 식자재 원가 안정", msg:"풍작으로 밀·옥수수·팜유 등 국제 곡물 가격이 큰 폭으로 하락하며 식품 제조사 수익성이 크게 개선됩니다.", isUp:true, shockSector:"식품/외식", rateStr:"+14%", rateMult:1.14, relatedCodes:["004370","007310","097950","005180"], targetSectors:["식품/외식"], summary:"원부자재 투입 단가 하락과 안정적인 내수·수출 판매가 맞물리며 음식료 기업들의 영업이익이 급증합니다." },
+
+      // 5. 거시경제 (2개)
+      { id:"BOOM_RATE_CUT", title:"🏦 기준금리 전격 인하", msg:"중앙은행이 경기 부양을 위해 기준금리를 기습 인하하며 풍부한 시중 유동성이 주식 시장으로 대거 유입됩니다.", isUp:true, shockSector:"거시경제", rateStr:"+15%", rateMult:1.15, relatedCodes:["035420","035720","259960","000100"], targetSectors:["IT/반도체","게임/엔터","바이오"], summary:"시중 자금 조달 금리 인하로 미래 가치가 높은 테크·성장 기업들의 밸류에이션이 대폭 재평가됩니다." },
+      { id:"BOOM_GLOBAL_RALLY", title:"🌐 글로벌 증시 불장 & 외국인 3조 순매수", msg:"뉴욕 증시 기술주 랠리와 함께 외국인 투자자가 국내 대표 지수를 하루 만에 3조 원 넘게 순매수했습니다.", isUp:true, shockSector:"거시경제", rateStr:"+15%", rateMult:1.15, relatedCodes:["005930","000660","005380","000270"], targetSectors:["IT/반도체","모빌리티","바이오"], summary:"환율 안정과 글로벌 자산운용사들의 비중 확대 전략에 힘입어 전 업종 대형주에 강력한 매수세가 집중되었습니다." }
     ];
 
     const MACRO_BAD_SHOCKS = [
-      { id:"CRASH_RATE_HIKE", title:"📉 기준금리 전격 인상", msg:"물가 급등 우려로 중앙은행이 기준금리를 기습 인상하며 미래 성장 가치가 큰 IT·게임주가 급락합니다.", isUp:false, shockSector:"거시경제", rateStr:"-14%", rateMult:0.86, relatedCodes:["035420","035720","259960","352820"], targetSectors:["IT/반도체","게임/엔터"], summary:"화폐 긴축 기조가 강화되며 투자 심리가 급랭하고 미래 이익 할인율이 높아져 성장주가 큰 타격을 입었습니다." },
-      { id:"CRASH_OIL_SHOCK", title:"🛢️ 국제 유가·물류비 폭등", msg:"중동 분쟁으로 국제 유가와 해상 운임이 폭등해 항공사 유류비 부담과 제조업 물류비가 폭증합니다.", isUp:false, shockSector:"모빌리티", rateStr:"-13%", rateMult:0.87, relatedCodes:["003490","011200","005380","028260"], targetSectors:["모빌리티","뷰티/유통"], summary:"배럴당 유가가 급등하면서 항공·해운·제조업 전반의 연료비 마진이 심각하게 훼손되고 있습니다." },
+      // 1. IT/반도체 (2개)
+      { id:"CRASH_CLIMATE_ENERGY", title:"🔥 기록적 폭염·가뭄 산업용 전력 제한", msg:"전력 수요 폭증으로 주요 산업단지 반도체·IT 제조 공장에 전력 감축 명령이 발동되었습니다.", isUp:false, shockSector:"IT/반도체", rateStr:"-13%", rateMult:0.87, relatedCodes:["005930","000660","009150","042700"], targetSectors:["IT/반도체"], summary:"연속 가동이 필수적인 반도체 라인 가동률 저하로 납기 지연 및 생산 차질 우려가 커졌습니다." },
+      { id:"CRASH_CHIP_SLOWDOWN", title:"💻 글로벌 IT 기기 수요 둔화 & 재고 급증", msg:"스마트폰·PC 교체 수요가 위축되면서 메모리 반도체 주문량 감소와 단가 하락 우려가 확산됩니다.", isUp:false, shockSector:"IT/반도체", rateStr:"-14%", rateMult:0.86, relatedCodes:["005930","000660","066570","000990"], targetSectors:["IT/반도체"], summary:"완제품 제조사들의 재고 조정 여파로 반도체·전자부품 업종 전반에 차익실현 매물이 출회됩니다." },
+
+      // 2. 금융/지주 (2개)
+      { id:"CRASH_EXCHANGE_VOL", title:"💵 환율 급등(원화 가치 약세)", msg:"원/달러 환율이 급격히 상승하며 금융시장 변동성 확대와 외국인 투자 자금 이탈이 심화됩니다.", isUp:false, shockSector:"금융/지주", rateStr:"-12%", rateMult:0.88, relatedCodes:["105560","055550","086790","316140"], targetSectors:["금융/지주","뷰티/유통","모빌리티"], summary:"환율 급등에 따른 외국인 매도세 출회와 외화 건전성 부담으로 금융 지주사 주가가 약세를 보입니다." },
+      { id:"CRASH_CREDIT_CRUNCH", title:"💥 고금리 장기화 회사채 자금 경색", msg:"취약 기업 채무 불이행 여파로 회사채 발행 금리가 폭등하며 단기 자금 조달 경색이 발생했습니다.", isUp:false, shockSector:"금융/지주", rateStr:"-15%", rateMult:0.85, relatedCodes:["105560","055550","316140","000810"], targetSectors:["금융/지주"], summary:"단기 자금 시장 경색과 대손충당금 적립 부담으로 금융 지주사의 건전성 지표가 악화되었습니다." },
+
+      // 3. 모빌리티 (2개)
+      { id:"CRASH_OIL_SHOCK", title:"🛢️ 국제 유가·물류비 폭등", msg:"중동 분쟁으로 국제 유가와 해상 운임이 폭등해 항공사 유류비 부담과 제조업 물류비가 폭증합니다.", isUp:false, shockSector:"모빌리티", rateStr:"-13%", rateMult:0.87, relatedCodes:["003490","011200","005380","086280"], targetSectors:["모빌리티","뷰티/유통"], summary:"배럴당 유가가 급등하면서 항공·해운·자동차 운송 전반의 연료비 마진이 심각하게 훼손되고 있습니다." },
+      { id:"CRASH_TARIFF_WAR", title:"🚨 무역 보호주의 & 고율 관세 장벽", msg:"주요 교역국이 자국 산업 보호를 이유로 한국산 완성차·부품에 20% 보복 관세를 예고했습니다.", isUp:false, shockSector:"모빌리티", rateStr:"-15%", rateMult:0.85, relatedCodes:["005380","000270","012330","009540"], targetSectors:["모빌리티","IT/반도체"], summary:"수출 주도형 주력 품목의 관세 장벽 확대 및 가격 경쟁력 약화 우려가 커졌습니다." },
+
+      // 4. 식품/외식 (2개)
       { id:"CRASH_FOOD_COST", title:"🌾 국제 곡물 원가 쇼크", msg:"이상기후로 밀가루·팜유·대두 가격이 치솟아 라면, 과자, 가공식품 제조사들의 영업이익이 급감합니다.", isUp:false, shockSector:"식품/외식", rateStr:"-13%", rateMult:0.87, relatedCodes:["004370","007310","271560","005180"], targetSectors:["식품/외식"], summary:"핵심 식자재 원가가 단기간에 30% 이상 폭등하며 제품 마진율이 크게 떨어졌습니다." },
-      { id:"CRASH_SUPPLY_CHAIN", title:"⚡ 핵심 광물 수출 통제", msg:"주요 자원 보유국이 핵심 배터리 원자재(리튬·니켈) 수출을 통제하여 생산 비용이 치솟습니다.", isUp:false, shockSector:"2차전지", rateStr:"-14%", rateMult:0.86, relatedCodes:["373220","086520","005490","066970"], targetSectors:["2차전지"], summary:"광물 자원 무기화로 인한 원자재 수급 차질 우려가 배터리 셀 제조사에 하방 압력을 가합니다." },
-      { id:"CRASH_EXCHANGE_VOL", title:"💵 환율 급등(원화 가치 약세)", msg:"원/달러 환율이 급격히 상승하며 에너지·원자재 수입 기업들의 비용 부담과 외국인 자금 이탈이 심화됩니다.", isUp:false, shockSector:"금융/지주", rateStr:"-12%", rateMult:0.88, relatedCodes:["105560","003490","028260","007070"], targetSectors:["금융/지주","뷰티/유통","모빌리티"], summary:"환차손 우려로 외국인 매도세가 출회되고 수입 원자재 결제 대금 부담이 기업 수익성을 압박합니다." },
-      { id:"CRASH_STAGFLATION", title:"🥶 글로벌 스태그플레이션 공포", msg:"경기 침체 속 물가 상승이 지속되는 스태그플레이션 조짐에 가계 소비 심리가 급격히 얼어붙었습니다.", isUp:false, shockSector:"뷰티/유통", rateStr:"-14%", rateMult:0.86, relatedCodes:["028260","139480","004170","090430"], targetSectors:["뷰티/유통","식품/외식"], summary:"실질 가처분 소득 감소로 백화점, 마트, 패션, 외식 지출이 전방위적으로 축소되고 있습니다." },
-      { id:"CRASH_TARIFF_WAR", title:"🚨 무역 보호주의 & 고율 관세 장벽", msg:"주요 교역국이 자국 산업 보호를 이유로 한국산 수입품에 20% 보복 관세를 예고했습니다.", isUp:false, shockSector:"모빌리티", rateStr:"-15%", rateMult:0.85, relatedCodes:["005380","000270","012330","005490"], targetSectors:["모빌리티","IT/반도체"], summary:"수출 주도형 한국 경제의 주력 품목 가격 경쟁력 약화 우려가 커졌습니다." },
-      { id:"CRASH_CLOUD_BLACKOUT", title:"⚠️ 글로벌 클라우드 서비스 대규모 장애", msg:"글로벌 데이터센터 전력망 장애 및 보안 오류로 전 세계 인터넷 서비스와 게임 플랫폼이 마비되었습니다.", isUp:false, shockSector:"게임/엔터", rateStr:"-15%", rateMult:0.85, relatedCodes:["259960","035420","035720","251270"], targetSectors:["게임/엔터","IT/반도체"], summary:"온라인 게임 접속 불가 및 플랫폼 결제 중단으로 IT·소프트웨어 기업들의 당일 매출 피해가 발생했습니다." },
-      { id:"CRASH_CLIMATE_ENERGY", title:"🔥 기록적 폭염·가뭄 산업용 전력 제한", msg:"전력 수요 폭증으로 주요 산업단지 반도체·철강 공장에 전력 감축 명령이 발동되었습니다.", isUp:false, shockSector:"IT/반도체", rateStr:"-13%", rateMult:0.87, relatedCodes:["005930","000660","005490","004020"], targetSectors:["IT/반도체"], summary:"연속 가동이 필수적인 반도체·제철 라인 가동률 저하로 납기 지연이 불가피해졌습니다." },
-      { id:"CRASH_CREDIT_CRUNCH", title:"💥 고금리 장기화 회사채 자금 경색", msg:"취약 기업 채무 불이행 여파로 회사채 발행 금리가 폭등하며 자금 조달 경색이 발생했습니다.", isUp:false, shockSector:"금융/지주", rateStr:"-15%", rateMult:0.85, relatedCodes:["105560","055550","316140","000810"], targetSectors:["금융/지주"], summary:"단기 자금 시장 경색과 대손충당금 적립 부담으로 금융 지주사의 건전성 지표가 악화되었습니다." }
+      { id:"CRASH_FOOD_CONSUMPTION", title:"🍽️ 고물가 외식·가공식품 소비 위축", msg:"장바구니 물가 부담이 커지면서 가계의 외식 및 가공식품 지출이 줄어 식품업계 매출이 둔화됩니다.", isUp:false, shockSector:"식품/외식", rateStr:"-14%", rateMult:0.86, relatedCodes:["003230","097950","000080","005300"], targetSectors:["식품/외식","뷰티/유통"], summary:"소비 심리 냉각으로 내수 판매량이 감소하고 판촉 경쟁이 심화되며 수익성이 악화되었습니다." },
+
+      // 5. 거시경제 (2개)
+      { id:"CRASH_RATE_HIKE", title:"📉 기준금리 전격 인상", msg:"물가 급등 우려로 중앙은행이 기준금리를 기습 인상하며 미래 성장 가치가 큰 기술·성장주가 급락합니다.", isUp:false, shockSector:"거시경제", rateStr:"-14%", rateMult:0.86, relatedCodes:["035420","035720","259960","352820"], targetSectors:["IT/반도체","게임/엔터"], summary:"화폐 긴축 기조가 강화되며 투자 심리가 급랭하고 미래 이익 할인율이 높아져 증시 전반이 타격을 입었습니다." },
+      { id:"CRASH_STAGFLATION", title:"🥶 글로벌 스태그플레이션 공포", msg:"경기 침체 속 물가 상승이 지속되는 스태그플레이션 조짐에 국내외 투자 심리가 급격히 얼어붙었습니다.", isUp:false, shockSector:"거시경제", rateStr:"-14%", rateMult:0.86, relatedCodes:["028260","139480","004170","090430"], targetSectors:["뷰티/유통","식품/외식"], summary:"실질 소득 감소와 경기 둔화 우려가 겹치며 전 업종에 걸쳐 광범위한 매도세가 출회되고 있습니다." }
     ];
 
     // 8대 업종별 호재/악재 4종 템플릿
@@ -1325,8 +1343,10 @@
       uiRefreshScheduled = true;
       requestAnimationFrame(() => {
         uiRefreshScheduled = false;
-        selectStock(selectedStockId);
-        updateAssets();
+        refreshSelectedStockDetail(false);
+        updateStockListPricesOnly();
+        updateAssets(false);
+        updatePortfolioPricesOnly();
         if (isTeacherMode) scheduleTeacherRankingRender();
       });
     }
@@ -2019,7 +2039,7 @@
     let lastNewsCycleTime = 0;
 
     function initTimers() {
-      // 1. 주가 틱 타이머 (QoS 0 경량 전송)
+      // 1. 주가 틱 타이머 (경량 패킷 전송 + DOM 재생성 없이 숫자만 갱신)
       setInterval(() => {
         if (!isTeacherMode) return;
         if (marketState !== 'ACTIVE') return;
@@ -2032,9 +2052,9 @@
           s.diff = s.price - s.base;
           s.rate = Number(((s.diff / s.base) * 100).toFixed(2));
           s.history.push(s.price);
-          if (s.history.length > 300) s.history.shift();
+          if (s.history.length > 150) s.history.shift();
 
-          updates.push({ id: s.id, p: s.price, d: s.diff, r: s.rate });
+          updates.push([s.id, s.price]);
         });
 
         if (chartHistoryOffset > 0) {
@@ -2044,7 +2064,7 @@
 
         scheduleUiRefresh();
         broadcastMsg('MARKET_TICKS', { ticks: updates }, false, 0);
-      }, 2000);
+      }, 2200);
 
       // 2. 코스피 변동
       const scheduleNextKospiTick = () => {
@@ -2091,11 +2111,11 @@
         }
       }, 1000);
 
-      // 4. 매수 후 최소 보유 시간(매도 잠금) 카운트다운 갱신
+      // 4. 매수 후 최소 보유 시간(매도 잠금) 카운트다운 경량 갱신 (전체 DOM 재생성 방지)
       setInterval(() => {
         if (!isTeacherMode && minHoldSeconds > 0 && Object.keys(student.portfolio).length > 0) {
           updateSellLockState();
-          renderPortfolio();
+          updatePortfolioLockBadgesOnly();
         }
       }, 1000);
     }
@@ -2239,11 +2259,11 @@
       }
     }
 
-    // 60명 동시접속 트래픽 최적화 전송 함수
-    function broadcastMsg(type, payload, useLocalStorage = true, qos = 1) {
+    // 60명 동시접속 트래픽 최적화 전송 함수 (동기 디스크 I/O 제거)
+    function broadcastMsg(type, payload, useLocalStorage = false, qos = 1) {
       const packet = { type, payload, senderId: myClientId, timestamp: Date.now() };
       try { if (channel) channel.postMessage(packet); } catch (e) {}
-      if (useLocalStorage) {
+      if (useLocalStorage && !channel) {
         try { localStorage.setItem('krx_sync_' + getSyncChannelKey(), JSON.stringify(packet)); } catch (e) {}
       }
       if (mqttClient && mqttClient.connected && mqttSubscribed) {
@@ -2254,7 +2274,7 @@
       }
       if (qos === 1) {
         mqttPendingPackets.push({ packet, qos });
-        if (mqttPendingPackets.length > 60) mqttPendingPackets.shift();
+        if (mqttPendingPackets.length > 40) mqttPendingPackets.shift();
       }
     }
 
@@ -2354,13 +2374,15 @@
         scheduleUiRefresh();
       } else if (type === 'MARKET_TICKS' && payload?.ticks) {
         payload.ticks.forEach(t => {
-          const s = ALL_STOCKS.find(st => st.id === t.id);
+          const id = Array.isArray(t) ? t[0] : t.id;
+          const rawPrice = Array.isArray(t) ? t[1] : t.p;
+          const s = ALL_STOCKS.find(st => st.id === id);
           if (s) {
-            s.price = applyKrxPriceLimit(s, t.p);
-            s.diff = t.d;
-            s.rate = t.r;
-            s.history.push(t.p);
-            if (s.history.length > 300) s.history.shift();
+            s.price = applyKrxPriceLimit(s, rawPrice);
+            s.diff = s.price - s.base;
+            s.rate = Number(((s.diff / s.base) * 100).toFixed(2));
+            s.history.push(s.price);
+            if (s.history.length > 150) s.history.shift();
           }
         });
 
@@ -2638,18 +2660,27 @@
       setTimeout(drawChart, 100);
     }
 
+    let lastCanvasCssW = 0;
+    let lastCanvasCssH = 0;
+
     function drawChart() {
       const canvas = document.getElementById('stockCanvas');
       if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = Math.round(rect.width);
+      const cssH = Math.round(rect.height);
+      if (cssW !== lastCanvasCssW || cssH !== lastCanvasCssH || canvas.width !== cssW * dpr || canvas.height !== cssH * dpr) {
+        lastCanvasCssW = cssW;
+        lastCanvasCssH = cssH;
+        canvas.width = cssW * dpr;
+        canvas.height = cssH * dpr;
+      }
       const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr);
-      const w = rect.width;
-      const h = rect.height;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = cssW;
+      const h = cssH;
       ctx.clearRect(0, 0, w, h);
 
       const s = ALL_STOCKS.find(st => st.id === selectedStockId);
@@ -2933,20 +2964,19 @@
       }
 
       student.tradeCount = (student.tradeCount || 0) + 1;
-      updateAssets();
+      updateAssets(true);
       calculateOrderTotal();
-      renderPortfolio();
 
       const trade = { stockId: s.id, side: type, qty, price: s.price, value: cost, tradeId: `trade_${Date.now()}_${Math.random().toString(36).slice(2,7)}` };
       if (!isTeacherMode && student.name) {
-        broadcastMsg('STUDENT_UPDATE', { student, trade }, true, 1);
+        broadcastMsg('STUDENT_UPDATE', { student, trade }, false, 1);
       } else if (isTeacherMode) {
         applyOrderFlowImpact(s, type, qty, s.price);
         scheduleUiRefresh();
       }
     }
 
-    function updateAssets() {
+    function updateAssets(reRenderPortfolio = true) {
       let evalStock = 0;
       for (const [id, item] of Object.entries(student.portfolio)) {
         const s = ALL_STOCKS.find(st => st.id === id);
@@ -2969,7 +2999,52 @@
         mobRate.className = `px-1.5 py-0.5 rounded-md text-[11px] font-black num-font ${isUp ? 'bg-rose-50 text-rose-600' : 'bg-blue-50 text-blue-600'}`;
       }
 
-      renderPortfolio();
+      if (reRenderPortfolio) renderPortfolio();
+    }
+
+    function updatePortfolioPricesOnly() {
+      const container = document.getElementById('portfolioList');
+      if (!container) return;
+      for (const [id, item] of Object.entries(student.portfolio)) {
+        const s = ALL_STOCKS.find(st => st.id === id);
+        if (!s) continue;
+        const evalVal = s.price * item.qty;
+        const buyVal = item.avgPrice * item.qty;
+        const diffVal = evalVal - buyVal;
+        const rate = Number(((diffVal / buyVal) * 100).toFixed(2));
+        const isUp = diffVal >= 0;
+
+        const curPriceEl = container.querySelector(`[data-pf-cur="${id}"]`);
+        if (curPriceEl) curPriceEl.textContent = `${s.price.toLocaleString()}원`;
+        const evalEl = container.querySelector(`[data-pf-eval="${id}"]`);
+        if (evalEl) evalEl.textContent = `${evalVal.toLocaleString()}원`;
+        const diffEl = container.querySelector(`[data-pf-diff="${id}"]`);
+        if (diffEl) {
+          diffEl.textContent = `${isUp ? '+' : ''}${diffVal.toLocaleString()}원`;
+          diffEl.className = `text-[10px] font-bold num-font ${isUp ? 'text-rose-600' : 'text-blue-600'}`;
+        }
+        const rateEl = container.querySelector(`[data-pf-rate="${id}"]`);
+        if (rateEl) {
+          rateEl.textContent = `${isUp ? '▲' : '▼'} ${Math.abs(rate)}%`;
+          rateEl.className = `text-[9px] font-black px-1 py-0.2 rounded ${isUp ? 'bg-rose-100 text-rose-700' : 'bg-blue-100 text-blue-700'}`;
+        }
+      }
+    }
+
+    function updatePortfolioLockBadgesOnly() {
+      const container = document.getElementById('portfolioList');
+      if (!container) return;
+      for (const id of Object.keys(student.portfolio)) {
+        const badgeEl = container.querySelector(`[data-pf-lock="${id}"]`);
+        if (!badgeEl) continue;
+        const remLock = getRemainingSellLockSeconds(id);
+        if (remLock > 0) {
+          badgeEl.textContent = `⏳ ${remLock}초`;
+          badgeEl.classList.remove('hidden');
+        } else {
+          badgeEl.classList.add('hidden');
+        }
+      }
     }
 
     function renderPortfolio() {
@@ -2992,9 +3067,6 @@
         const rate = Number(((diffVal / buyVal) * 100).toFixed(2));
         const isUp = diffVal >= 0;
         const remLock = getRemainingSellLockSeconds(id);
-        const lockBadge = remLock > 0
-          ? `<span class="text-[9px] font-black px-1 py-0.2 rounded bg-amber-100 text-amber-800 border border-amber-200">⏳ ${remLock}초</span>`
-          : '';
 
         return `
           <div onclick="selectStock('${s.id}')" class="py-2 px-1 flex items-center justify-between hover:bg-slate-50 cursor-pointer transition">
@@ -3003,15 +3075,15 @@
                 <span class="text-sm">${s.icon}</span>
                 <span class="font-black text-xs text-slate-900 truncate">${s.name}</span>
                 <span class="text-[10px] text-indigo-700 font-mono font-bold bg-indigo-50 px-1 rounded">${item.qty}주</span>
-                ${lockBadge}
+                <span data-pf-lock="${s.id}" class="${remLock > 0 ? '' : 'hidden'} text-[9px] font-black px-1 py-0.2 rounded bg-amber-100 text-amber-800 border border-amber-200">⏳ ${remLock}초</span>
               </div>
-              <div class="text-[10px] text-slate-400 mt-0.5">평단 ${item.avgPrice.toLocaleString()}원 → 현재 ${s.price.toLocaleString()}원</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">평단 ${item.avgPrice.toLocaleString()}원 → 현재 <span data-pf-cur="${s.id}">${s.price.toLocaleString()}원</span></div>
             </div>
             <div class="text-right flex-shrink-0">
-              <div class="text-xs font-black text-slate-900 num-font">${evalVal.toLocaleString()}원</div>
+              <div data-pf-eval="${s.id}" class="text-xs font-black text-slate-900 num-font">${evalVal.toLocaleString()}원</div>
               <div class="flex items-center justify-end gap-1 mt-0.5">
-                <span class="text-[10px] font-bold num-font ${isUp ? 'text-rose-600' : 'text-blue-600'}">${isUp ? '+' : ''}${diffVal.toLocaleString()}원</span>
-                <span class="text-[9px] font-black px-1 py-0.2 rounded ${isUp ? 'bg-rose-100 text-rose-700' : 'bg-blue-100 text-blue-700'}">${isUp ? '▲' : '▼'} ${Math.abs(rate)}%</span>
+                <span data-pf-diff="${s.id}" class="text-[10px] font-bold num-font ${isUp ? 'text-rose-600' : 'text-blue-600'}">${isUp ? '+' : ''}${diffVal.toLocaleString()}원</span>
+                <span data-pf-rate="${s.id}" class="text-[9px] font-black px-1 py-0.2 rounded ${isUp ? 'bg-rose-100 text-rose-700' : 'bg-blue-100 text-blue-700'}">${isUp ? '▲' : '▼'} ${Math.abs(rate)}%</span>
               </div>
             </div>
           </div>
@@ -3019,9 +3091,8 @@
       }).join('');
     }
 
-    function selectStock(id) {
-      selectedStockId = id;
-      const s = ALL_STOCKS.find(st => st.id === id);
+    function refreshSelectedStockDetail(rebuildList = false) {
+      const s = ALL_STOCKS.find(st => st.id === selectedStockId);
       if (!s) return;
 
       document.getElementById('detailIcon').textContent = s.icon;
@@ -3049,7 +3120,11 @@
         mobPrice.className = `text-xs font-black num-font flex-shrink-0 ${isUp ? 'text-rose-600' : 'text-blue-600'}`;
       }
 
-      renderStockList();
+      if (rebuildList) {
+        renderStockList();
+      } else {
+        updateStockListSelectionOnly();
+      }
       calculateOrderTotal();
 
       if (currentCenterTab === 'chart') {
@@ -3057,6 +3132,11 @@
       } else {
         renderStockNewsList();
       }
+    }
+
+    function selectStock(id) {
+      selectedStockId = id;
+      refreshSelectedStockDetail(false);
     }
 
     function renderCategories() {
@@ -3080,6 +3160,30 @@
       renderStockList();
     }
 
+    function updateStockListSelectionOnly() {
+      const container = document.getElementById('stockListContainer');
+      if (!container) return;
+      container.querySelectorAll('[data-stock-row]').forEach(row => {
+        const isSel = row.getAttribute('data-stock-row') === selectedStockId;
+        row.className = `px-3 py-2.5 md:py-2 flex items-center justify-between cursor-pointer transition ${isSel ? 'bg-indigo-50/90 border-l-4 border-indigo-600' : 'hover:bg-slate-50'}`;
+      });
+    }
+
+    function updateStockListPricesOnly() {
+      const container = document.getElementById('stockListContainer');
+      if (!container) return;
+      ALL_STOCKS.forEach(s => {
+        const priceEl = container.querySelector(`[data-stock-price="${s.id}"]`);
+        const rateEl = container.querySelector(`[data-stock-rate="${s.id}"]`);
+        if (priceEl) priceEl.textContent = `${s.price.toLocaleString()}원`;
+        if (rateEl) {
+          const isUp = s.diff >= 0;
+          rateEl.textContent = `${isUp ? '+' : ''}${s.rate}%`;
+          rateEl.className = `text-[10px] font-bold num-font ${isUp ? 'text-rose-600' : 'text-blue-600'}`;
+        }
+      });
+    }
+
     function renderStockList() {
       const container = document.getElementById('stockListContainer');
       if (!container) return;
@@ -3094,7 +3198,7 @@
         const isSel = s.id === selectedStockId;
         const isUp = s.diff >= 0;
         return `
-          <div onclick="handleStockItemClick('${s.id}')" class="px-3 py-2.5 md:py-2 flex items-center justify-between cursor-pointer transition ${isSel ? 'bg-indigo-50/90 border-l-4 border-indigo-600' : 'hover:bg-slate-50'}">
+          <div data-stock-row="${s.id}" onclick="handleStockItemClick('${s.id}')" class="px-3 py-2.5 md:py-2 flex items-center justify-between cursor-pointer transition ${isSel ? 'bg-indigo-50/90 border-l-4 border-indigo-600' : 'hover:bg-slate-50'}">
             <div class="flex items-center gap-2 min-w-0 pr-1">
               <span class="text-base flex-shrink-0">${s.icon}</span>
               <div class="min-w-0">
@@ -3106,8 +3210,8 @@
               </div>
             </div>
             <div class="text-right flex-shrink-0">
-              <div class="text-xs font-black text-slate-900 num-font">${s.price.toLocaleString()}원</div>
-              <div class="text-[10px] font-bold num-font ${isUp ? 'text-rose-600' : 'text-blue-600'}">${isUp ? '+' : ''}${s.rate}%</div>
+              <div data-stock-price="${s.id}" class="text-xs font-black text-slate-900 num-font">${s.price.toLocaleString()}원</div>
+              <div data-stock-rate="${s.id}" class="text-[10px] font-bold num-font ${isUp ? 'text-rose-600' : 'text-blue-600'}">${isUp ? '+' : ''}${s.rate}%</div>
             </div>
           </div>
         `;
@@ -3443,12 +3547,14 @@
         goodGrid.innerHTML = MACRO_GOOD_SHOCKS.map(s => `
           <button onclick="applyMacroShockById('${s.id}')" class="p-3 rounded-2xl bg-white hover:bg-rose-50 border border-rose-200 text-left transition shadow-2xs flex flex-col justify-between cursor-pointer">
             <div>
-              <div class="flex justify-between items-center font-black text-xs text-rose-700 pb-1 border-b border-rose-100">
-                <span>${s.title}</span>
+              <div class="flex items-center justify-between gap-1 mb-1.5">
+                <span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 text-[10px] font-black">수혜 · ${s.shockSector}</span>
+              </div>
+              <div class="font-black text-xs text-rose-700 pb-1 border-b border-rose-100 leading-snug">
+                ${s.title}
               </div>
               <p class="text-[11px] text-slate-700 mt-2 leading-relaxed font-medium">${s.msg}</p>
             </div>
-            <div class="mt-2 pt-1 border-t border-rose-100 text-[10px] font-bold text-slate-500">수혜: ${s.shockSector}</div>
           </button>
         `).join('');
       }
@@ -3458,12 +3564,14 @@
         badGrid.innerHTML = MACRO_BAD_SHOCKS.map(s => `
           <button onclick="applyMacroShockById('${s.id}')" class="p-3 rounded-2xl bg-white hover:bg-blue-50 border border-blue-200 text-left transition shadow-2xs flex flex-col justify-between cursor-pointer">
             <div>
-              <div class="flex justify-between items-center font-black text-xs text-blue-700 pb-1 border-b border-blue-100">
-                <span>${s.title}</span>
+              <div class="flex items-center justify-between gap-1 mb-1.5">
+                <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-[10px] font-black">피해 · ${s.shockSector}</span>
+              </div>
+              <div class="font-black text-xs text-blue-700 pb-1 border-b border-blue-100 leading-snug">
+                ${s.title}
               </div>
               <p class="text-[11px] text-slate-700 mt-2 leading-relaxed font-medium">${s.msg}</p>
             </div>
-            <div class="mt-2 pt-1 border-t border-blue-100 text-[10px] font-bold text-slate-500">피해: ${s.shockSector}</div>
           </button>
         `).join('');
       }
