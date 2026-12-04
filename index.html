@@ -557,7 +557,7 @@
       <!-- 탭 1: 참여자 관리 및 랭킹 패널 -->
       <div id="panelTeacherRanking" class="flex-1 min-h-0 border border-slate-200 rounded-2xl overflow-hidden flex flex-col bg-white">
         <div class="px-4 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between flex-shrink-0">
-          <span class="text-xs font-black text-slate-800">실시간 참여자 명단 및 수익률 현황</span>
+          <span class="text-xs font-black text-slate-800">실시간 참여자 명단 · 보유 종목 및 수익률 현황</span>
           <div class="flex items-center gap-1">
             <button id="btnRankingViewStudents" onclick="toggleTeacherBannedView(false)" class="px-2.5 py-1 rounded-lg text-xs font-black transition cursor-pointer bg-indigo-600 text-white">
               참여 인원 (<span id="teacherStudentTabCount">0</span>)
@@ -576,7 +576,7 @@
                 <th class="py-2 px-3">이름</th>
                 <th class="py-2 px-3 text-right">총 평가자산</th>
                 <th class="py-2 px-3 text-right">수익률</th>
-                <th class="py-2 px-3 text-center">보유/거래</th>
+                <th class="py-2 px-3">보유 종목 (클릭 시 상세)</th>
                 <th class="py-2 px-3 text-center">관리</th>
               </tr>
             </thead>
@@ -905,6 +905,32 @@
     </div>
   </div>
 
+  <!-- 교사 전용 학생 보유 종목 상세 모달 -->
+  <div id="teacherStudentDetailModal" class="hidden fixed inset-0 z-[95] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeTeacherStudentDetail()">
+    <div class="w-full max-w-lg max-h-[85vh] bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+      <div class="px-5 py-4 bg-indigo-50/70 border-b border-indigo-100 flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="tsdName" class="text-base font-black text-slate-900">학생 이름</span>
+            <span id="tsdClassInfo" class="text-xs font-mono font-bold text-indigo-700 bg-white px-2 py-0.5 rounded-lg border border-indigo-200">3-1-1</span>
+          </div>
+          <div id="tsdSummary" class="text-[11px] text-slate-600 font-bold mt-1">총 평가자산 10,000,000원 · 수익률 0.00%</div>
+        </div>
+        <button type="button" onclick="closeTeacherStudentDetail()" class="w-8 h-8 rounded-xl hover:bg-indigo-100 text-slate-500 hover:text-slate-800 cursor-pointer flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="px-5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs">
+        <span class="font-bold text-slate-500">보유 현금 잔고</span>
+        <span id="tsdCash" class="font-mono font-black text-slate-800 num-font">10,000,000원</span>
+      </div>
+      <div id="tsdPortfolioBody" class="p-4 overflow-y-auto flex-1 space-y-2"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 text-right">
+        <button type="button" onclick="closeTeacherStudentDetail()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black cursor-pointer">닫기</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // 100개 상장 기업 데이터베이스 (8대 업종)
     const RAW_STOCKS = [
@@ -1006,7 +1032,7 @@
       {"id":"096770","name":"SK이노베이션","cat":"2차전지","icon":"🛢️","base":122000,"desc":"정유 화학 사업과 포드 전기차에 들어가는 SK온 파우치 배터리를 아우릅니다."},
       {"id":"010130","name":"고려아연","cat":"2차전지","icon":"🪙","base":765000,"desc":"아연과 은 제련 기술을 바탕으로 2차전지 전지박과 황산니켈을 생산합니다."},
       {"id":"004020","name":"현대제철","cat":"2차전지","icon":"🏗️","base":29200,"desc":"자동차 차체에 들어가는 고장력 강판과 대형 건설용 철근 형강을 만듭니다."},
-      {"id":"034020","name":"두산에너빌리티","cat":"2차전지","icon":"⚛️","base":21200,"desc":"대형 원자력 발전소와 가스터빈, 해상풍력 발전 설비를 제작하는 에너지 장비사입니다."},
+      {"id":"034020","name":"두산에너빌리티","cat":"2차전지","icon":"⚛️","base":212000,"desc":"대형 원자력 발전소와 가스터빈, 해상풍력 발전 설비를 제작하는 에너지 장비사입니다."},
       {"id":"267250","name":"HD현대일렉트릭","cat":"2차전지","icon":"⚡","base":312000,"desc":"AI 데이터센터 전력 수요 폭증으로 초고압 변압기를 북미에 대량 수출하는 전력기기 대장주입니다."},
       {"id":"051910","name":"LG화학","cat":"2차전지","icon":"⚗️","base":342000,"desc":"첨단 양극재, 바이오 플라스틱, 엔지니어링 소재를 공급하는 대한민국 1등 화학 기업입니다."},
 
@@ -1252,6 +1278,7 @@
         uiRefreshScheduled = false;
         selectStock(selectedStockId);
         updateAssets();
+        if (isTeacherMode) scheduleTeacherRankingRender();
       });
     }
 
@@ -1544,11 +1571,10 @@
         const pinInp = document.getElementById('inputRoomPin');
         if (pinInp) {
           pinInp.value = roomPin;
-          pinInp.readOnly = true;
           pinInp.classList.add('bg-emerald-50/70', 'border-emerald-200');
         }
         const pinHint = document.getElementById('loginPinHint');
-        if (pinHint) pinHint.textContent = '🔒 보안 채널 자동 인증됨';
+        if (pinHint) pinHint.textContent = '🔒 보안 채널 자동 입력됨';
       }
       const classParam = p.get('class');
       if (classParam) {
@@ -1713,7 +1739,7 @@
         preview: detail,
         body: `코스피가 ${rateStr} 움직였습니다. ${detail}\n\n이번 변동은 모의시장 시뮬레이션에 따라 생성된 시장 뉴스이며, 실제 시장의 특정 사건을 반영한 것은 아닙니다.`,
         comment: `모의시장에서는 ${reason}을(를) 배경으로 투자심리가 ${isUp ? '개선' : '위축'}된 상황을 가정했습니다.`,
-        press: 'KRX 모의시장속보',
+        press: 'KRX 시황속보',
         isUp,
         rateStr,
         mult: 1 + Number(moveRate) / 100,
@@ -2090,18 +2116,22 @@
         }
         try { if (mqttClient) mqttClient.end(true); } catch (e) {}
 
-        mqttClient = window.mqtt.connect(brokerUrl, {
-          clientId: myClientId,
+        const sessionClientId = `${myClientId}_${Math.random().toString(36).slice(2, 6)}`;
+        const client = window.mqtt.connect(brokerUrl, {
+          clientId: sessionClientId,
           clean: true,
           connectTimeout: 15000,
           reconnectPeriod: 0,
           keepalive: 30,
           protocolVersion: 4
         });
+        mqttClient = client;
 
-        mqttClient.on('connect', () => {
+        client.on('connect', () => {
+          if (mqttClient !== client) return;
           mqttConnecting = false;
-          mqttClient.subscribe(topic, { qos: 0 }, (err) => {
+          client.subscribe(topic, { qos: 0 }, (err) => {
+            if (mqttClient !== client) return;
             if (err) {
               mqttSubscribed = false;
               setMqttStatus('채널 구독 실패', false);
@@ -2115,24 +2145,26 @@
               setTimeout(() => {
                 broadcastMsg('STUDENT_JOIN', { student: { ...student }, joinedAt: Date.now() }, false, 1);
                 broadcastMsg('REQUEST_SYNC', { clientId: myClientId }, false, 0);
-              }, 150 + Math.floor(Math.random() * 400));
+              }, 150 + Math.floor(Math.random() * 350));
             }
           });
         });
 
-        mqttClient.on('message', (receivedTopic, message) => {
-          if (receivedTopic !== topic) return;
+        client.on('message', (receivedTopic, message) => {
+          if (mqttClient !== client || receivedTopic !== topic) return;
           try { handleIncomingMessage(JSON.parse(message.toString())); } catch (e) {}
         });
 
-        mqttClient.on('error', (err) => {
+        client.on('error', (err) => {
+          if (mqttClient !== client) return;
           mqttConnecting = false;
           mqttSubscribed = false;
           const msg = err && err.message ? err.message : '연결 오류';
           setMqttStatus('실시간 오류 · ' + msg.substring(0, 24), false);
         });
 
-        mqttClient.on('close', () => {
+        client.on('close', () => {
+          if (mqttClient !== client) return;
           mqttConnecting = false;
           mqttSubscribed = false;
           setMqttStatus('재연결 중…', false);
@@ -2194,7 +2226,7 @@
       teacherRankingRenderTimer = setTimeout(() => {
         teacherRankingRenderTimer = null;
         updateTeacherRankingTable();
-      }, 500);
+      }, 450);
     }
 
     function showStudentJoinNotice(std) {
@@ -2691,7 +2723,7 @@
 
     function executeTrade(type) {
       if (marketState !== 'ACTIVE') {
-        alertMessage('현재는 거래 시간이 아닙니다. 교사 관제에서 정규장을 개장해주세요.');
+        alertMessage('현재는 거래 시간이 아닙니다. 정규장이 개장된 후 주문해주세요.');
         return;
       }
       const s = ALL_STOCKS.find(st => st.id === selectedStockId);
@@ -2950,6 +2982,8 @@
       applyStockPriceMultiplier(stockId, mult);
       syncKospiFromStocksAndCheckCB();
 
+      const presses = ['한국경제TV', '매일경제', '연합뉴스', '머니투데이', '서울경제'];
+      const press = presses[Math.floor(Math.random() * presses.length)];
       const now = new Date();
       const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
       const newsItem = {
@@ -2958,11 +2992,19 @@
         stockName: targetStock.name,
         stockCat: targetStock.cat,
         stockIcon: targetStock.icon,
-        title: `[교사발동] ${targetStock.name}, ${isGood ? '단독 대형 호재 공시' : '긴급 악재 발생'} (${rateStr})`,
-        preview: `${targetStock.name} 종목에 교사 관제 시나리오가 발동되어 주가가 즉시 ${rateStr} 변동했습니다.`,
-        body: `${targetStock.name} 기업의 핵심 사업에 중요한 변동이 발생했습니다.\n시장 수급이 급변하며 주가가 즉각 반응하고 있습니다.`,
-        comment: `특정 종목의 급격한 변동성을 분석하여 신속히 포트폴리오를 조정하세요.`,
-        press: 'KRX 관제센터',
+        title: isGood
+          ? `[속보] ${targetStock.name}, 핵심 사업 대형 수주 및 어닝 서프라이즈 공시 (${rateStr})`
+          : `[긴급] ${targetStock.name}, 단기 실적 둔화 및 공급망 변수 부각 (${rateStr})`,
+        preview: isGood
+          ? `${targetStock.name}의 주력 사업 부문 실적 개선 전망이 부각되며 매수세가 급격히 유입되고 있습니다.`
+          : `${targetStock.name}의 단기 비용 부담 및 시장 불확실성이 확대되며 차익실현 매물이 출회되고 있습니다.`,
+        body: isGood
+          ? `${targetStock.name}의 핵심 사업 부문에서 대규모 신규 계약 및 실적 상향 모멘텀이 확인되었습니다.\n기관과 외국인 수급이 동시에 유입되며 주가가 강한 상승 탄력을 받고 있습니다.`
+          : `${targetStock.name}의 주요 사업 환경에 단기 악재가 발생하며 투자심리가 위축되었습니다.\n시장 수급이 급변하면서 주가가 즉각 하락 반응하고 있습니다.`,
+        comment: isGood
+          ? `"${targetStock.name}의 실적 성장세가 가시화되며 시장의 관심이 집중되고 있습니다." - 증권사 연구원`
+          : `"${targetStock.name}의 단기 변동성 확대 구간으로 리스크 관리가 필요합니다." - 증권가 애널리스트`,
+        press,
         isUp: isGood,
         rateStr,
         mult,
@@ -2993,25 +3035,6 @@
       btn.innerHTML = marketState === 'ACTIVE' ? '<i class="fa-solid fa-pause"></i> <span>장 일시정지</span>' : '<i class="fa-solid fa-play"></i> <span>정규장 개장 (시작)</span>';
       updateTimerDisplay();
       broadcastMsg('MARKET_STATE_SYNC', { marketState, marketSeconds, marketConfigMinutes, seedMoney: SEED_MONEY });
-    }
-
-    function teacherRestartMarket() {
-      marketSeconds = marketConfigMinutes * 60;
-      marketState = 'WAITING';
-      kospiValue = KOSPI_INITIAL;
-      kospiDiff = 0;
-      kospiRate = 0;
-      Object.keys(orderFlowByStock).forEach(k => delete orderFlowByStock[k]);
-      updateKospiDisplay();
-      circuitBreakerStage = 0;
-      circuitBreakerTriggeredAt = 0;
-      circuitBreakerConditionSince = 0;
-      if (circuitBreakerTimer) clearTimeout(circuitBreakerTimer);
-      circuitBreakerTimer = null;
-      const btn = document.getElementById('btnTeacherMarketToggle');
-      if (btn) btn.innerHTML = '<i class="fa-solid fa-play"></i> <span>정규장 개장 (시작)</span>';
-      updateTimerDisplay();
-      broadcastMsg('MARKET_STATE_SYNC', { marketState: 'WAITING', marketSeconds, marketConfigMinutes, seedMoney: SEED_MONEY });
     }
 
     function setMinutes(m) {
@@ -3593,7 +3616,7 @@
             <th class="py-2 px-3">이름</th>
             <th class="py-2 px-3 text-right">총 평가자산</th>
             <th class="py-2 px-3 text-right">수익률</th>
-            <th class="py-2 px-3 text-center">보유/거래</th>
+            <th class="py-2 px-3">보유 종목 (클릭 시 상세)</th>
             <th class="py-2 px-3 text-center">관리</th>
           `;
         }
@@ -3648,7 +3671,86 @@
         body.innerHTML = '<div class="py-10 text-center text-slate-400"><i class="fa-solid fa-user-group text-3xl text-slate-300 mb-3"></i><div class="text-sm font-black text-slate-600">현재 참여 중인 인원이 없습니다.</div><div class="text-[11px] text-slate-400 mt-1">QR코드로 입장하면 이곳에 표시됩니다.</div></div>';
         return;
       }
-      body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${validStudents.map((s,idx) => `<div class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200"><div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-black flex-shrink-0">${idx+1}</div><div class="min-w-0 flex-1"><div class="text-xs font-black text-slate-900 truncate">${escapeTeacherStudentText(s.name)}</div><div class="text-[10px] text-slate-500 font-mono mt-0.5">3-${escapeTeacherStudentText(s.classNum)}-${escapeTeacherStudentText(s.studentNum)}</div></div><div class="text-[10px] font-bold text-emerald-600 whitespace-nowrap">참여 중</div></div>`).join('')}</div>`;
+      body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${validStudents.map((s,idx) => `<div onclick="closeTeacherStudentList(); openTeacherStudentDetail('${escapeTeacherStudentText(s.id)}')" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 cursor-pointer transition"><div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-black flex-shrink-0">${idx+1}</div><div class="min-w-0 flex-1"><div class="text-xs font-black text-slate-900 truncate">${escapeTeacherStudentText(s.name)}</div><div class="text-[10px] text-slate-500 font-mono mt-0.5">3-${escapeTeacherStudentText(s.classNum)}-${escapeTeacherStudentText(s.studentNum)}</div></div><div class="text-[10px] font-bold text-indigo-600 whitespace-nowrap">보유종목 보기</div></div>`).join('')}</div>`;
+    }
+
+    let currentViewingStudentId = null;
+
+    function openTeacherStudentDetail(studentId) {
+      if (!isTeacherMode) return;
+      currentViewingStudentId = studentId;
+      renderTeacherStudentDetail();
+      const modal = document.getElementById('teacherStudentDetailModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeTeacherStudentDetail() {
+      currentViewingStudentId = null;
+      const modal = document.getElementById('teacherStudentDetailModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function renderTeacherStudentDetail() {
+      if (!currentViewingStudentId) return;
+      const s = classroomStudents.find(st => st.id === currentViewingStudentId);
+      if (!s) return;
+
+      const liveAsset = computeLiveStudentAsset(s);
+      const isUp = liveAsset.profitRate >= 0;
+      document.getElementById('tsdName').textContent = s.name;
+      document.getElementById('tsdClassInfo').textContent = `3-${s.classNum}-${s.studentNum}`;
+      document.getElementById('tsdSummary').innerHTML = `총 평가자산 <strong class="text-slate-900">${liveAsset.totalAsset.toLocaleString()}원</strong> · 수익률 <strong class="${isUp ? 'text-rose-600' : 'text-blue-600'}">${isUp ? '+' : ''}${liveAsset.profitRate}%</strong> · 거래 ${s.tradeCount || 0}회`;
+      document.getElementById('tsdCash').textContent = `${(Number(s.cash) || 0).toLocaleString()}원`;
+
+      const body = document.getElementById('tsdPortfolioBody');
+      const entries = s.portfolio ? Object.entries(s.portfolio).filter(([, item]) => item && item.qty > 0) : [];
+      if (!entries.length) {
+        body.innerHTML = `<div class="py-10 text-center text-slate-400 text-xs font-bold">현재 보유 중인 주식이 없습니다. (전액 현금 보유)</div>`;
+        return;
+      }
+
+      body.innerHTML = entries.map(([id, item]) => {
+        const st = ALL_STOCKS.find(x => x.id === id);
+        if (!st) return '';
+        const evalVal = st.price * item.qty;
+        const buyVal = (item.avgPrice || st.price) * item.qty;
+        const diffVal = evalVal - buyVal;
+        const rate = buyVal > 0 ? Number(((diffVal / buyVal) * 100).toFixed(2)) : 0;
+        const itemUp = diffVal >= 0;
+        return `
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-base">${st.icon}</span>
+                <span class="text-xs font-black text-slate-900">${st.name}</span>
+                <span class="text-[10px] font-bold text-slate-500 bg-white px-1.5 py-0.5 rounded border border-slate-200">${st.cat}</span>
+                <span class="text-[11px] font-mono font-black text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">${item.qty}주</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-1">매수평단 ${(item.avgPrice || 0).toLocaleString()}원 → 현재가 ${st.price.toLocaleString()}원</div>
+            </div>
+            <div class="text-right flex-shrink-0">
+              <div class="text-xs font-black text-slate-900 num-font">${evalVal.toLocaleString()}원</div>
+              <div class="text-[11px] font-black num-font ${itemUp ? 'text-rose-600' : 'text-blue-600'}">
+                ${itemUp ? '+' : ''}${diffVal.toLocaleString()}원 (${itemUp ? '+' : ''}${rate}%)
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function computeLiveStudentAsset(s) {
+      let evalStock = 0;
+      if (s.portfolio) {
+        for (const [id, item] of Object.entries(s.portfolio)) {
+          if (!item || !item.qty) continue;
+          const st = ALL_STOCKS.find(x => x.id === id);
+          if (st) evalStock += st.price * item.qty;
+        }
+      }
+      const totalAsset = (Number(s.cash) || 0) + evalStock;
+      const profitRate = SEED_MONEY > 0 ? Number((((totalAsset - SEED_MONEY) / SEED_MONEY) * 100).toFixed(2)) : 0;
+      return { totalAsset, profitRate };
     }
 
     function updateTeacherRankingTable() {
@@ -3668,6 +3770,8 @@
 
       const studentModal = document.getElementById('teacherStudentListModal');
       if (studentModal && !studentModal.classList.contains('hidden')) renderTeacherStudentList();
+      const detailModal = document.getElementById('teacherStudentDetailModal');
+      if (detailModal && !detailModal.classList.contains('hidden')) renderTeacherStudentDetail();
 
       if (showBannedView) {
         if (bannedStudents.length === 0) {
@@ -3718,32 +3822,43 @@
         return;
       }
 
-      validStudents.sort((a, b) => b.totalAsset - a.totalAsset);
+      const rankedStudents = validStudents.map(s => {
+        const live = computeLiveStudentAsset(s);
+        return { ...s, liveTotalAsset: live.totalAsset, liveProfitRate: live.profitRate };
+      }).sort((a, b) => b.liveTotalAsset - a.liveTotalAsset);
 
-      tbody.innerHTML = validStudents.map((s, idx) => {
-        const isUp = s.profitRate >= 0;
+      tbody.innerHTML = rankedStudents.map((s, idx) => {
+        const isUp = s.liveProfitRate >= 0;
         let rankBadge = `${idx + 1}위`;
         if (idx === 0) rankBadge = '🥇 1위';
         else if (idx === 1) rankBadge = '🥈 2위';
         else if (idx === 2) rankBadge = '🥉 3위';
 
-        const portCount = s.portfolio ? Object.keys(s.portfolio).length : 0;
-        const trades = s.tradeCount || 0;
+        const heldEntries = s.portfolio ? Object.entries(s.portfolio).filter(([, item]) => item && item.qty > 0) : [];
+        const heldBadgesHtml = heldEntries.length > 0
+          ? heldEntries.slice(0, 3).map(([id, item]) => {
+              const st = ALL_STOCKS.find(x => x.id === id);
+              const stName = st ? st.name : id;
+              return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200 text-[10px] font-black">${escapeTeacherStudentText(stName)} ${item.qty}주</span>`;
+            }).join(' ') + (heldEntries.length > 3 ? ` <span class="text-[10px] font-black text-slate-500">+${heldEntries.length - 3}</span>` : '')
+          : `<span class="text-[10px] text-slate-400 font-medium">보유 종목 없음 (현금 100%)</span>`;
 
         return `
           <tr class="hover:bg-slate-50 transition">
-            <td class="py-2 px-3 font-black text-slate-800">${rankBadge}</td>
-            <td class="py-2 px-3 font-mono text-slate-500 font-bold">3-${s.classNum}-${s.studentNum}</td>
-            <td class="py-2 px-3 font-black text-slate-900">${s.name}</td>
-            <td class="py-2 px-3 text-right font-black num-font text-slate-800">${s.totalAsset.toLocaleString()}원</td>
-            <td class="py-2 px-3 text-right font-black num-font ${isUp ? 'text-rose-600' : 'text-blue-600'}">
-              ${isUp ? '+' : ''}${s.profitRate}%
+            <td class="py-2 px-3 font-black text-slate-800 whitespace-nowrap">${rankBadge}</td>
+            <td class="py-2 px-3 font-mono text-slate-500 font-bold whitespace-nowrap">3-${s.classNum}-${s.studentNum}</td>
+            <td class="py-2 px-3 font-black text-slate-900 whitespace-nowrap">${escapeTeacherStudentText(s.name)}</td>
+            <td class="py-2 px-3 text-right font-black num-font text-slate-800 whitespace-nowrap">${s.liveTotalAsset.toLocaleString()}원</td>
+            <td class="py-2 px-3 text-right font-black num-font whitespace-nowrap ${isUp ? 'text-rose-600' : 'text-blue-600'}">
+              ${isUp ? '+' : ''}${s.liveProfitRate}%
             </td>
-            <td class="py-2 px-3 text-center text-slate-500 font-mono text-[11px]">
-              ${portCount}종목 / ${trades}회
+            <td onclick="openTeacherStudentDetail('${escapeTeacherStudentText(s.id)}')" class="py-2 px-3 cursor-pointer hover:bg-indigo-50/70 transition" title="클릭하여 전체 보유 포트폴리오 상세 보기">
+              <div class="flex flex-wrap items-center gap-1">
+                ${heldBadgesHtml}
+              </div>
             </td>
-            <td class="py-2 px-3 text-center">
-              <button onclick="kickStudent('${s.id}', '${s.name}', ${s.classNum}, ${s.studentNum})" class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-black text-[11px] border border-rose-200 cursor-pointer">
+            <td class="py-2 px-3 text-center whitespace-nowrap">
+              <button onclick="kickStudent('${s.id}', '${escapeTeacherStudentText(s.name)}', ${s.classNum}, ${s.studentNum})" class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-black text-[11px] border border-rose-200 cursor-pointer">
                 강퇴
               </button>
             </td>
