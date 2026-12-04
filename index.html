@@ -263,7 +263,6 @@
           <span class="text-xs font-black text-slate-800 flex items-center gap-1">
             <i class="fa-solid fa-bolt text-amber-500"></i> 초간편 주문
           </span>
-          <span id="orderRuleBadge" class="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200">보유 30초 · 세금 0.5%</span>
         </div>
         <div class="grid grid-cols-2 gap-1.5 text-xs">
           <div class="bg-slate-50 p-2 rounded-xl border border-slate-100">
@@ -3064,13 +3063,6 @@
         feeInput.value = String(sellFeeRate);
       }
 
-      const ruleBadge = document.getElementById('orderRuleBadge');
-      if (ruleBadge) {
-        const holdTxt = minHoldSeconds > 0 ? `보유 ${minHoldSeconds}초` : '즉시매도';
-        const feeTxt = sellFeeRate > 0 ? `세금 ${sellFeeRate}%` : '세금 면제';
-        const capTxt = maxStockPct < 100 ? ` · 1종목 ${maxStockPct}%` : '';
-        ruleBadge.textContent = `${holdTxt} · ${feeTxt}${capTxt}`;
-      }
       const feeRateLabel = document.getElementById('orderFeeRateLabel');
       if (feeRateLabel) feeRateLabel.textContent = String(sellFeeRate);
 
@@ -3450,7 +3442,7 @@
         const matchCat = currentSector === 'ALL' || s.cat === currentSector;
         const matchSearch = !searchTerm || s.name.toLowerCase().includes(searchTerm) || s.id.includes(searchTerm);
         return matchCat && matchSearch;
-      });
+      }).sort((a, b) => a.name.localeCompare(b.name, 'ko')); // 종목명 가나다순
 
       document.getElementById('stockCountBadge').textContent = `${filtered.length}개사`;
       container.innerHTML = filtered.map(s => {
@@ -3501,7 +3493,7 @@
     function initTeacherStockSelect() {
       const sel = document.getElementById('teacherStockSelect');
       if (!sel) return;
-      sel.innerHTML = RAW_STOCKS.map(s => `<option value="${s.id}">[${s.cat}] ${s.name} (${s.id})</option>`).join('');
+      sel.innerHTML = [...RAW_STOCKS].sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(s => `<option value="${s.id}">[${s.cat}] ${s.name} (${s.id})</option>`).join('');
     }
 
     function getTeacherCatalystRate() {
