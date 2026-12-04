@@ -177,7 +177,7 @@
       <div class="p-2 border-b border-slate-100 flex flex-col gap-1.5 bg-slate-50/70 flex-shrink-0">
         <div class="flex items-center justify-between">
           <span class="text-xs font-black text-slate-800">대표 종목 탐색</span>
-          <span id="stockCountBadge" class="text-[11px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full">100개사</span>
+          <span id="stockCountBadge" class="text-[11px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full">150개사</span>
         </div>
         <div id="categoryContainer" class="flex flex-wrap gap-1 py-0.5 max-h-16 md:max-h-14 overflow-y-auto no-scrollbar"></div>
         <div class="relative">
@@ -289,7 +289,7 @@
           <div class="flex items-center gap-1">
             <button onclick="changeQty(-10)" class="w-8 h-8 md:w-7 md:h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs cursor-pointer">-10</button>
             <button onclick="changeQty(-1)" class="w-8 h-8 md:w-7 md:h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs cursor-pointer">-1</button>
-            <input id="orderQtyInput" oninput="calculateOrderTotal()" type="number" min="1" value="1" class="flex-1 h-8 md:h-7 bg-white border border-slate-200 rounded-lg text-center font-mono font-black text-xs text-slate-900 focus:outline-none focus:border-indigo-500 num-font">
+            <input id="orderQtyInput" oninput="calculateOrderTotal()" type="number" min="0" value="1" class="flex-1 h-8 md:h-7 bg-white border border-slate-200 rounded-lg text-center font-mono font-black text-xs text-slate-900 focus:outline-none focus:border-indigo-500 num-font">
             <button onclick="changeQty(1)" class="w-8 h-8 md:w-7 md:h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs cursor-pointer">+1</button>
             <button onclick="changeQty(10)" class="w-8 h-8 md:w-7 md:h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs cursor-pointer">+10</button>
           </div>
@@ -579,6 +579,27 @@
           </div>
           <span class="text-[11px] text-slate-500 font-bold">※ 숫자 직접 입력 시 전원에게 즉시 적용</span>
         </div>
+
+        <!-- 1종목 최대 비중 한도 (몰빵 방지) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-xs font-black text-indigo-950 flex items-center gap-1">
+              <i class="fa-solid fa-scale-balanced text-violet-600"></i> 1종목 한도(몰빵 방지):
+            </span>
+            <div class="flex items-center bg-white rounded-xl border border-slate-300 shadow-2xs px-1.5 py-0.5">
+              <input id="teacherMaxPctInput" oninput="onMaxPctInputChange(this.value)" onchange="onMaxPctInputCommit(this.value)" type="number" min="10" max="100" step="5" value="100" class="w-12 text-center text-xs font-black text-violet-700 bg-transparent focus:outline-none num-font">
+              <span class="text-[11px] font-bold text-slate-600">%</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="setMaxStockPct(30)" id="btnMax30" class="px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-violet-50 text-slate-700 border border-slate-200 cursor-pointer">30%</button>
+              <button type="button" onclick="setMaxStockPct(40)" id="btnMax40" class="px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-violet-50 text-slate-700 border border-slate-200 cursor-pointer">40%</button>
+              <button type="button" onclick="setMaxStockPct(50)" id="btnMax50" class="px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-violet-50 text-slate-700 border border-slate-200 cursor-pointer">50%</button>
+              <button type="button" onclick="setMaxStockPct(100)" id="btnMax100" class="px-2 py-0.5 rounded-lg text-xs font-black bg-violet-600 text-white cursor-pointer">제한없음</button>
+            </div>
+            <span id="teacherMaxPctStatus" class="text-[11px] text-violet-700 font-bold bg-violet-50 px-2 py-0.5 rounded-md border border-violet-200">현재: 제한 없음</span>
+          </div>
+          <span class="text-[11px] text-slate-500 font-bold">※ 총자산 대비 한 종목 보유 비중 (10~100%)</span>
+        </div>
       </div>
 
       <!-- 네비게이션 탭 -->
@@ -638,7 +659,7 @@
           <div class="flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-black flex-shrink-0">🎯</div>
             <div>
-              <div class="text-xs font-black text-slate-800">개별 특정 종목 직접 호재 / 악재 발동 (100대 기업)</div>
+              <div class="text-xs font-black text-slate-800">개별 특정 종목 직접 호재 / 악재 발동 (150대 기업)</div>
               <div class="text-[11px] text-slate-500 font-medium">원하는 종목을 선택하고 교사가 변동률을 직접 입력하여 호재·악재를 발동합니다. (최대 ±30%)</div>
             </div>
           </div>
@@ -894,16 +915,26 @@
     </div>
   </div>
 
-  <!-- 정규장 거래 마감 결과 팝업 -->
+  <!-- 정규장 거래 마감 결과 팝업 + 명예의 전당 -->
   <div id="marketClosedModal" class="hidden fixed inset-0 z-[90] flex items-center justify-center p-3 bg-slate-950/85 backdrop-blur-md">
-    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-md w-full p-6 text-center flex flex-col gap-3">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-lg w-full max-h-[94dvh] overflow-y-auto p-5 sm:p-6 text-center flex flex-col gap-3">
       <div class="w-14 h-14 rounded-2xl bg-rose-600 text-white mx-auto flex items-center justify-center text-2xl font-black shadow-lg">
         <i class="fa-solid fa-flag-checkered"></i>
       </div>
       <h3 class="text-lg font-black text-slate-900 tracking-tight">정규장 거래가 마감되었습니다!</h3>
-      <p class="text-xs text-slate-500 font-medium">설정된 거래 시간이 종료되었습니다. 최종 투자 성과를 확인하세요.</p>
+      <p class="text-xs text-slate-500 font-medium">설정된 거래 시간이 종료되었습니다. 명예의 전당과 최종 투자 성과를 확인하세요.</p>
 
-      <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2 text-left my-1">
+      <!-- 명예의 전당 Top 5 시상대 -->
+      <div class="rounded-2xl border border-amber-200 bg-gradient-to-b from-amber-50 to-white p-3">
+        <div class="text-sm font-black text-amber-800 mb-1">🏆 명예의 전당 · TOP 5</div>
+        <div id="hallOfFameBox" class="min-h-[120px]"></div>
+      </div>
+
+      <div id="finalPersonalBox" class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2 text-left my-1">
+        <div id="finalMyRankRow" class="hidden flex justify-between items-center text-xs">
+          <span class="text-slate-500 font-semibold">나의 최종 순위:</span>
+          <span id="finalMyRank" class="font-black text-amber-700 text-sm"></span>
+        </div>
         <div class="flex justify-between items-center text-xs">
           <span class="text-slate-500 font-semibold">초기 투자 원금:</span>
           <span id="finalSeed" class="font-mono font-black text-slate-800 num-font">10,000,000원</span>
@@ -979,7 +1010,7 @@
   </div>
 
   <script>
-    // 100개 상장 기업 데이터베이스 (8대 업종)
+    // 150개 상장 기업 데이터베이스 (8대 업종)
     const RAW_STOCKS = [
       // 1. 식품/외식 (13개사)
       {"id":"003230","name":"삼양식품","cat":"식품/외식","icon":"🍜","base":1215000,"desc":"불닭볶음면 글로벌 수출 폭증으로 120만원대를 돌파한 K-푸드 1등 수출 기업입니다."},
@@ -1095,7 +1126,59 @@
       {"id":"039490","name":"키움증권","cat":"금융/지주","icon":"📊","base":134000,"desc":"영웅문 플랫폼으로 개인 주식투자자 점유율 1위를 지켜온 온라인 증권사입니다."},
       {"id":"005940","name":"NH투자증권","cat":"금융/지주","icon":"🌾","base":14500,"desc":"나무(NAMUH) 모바일 증권 앱과 농협 금융 네트워크를 기반으로 한 대형 증권사입니다."},
       {"id":"024110","name":"기업은행","cat":"금융/지주","icon":"🏭","base":14800,"desc":"중소기업과 소상공인에게 정책 자금 대출을 지원하는 국책 은행입니다."},
-      {"id":"003550","name":"LG","cat":"금융/지주","icon":"🔴","base":78500,"desc":"LG전자, LG화학, LG생활건강 등 세계적 기술 기업을 자회사로 둔 구광모 회장의 LG 지주사입니다."}
+      {"id":"003550","name":"LG","cat":"금융/지주","icon":"🔴","base":78500,"desc":"LG전자, LG화학, LG생활건강 등 세계적 기술 기업을 자회사로 둔 구광모 회장의 LG 지주사입니다."},
+
+      // 9. 확장 편입 종목 (50개사 · 기준가는 교육용 시뮬레이션 가격)
+      {"id":"058470","name":"리노공업","cat":"IT/반도체","icon":"🔬","base":72000,"desc":"반도체 검사에 쓰이는 리노핀과 IC 테스트 소켓을 만드는 후공정 부품 강소기업입니다."},
+      {"id":"403870","name":"HPSP","cat":"IT/반도체","icon":"🧪","base":31000,"desc":"반도체 불량을 줄여 주는 고압 수소 어닐링 장비를 만드는 반도체 장비 기업입니다."},
+      {"id":"018260","name":"삼성SDS","cat":"IT/반도체","icon":"☁️","base":165000,"desc":"기업용 클라우드, AI, 물류 IT 서비스를 제공하는 삼성그룹의 대표 IT 서비스 기업입니다."},
+      {"id":"011070","name":"LG이노텍","cat":"IT/반도체","icon":"📷","base":225000,"desc":"스마트폰과 자동차에 들어가는 카메라 모듈, 기판 등 핵심 전자부품을 만드는 기업입니다."},
+      {"id":"039030","name":"이오테크닉스","cat":"IT/반도체","icon":"🔦","base":260000,"desc":"레이저로 반도체를 자르고 표시하는 레이저 응용 장비를 만드는 반도체 장비 기업입니다."},
+      {"id":"240810","name":"원익IPS","cat":"IT/반도체","icon":"🛠️","base":42000,"desc":"반도체와 디스플레이 제조 공정에 쓰이는 증착 장비를 만드는 장비 전문 기업입니다."},
+      {"id":"462870","name":"시프트업","cat":"게임/엔터","icon":"🗡️","base":52000,"desc":"승리의 여신: 니케와 스텔라 블레이드를 만든 액션 게임 개발사입니다."},
+      {"id":"253450","name":"스튜디오드래곤","cat":"게임/엔터","icon":"📺","base":36000,"desc":"드라마 제작 전문 기업으로 K-드라마를 글로벌 OTT에 공급하는 콘텐츠 제작사입니다."},
+      {"id":"078340","name":"컴투스","cat":"게임/엔터","icon":"📱","base":27000,"desc":"서머너즈 워 등 모바일 게임을 전 세계에 서비스하는 게임 기업입니다."},
+      {"id":"194480","name":"데브시스터즈","cat":"게임/엔터","icon":"🍪","base":42000,"desc":"쿠키런 시리즈를 만든 캐릭터 IP 기반 게임 개발사입니다."},
+      {"id":"376300","name":"디어유","cat":"게임/엔터","icon":"💬","base":28000,"desc":"아티스트와 팬이 메시지로 소통하는 팬 플랫폼 '버블'을 운영하는 기업입니다."},
+      {"id":"036420","name":"제이콘텐트리","cat":"게임/엔터","icon":"🎬","base":3200,"desc":"메가박스 극장과 드라마·영화 콘텐츠 사업을 하는 미디어 콘텐츠 기업입니다."},
+      {"id":"079550","name":"LIG넥스원","cat":"모빌리티","icon":"🚀","base":620000,"desc":"유도무기와 방공 시스템 등을 개발하는 대한민국 대표 방위산업 기업입니다."},
+      {"id":"307950","name":"현대오토에버","cat":"모빌리티","icon":"🧭","base":210000,"desc":"자동차 소프트웨어와 내비게이션, 차량용 IT 시스템을 개발하는 현대차그룹 IT 기업입니다."},
+      {"id":"272210","name":"한화시스템","cat":"모빌리티","icon":"🛰️","base":38000,"desc":"레이다, 위성통신 등 방산 전자장비와 ICT 서비스를 제공하는 한화그룹 계열사입니다."},
+      {"id":"161390","name":"한국타이어앤테크놀로지","cat":"모빌리티","icon":"🛞","base":58000,"desc":"전 세계 자동차에 타이어를 공급하는 글로벌 타이어 제조사입니다."},
+      {"id":"011210","name":"현대위아","cat":"모빌리티","icon":"⚙️","base":62000,"desc":"자동차 엔진·부품과 공작기계를 만드는 현대차그룹 계열 기계 기업입니다."},
+      {"id":"241560","name":"두산밥캣","cat":"모빌리티","icon":"🚜","base":52000,"desc":"소형 굴착기와 스키드 로더를 만드는 글로벌 건설장비 기업입니다."},
+      {"id":"089590","name":"제주항공","cat":"모빌리티","icon":"✈️","base":7200,"desc":"합리적인 가격으로 국내외 노선을 운항하는 대표 저비용 항공사(LCC)입니다."},
+      {"id":"278470","name":"에이피알","cat":"뷰티/유통","icon":"💆","base":260000,"desc":"메디큐브 등 K-뷰티 브랜드와 뷰티 디바이스를 만들어 해외로 수출하는 기업입니다."},
+      {"id":"257720","name":"실리콘투","cat":"뷰티/유통","icon":"📦","base":42000,"desc":"K-뷰티 브랜드 제품을 해외 유통망에 공급하는 글로벌 K-뷰티 유통 플랫폼입니다."},
+      {"id":"214450","name":"파마리서치","cat":"뷰티/유통","icon":"🐟","base":330000,"desc":"연어 DNA 성분의 리쥬란 등 피부 재생 의료·화장품을 만드는 기업입니다."},
+      {"id":"023530","name":"롯데쇼핑","cat":"뷰티/유통","icon":"🛍️","base":78000,"desc":"롯데백화점, 롯데마트 등을 운영하는 대표 종합 유통 기업입니다."},
+      {"id":"383220","name":"F&F","cat":"뷰티/유통","icon":"🧢","base":62000,"desc":"MLB, 디스커버리 등 인기 패션 브랜드를 운영하는 패션 기업입니다."},
+      {"id":"111770","name":"영원무역","cat":"뷰티/유통","icon":"🧥","base":52000,"desc":"글로벌 아웃도어 브랜드에 의류를 만들어 공급하는 의류 제조 기업입니다."},
+      {"id":"241710","name":"코스메카코리아","cat":"뷰티/유통","icon":"🧴","base":45000,"desc":"국내외 화장품 브랜드의 제품을 대신 만들어 주는 화장품 제조 전문 기업입니다."},
+      {"id":"141080","name":"리가켐바이오","cat":"바이오","icon":"🧬","base":95000,"desc":"항체약물접합체(ADC) 신약 기술을 개발하는 바이오 기업입니다."},
+      {"id":"237690","name":"에스티팜","cat":"바이오","icon":"💉","base":55000,"desc":"신약 원료 의약품과 올리고핵산 치료제를 위탁 생산하는 기업입니다."},
+      {"id":"087010","name":"펩트론","cat":"바이오","icon":"💊","base":210000,"desc":"약효를 오래 유지하는 지속형 주사제 기술을 개발하는 바이오 기업입니다."},
+      {"id":"000250","name":"삼천당제약","cat":"바이오","icon":"🧫","base":190000,"desc":"안과용 바이오시밀러와 먹는 제형 기술을 연구하는 제약 기업입니다."},
+      {"id":"009420","name":"한올바이오파마","cat":"바이오","icon":"🔬","base":42000,"desc":"자가면역질환 치료를 위한 항체 신약을 개발하는 바이오 기업입니다."},
+      {"id":"086450","name":"동국제약","cat":"바이오","icon":"🩹","base":17500,"desc":"인사돌, 마데카솔로 잘 알려진 일반의약품·화장품 기업입니다."},
+      {"id":"066970","name":"엘앤에프","cat":"2차전지","icon":"🔋","base":82000,"desc":"전기차 배터리의 핵심 소재인 양극재를 만드는 2차전지 소재 기업입니다."},
+      {"id":"010120","name":"LS ELECTRIC","cat":"2차전지","icon":"⚡","base":310000,"desc":"변압기·배전반 등 전력 설비와 스마트 에너지 솔루션을 만드는 전력 기기 기업입니다."},
+      {"id":"298040","name":"효성중공업","cat":"2차전지","icon":"🏗️","base":820000,"desc":"초고압 변압기와 차단기를 만들어 세계에 수출하는 전력 인프라 기업입니다."},
+      {"id":"348370","name":"엔켐","cat":"2차전지","icon":"🧪","base":105000,"desc":"리튬이온 배터리에 들어가는 전해액을 만드는 2차전지 소재 기업입니다."},
+      {"id":"011790","name":"SKC","cat":"2차전지","icon":"🧱","base":125000,"desc":"동박과 반도체 소재 등 첨단 소재를 만드는 SK그룹 계열 소재 기업입니다."},
+      {"id":"336260","name":"두산퓨얼셀","cat":"2차전지","icon":"💧","base":21000,"desc":"수소로 전기를 만드는 연료전지 발전 설비 기업입니다."},
+      {"id":"009830","name":"한화솔루션","cat":"2차전지","icon":"☀️","base":29000,"desc":"태양광 모듈과 케미칼 소재를 만드는 신재생에너지·소재 기업입니다."},
+      {"id":"138040","name":"메리츠금융지주","cat":"금융/지주","icon":"🏦","base":145000,"desc":"메리츠화재와 메리츠증권을 자회사로 둔 수익성 높은 금융 지주사입니다."},
+      {"id":"071050","name":"한국금융지주","cat":"금융/지주","icon":"💹","base":98000,"desc":"한국투자증권을 중심으로 증권·은행·자산운용을 아우르는 금융 지주사입니다."},
+      {"id":"016360","name":"삼성증권","cat":"금융/지주","icon":"📈","base":68000,"desc":"주식 거래와 자산관리 서비스를 제공하는 삼성그룹 계열 대형 증권사입니다."},
+      {"id":"005830","name":"DB손해보험","cat":"금융/지주","icon":"🚘","base":125000,"desc":"자동차보험, 화재보험 등을 판매하는 대형 손해보험사입니다."},
+      {"id":"001450","name":"현대해상","cat":"금융/지주","icon":"☂️","base":38000,"desc":"자동차·운전자보험으로 잘 알려진 대형 손해보험사입니다."},
+      {"id":"138930","name":"BNK금융지주","cat":"금융/지주","icon":"🏛️","base":14500,"desc":"부산은행과 경남은행을 자회사로 둔 지방 금융그룹입니다."},
+      {"id":"175330","name":"JB금융지주","cat":"금융/지주","icon":"🏛️","base":26000,"desc":"전북은행과 광주은행을 자회사로 둔 지방 금융그룹입니다."},
+      {"id":"026960","name":"동서","cat":"식품/외식","icon":"☕","base":28500,"desc":"맥심 커피믹스와 포스트 시리얼을 만드는 식품 기업입니다."},
+      {"id":"007540","name":"샘표식품","cat":"식품/외식","icon":"🫙","base":21000,"desc":"간장·된장 등 전통 장류와 연두를 만드는 식품 기업입니다."},
+      {"id":"003380","name":"하림지주","cat":"식품/외식","icon":"🐔","base":4200,"desc":"닭고기 '하림' 브랜드를 거느린 식품 그룹의 지주사입니다."},
+      {"id":"267980","name":"매일유업","cat":"식품/외식","icon":"🥛","base":8600,"desc":"매일우유, 상하목장, 바리스타룰스 등을 만드는 유업 기업입니다."}
     ];
 
     // 거시경제 쇼크 20종 시나리오 (수혜/피해 업종별 각 2개씩 묶음 정렬)
@@ -1146,7 +1229,7 @@
     // 8대 업종별 호재/악재 4종 템플릿
     const SECTOR_CATALYSTS = {
       "식품/외식": {
-        name: "식품/외식", icon: "🍜", stocksHint: "삼양식품, 농심, 오뚜기, CJ제일제당 등 선정 종목",
+        name: "식품/외식", icon: "🍜", stocksHint: "삼양식품, 농심, 오뚜기, CJ제일제당, 동서 등 17개사",
         good: [
           { id:"F1", name:"🌟 K-푸드 글로벌 수출 폭증", desc:"라면·만두 해외 편의점 품절 대란으로 사상 최대 분기 수출 기록 경신", mult:1.12, rateStr:"+12%" },
           { id:"F2", name:"🌾 국제 곡물·팜유 원가 하락", desc:"핵심 원자재 가격 하락으로 가공식품 제조사 분기 영업이익률 대폭 개선", mult:1.15, rateStr:"+15%" },
@@ -1161,7 +1244,7 @@
         ]
       },
       "IT/반도체": {
-        name: "IT/반도체", icon: "📱", stocksHint: "삼성전자, SK하이닉스, 네이버, 한미반도체 등 13개사",
+        name: "IT/반도체", icon: "📱", stocksHint: "삼성전자, SK하이닉스, 네이버, 한미반도체, 리노공업 등 19개사",
         good: [
           { id:"T1", name:"🌟 AI 데이터센터 서버 주문 폭주", desc:"빅테크 기업들의 고성능 HBM 메모리와 본더 장비 선점 경쟁 가열", mult:1.12, rateStr:"+12%" },
           { id:"T2", name:"📈 D램·낸드 고정가격 급반등", desc:"공급 부족으로 메모리 반도체 판가 인상 어닝 서프라이즈 달성", mult:1.16, rateStr:"+16%" },
@@ -1176,7 +1259,7 @@
         ]
       },
       "게임/엔터": {
-        name: "게임/엔터", icon: "🎮", stocksHint: "크래프톤, 하이브, JYP, 에스엠, 엔씨소프트 등 13개사",
+        name: "게임/엔터", icon: "🎮", stocksHint: "크래프톤, 하이브, JYP, 시프트업, 스튜디오드래곤 등 19개사",
         good: [
           { id:"G1", name:"🌟 K-POP 월드투어 전회 매진", desc:"글로벌 음원 차트 올킬 및 스타디움 콘서트 티켓 완판 행진", mult:1.12, rateStr:"+12%" },
           { id:"G2", name:"🚀 신작 게임 동시접속자 100만", desc:"글로벌 스팀·앱스토어 매출 1위 석권으로 분기 영업이익 급증", mult:1.16, rateStr:"+16%" },
@@ -1191,7 +1274,7 @@
         ]
       },
       "모빌리티": {
-        name: "모빌리티", icon: "🚗", stocksHint: "현대차, 기아, HD한국조선해양, 한화에어로스페이스 등 13개사",
+        name: "모빌리티", icon: "🚗", stocksHint: "현대차, 기아, HD한국조선해양, 한화에어로스페이스, LIG넥스원 등 20개사",
         good: [
           { id:"M1", name:"🌟 북미 하이브리드·SUV 판매 1위", desc:"북미 시장 점유율 신기록 및 고수익 차종 비중 확대로 호실적 달성", mult:1.12, rateStr:"+12%" },
           { id:"M2", name:"✈️ 해외 여행객 폭증 여객 신고가", desc:"국제선 노선 만석 운항 및 고단가 장거리 여객 수요 회복", mult:1.16, rateStr:"+16%" },
@@ -1206,7 +1289,7 @@
         ]
       },
       "뷰티/유통": {
-        name: "뷰티/유통", icon: "💄", stocksHint: "아모레퍼시픽, 코스맥스, 한국콜마, BGF리테일 등 12개사",
+        name: "뷰티/유통", icon: "💄", stocksHint: "아모레퍼시픽, 코스맥스, 한국콜마, 에이피알, 실리콘투 등 19개사",
         good: [
           { id:"B1", name:"🌟 K-인디 뷰티 아마존 1위", desc:"스킨케어·선크림이 미국 아마존 베스트셀러 석권하며 주문 폭주", mult:1.12, rateStr:"+12%" },
           { id:"B2", name:"🛍️ 외국인 관광객 급증 쇼핑 대박", desc:"백화점 및 도심 핫플 팝업스토어 외국인 매출 사상 최대 기록", mult:1.16, rateStr:"+16%" },
@@ -1221,7 +1304,7 @@
         ]
       },
       "바이오": {
-        name: "바이오", icon: "🧬", stocksHint: "삼성바이오, 셀트리온, 유한양행, 알테오젠 등 12개사",
+        name: "바이오", icon: "🧬", stocksHint: "삼성바이오, 셀트리온, 유한양행, 알테오젠, 리가켐바이오 등 18개사",
         good: [
           { id:"BIO1", name:"🌟 토종 폐암 신약 미국 FDA 승인", desc:"글로벌 혁신 신약의 미국 시장 진출과 대규모 처방 시작", mult:1.12, rateStr:"+12%" },
           { id:"BIO2", name:"💉 조 단위 원천 기술 수출", desc:"글로벌 빅파마와 피하주사(SC) 변환 플랫폼 기술 독점 계약", mult:1.16, rateStr:"+16%" },
@@ -1236,7 +1319,7 @@
         ]
       },
       "2차전지": {
-        name: "2차전지", icon: "🔋", stocksHint: "LG에너지솔루션, POSCO홀딩스, 포스코퓨처엠, 에코프로 등 12개사",
+        name: "2차전지", icon: "🔋", stocksHint: "LG에너지솔루션, POSCO홀딩스, 에코프로, 엘앤에프, LS ELECTRIC 등 19개사",
         good: [
           { id:"BAT1", name:"🌟 완성차 수십조원 배터리 수주", desc:"글로벌 톱 자동차 제조사와 전기차용 배터리 장기 납품 체결", mult:1.12, rateStr:"+12%" },
           { id:"BAT2", name:"📈 핵심 양극재·리튬 판가 반등", desc:"광물 가격 바닥 통과로 재고평가손실 환입 및 이익률 정상화", mult:1.16, rateStr:"+16%" },
@@ -1251,7 +1334,7 @@
         ]
       },
       "금융/지주": {
-        name: "금융/지주", icon: "🏦", stocksHint: "KB금융, 신한지주, 하나금융, 우리금융, 카카오뱅크 등 12개사",
+        name: "금융/지주", icon: "🏦", stocksHint: "KB금융, 신한지주, 하나금융, 메리츠금융지주 등 19개사",
         good: [
           { id:"FIN1", name:"🌟 기업 밸류업 프로그램 수혜", desc:"자사주 소각 및 배당 성향 40% 확대 공시로 외국인 매수 쇄도", mult:1.12, rateStr:"+12%" },
           { id:"FIN2", name:"📈 순이자마진 방어 최대 이익", desc:"탄탄한 자산 건전성과 비이자 수수료 이익 증가로 호실적 기록", mult:1.16, rateStr:"+16%" },
@@ -1317,6 +1400,7 @@
     let SEED_MONEY = 10000000;
     let minHoldSeconds = 30; // 매수 후 최소 보유 시간 (초단타 방지)
     let sellFeeRate = 0.5;   // 매도 거래세 및 수수료 (%)
+    let maxStockPct = 100;   // 1종목 최대 비중 한도 (%) · 100 = 제한없음 (몰빵 방지)
 
     const KOSPI_INITIAL = 6853.89;
     let kospiValue = KOSPI_INITIAL;
@@ -1433,7 +1517,7 @@
       broadcastMsg('MARKET_ALERT', { kind:'CB', stage, rate, durationMs });
       broadcastMsg('MARKET_STATE_SYNC', {
         marketState: 'PAUSED', marketSeconds, marketConfigMinutes, seedMoney: SEED_MONEY,
-        minHoldSeconds, sellFeeRate,
+        minHoldSeconds, sellFeeRate, maxStockPct,
         stabilizer: 'CB', stabilizerStage: stage, stabilizerDurationMs: durationMs
       });
 
@@ -1446,7 +1530,7 @@
           updateTimerDisplay();
           broadcastMsg('MARKET_STATE_SYNC', {
             marketState: 'ACTIVE', marketSeconds, marketConfigMinutes, seedMoney: SEED_MONEY,
-            minHoldSeconds, sellFeeRate,
+            minHoldSeconds, sellFeeRate, maxStockPct,
             stabilizer: 'CB_END', stabilizerStage: stage
           });
           setTimeout(() => checkMarketStabilizers(), 0);
@@ -1548,6 +1632,7 @@
     }
 
     let classroomStudents = [];
+    let lastFinalRanking = null; // 장 마감 시 확정된 명예의 전당 Top 5 { top5, ranks, count, seed }
     let bannedStudents = [];
     let showBannedView = false;
     let allNewsHistory = [];
@@ -2021,14 +2106,94 @@
       }
     }
 
+    // 마감 시 교사 화면에서 Top 5 + 전원 순위표를 확정
+    function buildFinalRanking() {
+      const valid = classroomStudents.filter(x => x.name !== '선생님 (교사)' && !x.id?.startsWith('teacher_'));
+      const ranked = valid.map(x => {
+        const live = computeLiveStudentAsset(x);
+        return { id: x.id, name: x.name, classNum: x.classNum, studentNum: x.studentNum, totalAsset: live.totalAsset, profitRate: live.profitRate };
+      }).sort((p, q) => q.totalAsset - p.totalAsset);
+      const ranks = {};
+      ranked.forEach((x, i) => { ranks[x.id] = [i + 1, x.totalAsset, x.profitRate]; });
+      return {
+        top5: ranked.slice(0, 5).map((x, i) => ({ rank: i + 1, name: x.name, classNum: x.classNum, studentNum: x.studentNum, totalAsset: x.totalAsset, profitRate: x.profitRate })),
+        ranks,
+        count: ranked.length,
+        seed: SEED_MONEY
+      };
+    }
+
+    function renderHallOfFame() {
+      const box = document.getElementById('hallOfFameBox');
+      if (!box) return;
+      const data = lastFinalRanking;
+      if (!data) {
+        box.innerHTML = '<div class="py-8 text-xs font-bold text-slate-400">최종 순위를 집계하는 중입니다...</div>';
+        return;
+      }
+      if (!data.top5 || data.top5.length === 0) {
+        box.innerHTML = '<div class="py-8 text-xs font-bold text-slate-400">참여한 학생이 없어 순위가 없습니다.</div>';
+        return;
+      }
+      const esc = escapeTeacherStudentText;
+      const rateTxt = r => `${r >= 0 ? '+' : ''}${Number(r).toFixed(2)}%`;
+      const rateCls = r => (r >= 0 ? 'text-rose-600' : 'text-blue-600');
+      const isMe = e => !isTeacherMode && student.name && e.name === student.name && Number(e.classNum) === Number(student.classNum) && Number(e.studentNum) === Number(student.studentNum);
+      const slot = (e, medal, pedestalCls, heightCls) => {
+        if (!e) return '<div class="flex-1"></div>';
+        return `
+          <div class="flex-1 flex flex-col items-center justify-end min-w-0">
+            <div class="text-2xl ${e.rank === 1 ? 'animate-bounce' : ''}">${medal}</div>
+            <div class="text-[11px] sm:text-xs font-black text-slate-900 truncate max-w-full px-1 ${isMe(e) ? 'underline decoration-amber-500 decoration-2' : ''}">${esc(e.name)}</div>
+            <div class="text-[9px] text-slate-400 font-bold">${esc(e.classNum)}반 ${esc(e.studentNum)}번</div>
+            <div class="text-[11px] font-black num-font ${rateCls(e.profitRate)}">${rateTxt(e.profitRate)}</div>
+            <div class="text-[9px] text-slate-500 font-bold num-font mb-1">${Number(e.totalAsset).toLocaleString()}원</div>
+            <div class="w-full ${heightCls} ${pedestalCls} rounded-t-xl flex items-start justify-center pt-1 text-white font-black text-lg shadow-inner">${e.rank}</div>
+          </div>`;
+      };
+      const t = data.top5;
+      const podium = `
+        <div class="flex items-end gap-1.5 sm:gap-2 px-1">
+          ${slot(t[1], '🥈', 'bg-slate-400', 'h-16')}
+          ${slot(t[0], '🥇', 'bg-amber-500', 'h-24')}
+          ${slot(t[2], '🥉', 'bg-orange-500', 'h-12')}
+        </div>`;
+      const rest = t.slice(3).map(e => `
+        <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border ${isMe(e) ? 'bg-amber-100 border-amber-300' : 'bg-white border-slate-200'} text-xs">
+          <span class="font-black text-slate-700 w-10 text-left">${e.rank}위</span>
+          <span class="font-black text-slate-900 truncate flex-1 text-left">${esc(e.name)} <span class="text-[10px] text-slate-400 font-bold">${esc(e.classNum)}반 ${esc(e.studentNum)}번</span></span>
+          <span class="font-black num-font ${rateCls(e.profitRate)}">${rateTxt(e.profitRate)}</span>
+        </div>`).join('');
+      box.innerHTML = podium + (rest ? `<div class="mt-2 space-y-1">${rest}</div>` : '') +
+        `<div class="mt-2 text-[10px] text-slate-400 font-bold">총 ${Number(data.count).toLocaleString()}명 참여 · 초기 원금 ${Number(data.seed).toLocaleString()}원 기준</div>`;
+    }
+
     function showMarketClosedModal() {
+      const personal = document.getElementById('finalPersonalBox');
+      if (personal) personal.classList.toggle('hidden', !!isTeacherMode);
+
+      // 학생: 교사가 확정한 최종 값이 있으면 그것을 우선 사용 (교사 화면의 종가 기준과 일치)
+      const mine = (!isTeacherMode && lastFinalRanking?.ranks) ? lastFinalRanking.ranks[student.id] : null;
+      const finalAsset = mine ? mine[1] : student.totalAsset;
+      const finalRate = mine ? mine[2] : student.profitRate;
       document.getElementById('finalSeed').textContent = SEED_MONEY.toLocaleString() + '원';
-      document.getElementById('finalTotalAsset').textContent = student.totalAsset.toLocaleString() + '원';
-      const isUp = student.profitRate >= 0;
+      document.getElementById('finalTotalAsset').textContent = Number(finalAsset).toLocaleString() + '원';
+      const isUp = finalRate >= 0;
       const rateEl = document.getElementById('finalRate');
-      rateEl.textContent = `${isUp ? '+' : ''}${student.profitRate}%`;
+      rateEl.textContent = `${isUp ? '+' : ''}${Number(finalRate).toFixed(2)}%`;
       rateEl.className = `font-mono font-black text-sm num-font ${isUp ? 'text-rose-600' : 'text-blue-600'}`;
       document.getElementById('finalTrades').textContent = (student.tradeCount || 0) + '회';
+
+      const rankRow = document.getElementById('finalMyRankRow');
+      if (rankRow) {
+        if (mine && lastFinalRanking) {
+          document.getElementById('finalMyRank').textContent = `${mine[0]}위 / ${lastFinalRanking.count}명`;
+          rankRow.classList.remove('hidden');
+        } else {
+          rankRow.classList.add('hidden');
+        }
+      }
+      renderHallOfFame();
       document.getElementById('marketClosedModal').classList.remove('hidden');
     }
 
@@ -2105,6 +2270,8 @@
           } else {
             marketState = 'CLOSED';
             updateTimerDisplay();
+            lastFinalRanking = buildFinalRanking();
+            broadcastMsg('FINAL_RANKING', lastFinalRanking, true, 1);
             broadcastMsg('TIMER_TICK', { seconds: 0, state: 'CLOSED' }, true, 1);
             showMarketClosedModal();
           }
@@ -2290,6 +2457,8 @@
           seedMoney: SEED_MONEY,
           minHoldSeconds,
           sellFeeRate,
+          maxStockPct,
+          finalRanking: marketState === 'CLOSED' ? lastFinalRanking : null,
           kospi: { value: kospiValue, diff: kospiDiff, rate: kospiRate, secondsToNext: kospiSecondsToNext },
           newsHistory: allNewsHistory.slice(0, 15),
           stocks: ALL_STOCKS.map(s => ({
@@ -2297,7 +2466,7 @@
             price: s.price,
             diff: s.diff,
             rate: s.rate,
-            history: s.history.slice(-45)
+            history: s.history.slice(-30)
           }))
         }, false, 0);
       }, 1500);
@@ -2453,6 +2622,8 @@
               false
             );
           }
+          if (typeof payload.maxStockPct === 'number') setMaxStockPct(payload.maxStockPct, false);
+          if (payload.marketState !== 'CLOSED') lastFinalRanking = null;
           if (isCbEnd) {
             circuitBreakerTriggeredAt = 0;
             circuitBreakerConditionSince = 0;
@@ -2544,6 +2715,8 @@
             false
           );
         }
+        if (typeof payload.maxStockPct === 'number') setMaxStockPct(payload.maxStockPct, false);
+        if (payload.finalRanking && payload.marketState === 'CLOSED') lastFinalRanking = payload.finalRanking;
         if (payload.kospi) {
           kospiValue = Number(payload.kospi.value ?? KOSPI_INITIAL);
           kospiDiff = Number(payload.kospi.diff ?? 0);
@@ -2570,6 +2743,10 @@
           updateNewsCounts();
           if (allNewsHistory.length > 0) updateTopNewsTicker(allNewsHistory[0]);
         }
+      } else if (type === 'FINAL_RANKING' && payload && !isTeacherMode) {
+        lastFinalRanking = payload;
+        const modal = document.getElementById('marketClosedModal');
+        if (modal && !modal.classList.contains('hidden')) showMarketClosedModal();
       } else if (type === 'SUBSIDY_GIVE' && payload?.amount) {
         if (!isTeacherMode && student.name) {
           student.cash += payload.amount;
@@ -2796,9 +2973,75 @@
       if (shouldBroadcast && isTeacherMode) {
         broadcastMsg('MARKET_STATE_SYNC', {
           marketState, marketSeconds, marketConfigMinutes, seedMoney: SEED_MONEY,
-          minHoldSeconds, sellFeeRate
+          minHoldSeconds, sellFeeRate, maxStockPct
         });
       }
+    }
+
+
+    // ===== 1종목 최대 비중 한도 (몰빵 방지) =====
+    function getLiveTotalAsset() {
+      let evalStock = 0;
+      for (const [id, item] of Object.entries(student.portfolio || {})) {
+        const st = ALL_STOCKS.find(x => x.id === id);
+        if (st && item && item.qty) evalStock += st.price * item.qty;
+      }
+      return (Number(student.cash) || 0) + evalStock;
+    }
+
+    // 한도 때문에 추가로 살 수 있는 최대 수량 (제한없음이면 Infinity)
+    function getWeightLimitRemainingQty(stock) {
+      if (maxStockPct >= 100) return Infinity;
+      const limitValue = getLiveTotalAsset() * (maxStockPct / 100);
+      const held = student.portfolio[stock.id]?.qty || 0;
+      return Math.max(0, Math.floor((limitValue + 1e-6) / stock.price) - held);
+    }
+
+    // 현금과 한도를 모두 고려한 매수 가능 수량
+    function getMaxBuyQty(stock) {
+      const byCash = Math.floor(student.cash / stock.price);
+      return Math.max(0, Math.min(byCash, getWeightLimitRemainingQty(stock)));
+    }
+
+    function setMaxStockPct(pct, shouldBroadcast = true) {
+      const parsed = Math.round(Number(pct));
+      maxStockPct = Number.isFinite(parsed) ? Math.max(10, Math.min(100, parsed)) : 100;
+      updateMaxStockPctUI();
+      calculateOrderTotal();
+      if (shouldBroadcast && isTeacherMode) {
+        broadcastMsg('MARKET_STATE_SYNC', {
+          marketState, marketSeconds, marketConfigMinutes, seedMoney: SEED_MONEY,
+          minHoldSeconds, sellFeeRate, maxStockPct
+        });
+      }
+    }
+
+    function onMaxPctInputChange(val) {
+      if (val === '') return;
+      const n = parseInt(val, 10);
+      if (!Number.isFinite(n) || n < 10 || n > 100) return; // 입력 도중(예: '1')에는 적용하지 않음
+      setMaxStockPct(n);
+    }
+
+    function onMaxPctInputCommit(val) {
+      setMaxStockPct(parseInt(val, 10) || 100);
+      const el = document.getElementById('teacherMaxPctInput');
+      if (el) el.value = String(maxStockPct);
+    }
+
+    function updateMaxStockPctUI() {
+      const input = document.getElementById('teacherMaxPctInput');
+      if (input && document.activeElement !== input) input.value = String(maxStockPct);
+      [30, 40, 50, 100].forEach(v => {
+        const btn = document.getElementById(`btnMax${v}`);
+        if (!btn) return;
+        btn.className = maxStockPct === v
+          ? 'px-2 py-0.5 rounded-lg text-xs font-black bg-violet-600 text-white cursor-pointer'
+          : 'px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-violet-50 text-slate-700 border border-slate-200 cursor-pointer';
+      });
+      const status = document.getElementById('teacherMaxPctStatus');
+      if (status) status.textContent = maxStockPct >= 100 ? '현재: 제한 없음' : `현재: 1종목당 총자산의 ${maxStockPct}%까지`;
+      updateAntiScalpingUI();
     }
 
     function onHoldInputChange(val) {
@@ -2825,7 +3068,8 @@
       if (ruleBadge) {
         const holdTxt = minHoldSeconds > 0 ? `보유 ${minHoldSeconds}초` : '즉시매도';
         const feeTxt = sellFeeRate > 0 ? `세금 ${sellFeeRate}%` : '세금 면제';
-        ruleBadge.textContent = `${holdTxt} · ${feeTxt}`;
+        const capTxt = maxStockPct < 100 ? ` · 1종목 ${maxStockPct}%` : '';
+        ruleBadge.textContent = `${holdTxt} · ${feeTxt}${capTxt}`;
       }
       const feeRateLabel = document.getElementById('orderFeeRateLabel');
       if (feeRateLabel) feeRateLabel.textContent = String(sellFeeRate);
@@ -2873,7 +3117,7 @@
     function calculateOrderTotal() {
       const s = ALL_STOCKS.find(st => st.id === selectedStockId);
       if (!s) return;
-      const qty = parseInt(document.getElementById('orderQtyInput').value, 10) || 1;
+      const qty = Math.max(0, parseInt(document.getElementById('orderQtyInput').value, 10) || 0);
       const totalVal = s.price * qty;
       const estFee = Math.round(totalVal * (sellFeeRate / 100));
       const netSell = Math.max(0, totalVal - estFee);
@@ -2886,8 +3130,11 @@
       const held = student.portfolio[s.id]?.qty || 0;
       document.getElementById('orderHeld').textContent = `${held}주`;
 
-      const maxBuy = Math.floor(student.cash / s.price);
-      document.getElementById('orderMaxBuyHint').textContent = `매수가능: ${maxBuy}주`;
+      const maxBuy = getMaxBuyQty(s);
+      const capped = maxStockPct < 100 && maxBuy < Math.floor(student.cash / s.price);
+      document.getElementById('orderMaxBuyHint').textContent = capped
+        ? `매수가능: ${maxBuy}주 (한도 ${maxStockPct}%)`
+        : `매수가능: ${maxBuy}주`;
       document.getElementById('orderMaxSellHint').textContent = `매도가능: ${held}주`;
       updateSellLockState();
     }
@@ -2903,9 +3150,10 @@
     function setBuyPercent(pct) {
       const s = ALL_STOCKS.find(st => st.id === selectedStockId);
       if (!s) return;
-      const maxBuy = Math.floor(student.cash / s.price);
+      const maxBuy = getMaxBuyQty(s);
       let target = Math.floor(maxBuy * pct);
-      if (target < 1) target = 1;
+      if (maxBuy > 0 && target < 1) target = 1;
+      if (maxBuy <= 0) target = 0;
       document.getElementById('orderQtyInput').value = target;
       calculateOrderTotal();
     }
@@ -2927,13 +3175,24 @@
       }
       const s = ALL_STOCKS.find(st => st.id === selectedStockId);
       if (!s) return;
-      const qty = parseInt(document.getElementById('orderQtyInput').value, 10) || 1;
-      if (qty <= 0) return;
+      const qty = Math.max(0, parseInt(document.getElementById('orderQtyInput').value, 10) || 0);
+      if (qty <= 0) {
+        alertMessage('주문 가능한 수량이 없습니다. 현금 잔액과 종목별 한도를 확인해주세요.');
+        return;
+      }
       const cost = s.price * qty;
 
       if (type === 'BUY') {
         if (student.cash < cost) {
           alertMessage('주문 가능 현금이 부족합니다.');
+          return;
+        }
+        const weightRoom = getWeightLimitRemainingQty(s);
+        if (qty > weightRoom) {
+          const heldNow = student.portfolio[s.id]?.qty || 0;
+          alertMessage(weightRoom <= 0
+            ? `한 종목에 총자산의 ${maxStockPct}% 넘게 투자할 수 없습니다. ${s.name}은(는) 한도(현재 ${heldNow}주 보유)에 도달했습니다. 다른 종목도 골고루 담아 보세요!`
+            : `한 종목에 총자산의 ${maxStockPct}% 넘게 투자할 수 없습니다. ${s.name}은(는) ${weightRoom}주까지만 더 살 수 있습니다.`);
           return;
         }
         student.cash -= cost;
@@ -3322,7 +3581,7 @@
       updateTimerDisplay();
       broadcastMsg('MARKET_STATE_SYNC', {
         marketState, marketSeconds, marketConfigMinutes, seedMoney: SEED_MONEY,
-        minHoldSeconds, sellFeeRate
+        minHoldSeconds, sellFeeRate, maxStockPct
       });
     }
 
@@ -3356,7 +3615,7 @@
       if (isTeacherMode) {
         broadcastMsg('MARKET_STATE_SYNC', {
           marketState, marketSeconds, marketConfigMinutes, seedMoney: clamped,
-          minHoldSeconds, sellFeeRate
+          minHoldSeconds, sellFeeRate, maxStockPct
         });
       }
     }
@@ -3642,6 +3901,7 @@
     }
 
     function teacherRestartMarket() {
+      lastFinalRanking = null;
       marketSeconds = marketConfigMinutes * 60;
       marketState = 'WAITING';
       ALL_STOCKS.forEach(s => {
@@ -3667,7 +3927,7 @@
       scheduleUiRefresh();
       broadcastMsg('MARKET_STATE_SYNC', {
         marketState: 'WAITING', marketSeconds, marketConfigMinutes, seedMoney: SEED_MONEY,
-        minHoldSeconds, sellFeeRate
+        minHoldSeconds, sellFeeRate, maxStockPct
       });
     }
 
