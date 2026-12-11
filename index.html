@@ -28,6 +28,10 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .num-font { font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; }
     html, body { margin: 0; padding: 0; user-select: none; font-size: 13px; }
+    @keyframes divPop { 0% { transform: scale(.88) translateY(8px); opacity: 0; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
+    @keyframes divCoin { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-7px) rotate(8deg); } }
+    .div-pop { animation: divPop .28s ease-out; }
+    .div-coin { animation: divCoin 1.1s ease-in-out infinite; }
     @media (min-width: 768px) {
       html, body { height: 100vh; width: 100vw; overflow: hidden; }
     }
@@ -599,6 +603,75 @@
           </div>
           <span class="text-[11px] text-slate-500 font-bold">※ 총자산 대비 한 종목 보유 비중 (10~100%)</span>
         </div>
+
+        <!-- 💰 배당금 (수동 · 자동 지급 · 배당률/주기/세율 직접 설정) -->
+        <div class="flex flex-col gap-2 pt-2 border-t border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-black text-indigo-950 flex items-center gap-1">
+                <i class="fa-solid fa-sack-dollar text-amber-500"></i> 배당률(1회):
+              </span>
+              <div class="flex items-center bg-white rounded-xl border border-slate-300 shadow-2xs px-1.5 py-0.5">
+                <input id="teacherDivRateInput" oninput="onDividendRateInput(this.value)" onchange="onDividendRateCommit(this.value)" type="number" min="0.1" max="50" step="0.1" value="1" class="w-14 text-center text-xs font-black text-amber-700 bg-transparent focus:outline-none num-font">
+                <span class="text-[11px] font-bold text-slate-600">%</span>
+              </div>
+              <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" onclick="setDividendRate(0.5)" id="btnDivRate05" class="px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-amber-50 text-slate-700 border border-slate-200 cursor-pointer">0.5%</button>
+                <button type="button" onclick="setDividendRate(1)" id="btnDivRate1" class="px-2 py-0.5 rounded-lg text-xs font-black bg-amber-500 text-white cursor-pointer">1%</button>
+                <button type="button" onclick="setDividendRate(2)" id="btnDivRate2" class="px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-amber-50 text-slate-700 border border-slate-200 cursor-pointer">2%</button>
+                <button type="button" onclick="setDividendRate(3)" id="btnDivRate3" class="px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-amber-50 text-slate-700 border border-slate-200 cursor-pointer">3%</button>
+                <button type="button" onclick="setDividendRate(5)" id="btnDivRate5" class="px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-amber-50 text-slate-700 border border-slate-200 cursor-pointer">5%</button>
+                <button type="button" onclick="setDividendRate(10)" id="btnDivRate10" class="px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-amber-50 text-slate-700 border border-slate-200 cursor-pointer">10%</button>
+              </div>
+              <button type="button" onclick="teacherPayDividend(false)" class="ml-1 px-3 py-1 rounded-xl text-xs font-black bg-amber-500 hover:bg-amber-600 text-white shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-hand-holding-dollar"></i> <span>수동 지급</span>
+              </button>
+            </div>
+            <span class="text-[11px] text-slate-500 font-bold">※ 보유 평가금액 × 배당률 − 배당소득세 (전원 동시 입금)</span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" id="btnDivAuto" onclick="toggleDividendAuto()" class="px-3 py-1 rounded-xl text-xs font-black border bg-white text-slate-700 border-slate-300 hover:bg-emerald-50 transition flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-rotate"></i> <span>자동 지급 OFF</span>
+              </button>
+              <div class="flex items-center bg-white rounded-xl border border-slate-300 shadow-2xs px-1.5 py-0.5">
+                <input id="teacherDivIntervalInput" oninput="onDividendIntervalInput(this.value)" onchange="onDividendIntervalCommit(this.value)" type="number" min="0.5" max="60" step="0.5" value="3" class="w-14 text-center text-xs font-black text-emerald-700 bg-transparent focus:outline-none num-font">
+                <select id="teacherDivUnitSelect" onchange="onDividendUnitChange(this.value)" class="text-[11px] font-bold text-slate-600 bg-transparent focus:outline-none cursor-pointer">
+                  <option value="min">분</option>
+                  <option value="sec">초</option>
+                </select>
+                <span class="text-[11px] font-bold text-slate-600 pl-0.5">마다</span>
+              </div>
+              <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" onclick="setDividendIntervalSec(30)" id="btnDivInt30" class="px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-emerald-50 text-slate-700 border border-slate-200 cursor-pointer">30초</button>
+                <button type="button" onclick="setDividendIntervalSec(60)" id="btnDivInt60" class="px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-emerald-50 text-slate-700 border border-slate-200 cursor-pointer">1분</button>
+                <button type="button" onclick="setDividendIntervalSec(120)" id="btnDivInt120" class="px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-emerald-50 text-slate-700 border border-slate-200 cursor-pointer">2분</button>
+                <button type="button" onclick="setDividendIntervalSec(180)" id="btnDivInt180" class="px-2 py-0.5 rounded-lg text-xs font-black bg-emerald-600 text-white cursor-pointer">3분</button>
+                <button type="button" onclick="setDividendIntervalSec(300)" id="btnDivInt300" class="px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-emerald-50 text-slate-700 border border-slate-200 cursor-pointer">5분</button>
+              </div>
+              <span id="teacherDivNext" class="text-[11px] text-slate-500 font-bold bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">자동 지급 꺼짐</span>
+            </div>
+            <span class="text-[11px] text-slate-500 font-bold">※ 주기: 10초 ~ 60분 (장 진행 시간 기준)</span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-black text-indigo-950 flex items-center gap-1">
+                <i class="fa-solid fa-landmark text-blue-600"></i> 배당소득세:
+              </span>
+              <div class="flex items-center bg-white rounded-xl border border-slate-300 shadow-2xs px-1.5 py-0.5">
+                <input id="teacherDivTaxInput" oninput="onDividendTaxInput(this.value)" onchange="onDividendTaxCommit(this.value)" type="number" min="0" max="50" step="0.1" value="15.4" class="w-14 text-center text-xs font-black text-blue-700 bg-transparent focus:outline-none num-font">
+                <span class="text-[11px] font-bold text-slate-600">%</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="setDividendTax(0)" id="btnDivTax0" class="px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-blue-50 text-slate-700 border border-slate-200 cursor-pointer">없음</button>
+                <button type="button" onclick="setDividendTax(15.4)" id="btnDivTax154" class="px-2 py-0.5 rounded-lg text-xs font-black bg-blue-600 text-white cursor-pointer">15.4%</button>
+              </div>
+            </div>
+            <span id="teacherDivLast" class="text-[11px] text-amber-700 font-bold bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">아직 지급 내역 없음</span>
+          </div>
+        </div>
       </div>
 
       <!-- 네비게이션 탭 -->
@@ -915,6 +988,35 @@
   </div>
 
   <!-- 정규장 거래 마감 결과 팝업 + 명예의 전당 -->
+  <!-- 💰 배당금 수령 팝업 -->
+  <div id="dividendModal" class="hidden fixed inset-0 z-[110] flex items-center justify-center p-3 bg-slate-950/60 backdrop-blur-xs" onclick="if(event.target===this) closeDividendModal()">
+    <div class="div-pop bg-white rounded-3xl border border-amber-200 shadow-2xl w-full max-w-sm max-h-[92dvh] overflow-hidden flex flex-col text-center">
+      <div class="bg-gradient-to-b from-amber-100 via-amber-50 to-white px-5 pt-5 pb-3">
+        <div class="div-coin text-5xl leading-none select-none">💰</div>
+        <h3 class="mt-2 text-lg font-black text-slate-900 tracking-tight">배당금이 입금되었어요!</h3>
+        <p id="divModalSub" class="text-[11px] text-slate-500 font-bold mt-0.5"></p>
+        <div id="divModalTotal" class="mt-2 text-3xl font-black text-rose-600 num-font tracking-tight">+0원</div>
+        <div id="divModalTax" class="mt-1 text-[11px] text-slate-500 font-bold num-font"></div>
+        <div id="divModalTaxNote" class="text-[10px] text-slate-400 font-medium"></div>
+      </div>
+      <div class="px-4 pb-1 flex-1 min-h-0 flex flex-col">
+        <div class="text-left text-[11px] font-black text-slate-500 mb-1 flex items-center justify-between">
+          <span>종목별 배당 내역 (세전)</span>
+          <span id="divModalCount" class="text-slate-400"></span>
+        </div>
+        <div id="divModalList" class="overflow-y-auto max-h-[34dvh] rounded-2xl border border-slate-200 divide-y divide-slate-100 bg-slate-50/60 text-left"></div>
+        <div class="mt-2 flex items-center justify-between text-xs px-1">
+          <span class="text-slate-500 font-semibold">입금 후 보유 현금</span>
+          <span id="divModalCash" class="font-black text-slate-900 num-font"></span>
+        </div>
+      </div>
+      <div class="p-4 pt-2">
+        <button type="button" onclick="closeDividendModal()" class="w-full py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-black shadow-xs transition cursor-pointer">확인</button>
+        <div id="divModalAutoClose" class="mt-1.5 text-[10px] text-slate-400 font-medium"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="marketClosedModal" class="hidden fixed inset-0 z-[90] flex items-center justify-center p-3 bg-slate-950/85 backdrop-blur-md">
     <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-lg w-full max-h-[94dvh] overflow-y-auto p-5 sm:p-6 text-center flex flex-col gap-3">
       <div class="w-14 h-14 rounded-2xl bg-rose-600 text-white mx-auto flex items-center justify-center text-2xl font-black shadow-lg">
@@ -1754,6 +1856,7 @@
       initTeacherStockSelect();
       renderTeacherSectorCatalysts();
       updateAntiScalpingUI();
+      updateDividendUI();
       initRealtimeSync();
       updateKospiDisplay();
       initTimers();
@@ -2260,6 +2363,7 @@
             marketSeconds--;
             updateTimerDisplay();
             broadcastMsg('TIMER_TICK', { seconds: marketSeconds, state: marketState }, false, 0);
+            tickDividendAuto();
 
             const nowTime = Date.now();
             if (nowTime - lastNewsCycleTime >= 12000) {
@@ -2753,6 +2857,8 @@
           calculateOrderTotal();
           renderPortfolio();
         }
+      } else if (type === 'DIVIDEND_PAY' && payload?.id) {
+        receiveDividend(payload);
       } else if (type === 'KICK_STUDENT' && payload?.student) {
         if (student.id === payload.student.id) {
           window.location.reload();
@@ -3894,6 +4000,7 @@
 
     function teacherRestartMarket() {
       lastFinalRanking = null;
+      resetDividendAutoCounter();
       marketSeconds = marketConfigMinutes * 60;
       marketState = 'WAITING';
       ALL_STOCKS.forEach(s => {
@@ -4555,6 +4662,290 @@
       try { document.execCommand('copy'); } catch (e) {}
       ta.remove();
       alertMessage('접속 URL이 클립보드에 복사되었습니다.');
+    }
+
+    // ===== 💰 배당금 (수동 · 자동 지급 + 수령 팝업 · 배당률/주기/세율 교사 설정) =====
+    const DIVIDEND_TAX_DEFAULT = 15.4;  // 배당소득세 기본값 (소득세 14% + 지방소득세 1.4%)
+    let dividendRate = 1;              // 1회 배당률 (지급 시점 보유 평가금액 대비 %, 0.1~50)
+    let dividendTaxRate = DIVIDEND_TAX_DEFAULT; // 배당소득세율 (%, 0~50)
+    let dividendAutoOn = false;        // 자동 지급 ON/OFF
+    let dividendIntervalSec = 180;     // 자동 지급 주기 (장 진행 초, 10~3600)
+    let dividendIntervalUnit = 'min';  // 입력창 표시 단위 'min' | 'sec'
+    let dividendAutoCounter = 0;       // 마지막 지급 후 경과한 장 진행 초
+    let dividendRound = 0;             // 교사 기준 누적 지급 회차
+    let dividendLast = null;           // 교사 화면 요약
+    const processedDividendIds = new Set(); // 중복 수신 방지 (MQTT 재전송 대비)
+    const dividendPopupQueue = [];
+    let dividendPopupTimer = null;
+
+    // 포트폴리오 기준 배당 계산 (학생 입금 · 교사 예상액 공용) — 주당 배당금·세금은 원 단위 내림
+    function computeDividend(portfolio, rate, taxRate) {
+      const items = [];
+      let total = 0;
+      for (const [id, item] of Object.entries(portfolio || {})) {
+        const s = ALL_STOCKS.find(st => st.id === id);
+        const qty = Number(item && item.qty) || 0;
+        if (!s || qty <= 0) continue;
+        const perShare = Math.floor(s.price * rate / 100 + 1e-9);
+        const amount = perShare * qty;
+        if (amount <= 0) continue;
+        items.push({ id, name: s.name, icon: s.icon || '📈', qty, price: s.price, perShare, amount });
+        total += amount;
+      }
+      items.sort((a, b) => b.amount - a.amount);
+      const tax = Math.floor(total * (Number(taxRate) || 0) / 100 + 1e-9);
+      return { items, total, tax, net: total - tax };
+    }
+
+    function fmtDivRate(r) { return String(Number(Number(r).toFixed(2))); }
+    function fmtInterval(sec) {
+      if (sec < 60) return `${sec}초`;
+      const m = Math.floor(sec / 60), r = sec % 60;
+      return r ? `${m}분 ${r}초` : `${m}분`;
+    }
+
+    // ---- 교사: 배당률 ----
+    function setDividendRate(r) {
+      const n = Number(r);
+      dividendRate = Number.isFinite(n) ? Math.max(0.1, Math.min(50, Number(n.toFixed(1)))) : 1;
+      updateDividendUI();
+    }
+    function onDividendRateInput(val) {
+      const n = parseFloat(val);
+      if (!Number.isFinite(n) || n < 0.1 || n > 50) return; // 입력 도중에는 적용하지 않음
+      setDividendRate(n);
+    }
+    function onDividendRateCommit(val) {
+      setDividendRate(parseFloat(val) || 1);
+      const el = document.getElementById('teacherDivRateInput');
+      if (el) el.value = String(dividendRate);
+    }
+
+    // ---- 교사: 배당소득세율 ----
+    function setDividendTax(r) {
+      const n = Number(r);
+      dividendTaxRate = Number.isFinite(n) ? Math.max(0, Math.min(50, Number(n.toFixed(1)))) : DIVIDEND_TAX_DEFAULT;
+      updateDividendUI();
+    }
+    function onDividendTaxInput(val) {
+      const n = parseFloat(val);
+      if (!Number.isFinite(n) || n < 0 || n > 50) return;
+      setDividendTax(n);
+    }
+    function onDividendTaxCommit(val) {
+      const n = parseFloat(val);
+      setDividendTax(Number.isFinite(n) ? n : DIVIDEND_TAX_DEFAULT);
+      const el = document.getElementById('teacherDivTaxInput');
+      if (el) el.value = String(dividendTaxRate);
+    }
+
+    // ---- 교사: 자동 지급 주기 ----
+    function setDividendIntervalSec(sec) {
+      const n = Math.round(Number(sec));
+      dividendIntervalSec = Number.isFinite(n) ? Math.max(10, Math.min(3600, n)) : 180;
+      updateDividendUI();
+    }
+    function dividendIntervalInputToSec(val) {
+      const n = parseFloat(val);
+      if (!Number.isFinite(n)) return NaN;
+      return dividendIntervalUnit === 'min' ? Math.round(n * 60) : Math.round(n);
+    }
+    function onDividendIntervalInput(val) {
+      const sec = dividendIntervalInputToSec(val);
+      if (!Number.isFinite(sec) || sec < 10 || sec > 3600) return;
+      setDividendIntervalSec(sec);
+    }
+    function onDividendIntervalCommit(val) {
+      const sec = dividendIntervalInputToSec(val);
+      setDividendIntervalSec(Number.isFinite(sec) ? sec : 180);
+      const el = document.getElementById('teacherDivIntervalInput');
+      if (el) el.value = String(dividendIntervalUnit === 'min' ? Number((dividendIntervalSec / 60).toFixed(2)) : dividendIntervalSec);
+    }
+    function onDividendUnitChange(unit) {
+      dividendIntervalUnit = unit === 'sec' ? 'sec' : 'min';
+      updateDividendUI();
+    }
+
+    function toggleDividendAuto() {
+      dividendAutoOn = !dividendAutoOn;
+      dividendAutoCounter = 0;
+      updateDividendUI();
+      alertMessage(dividendAutoOn
+        ? `💰 자동 배당 ON · 장 진행 ${fmtInterval(dividendIntervalSec)}마다 ${fmtDivRate(dividendRate)}% 지급`
+        : '💰 자동 배당을 껐습니다.');
+    }
+    function resetDividendAutoCounter() {
+      dividendAutoCounter = 0;
+      updateDividendUI();
+    }
+
+    // 장이 ACTIVE 인 동안 1초마다 호출 (교사 화면 카운트다운 타이머에서)
+    function tickDividendAuto() {
+      if (!isTeacherMode || !dividendAutoOn) return;
+      dividendAutoCounter++;
+      if (dividendAutoCounter >= dividendIntervalSec) {
+        dividendAutoCounter = 0;
+        teacherPayDividend(true);
+      }
+      updateDividendUI();
+    }
+
+    // ---- 교사: 지급 (수동 · 자동 공용) ----
+    function teacherPayDividend(isAuto = false) {
+      if (!isTeacherMode) return;
+      if (marketState !== 'ACTIVE' && marketState !== 'PAUSED') {
+        if (!isAuto) alertMessage('장이 열려 있을 때만 배당금을 지급할 수 있어요. 정규장을 개장해주세요.');
+        return;
+      }
+      dividendRound += 1;
+      let total = 0, receivers = 0;
+      classroomStudents.forEach(s => {
+        const r = computeDividend(s.portfolio, dividendRate, dividendTaxRate);
+        if (r.net > 0) { total += r.net; receivers++; }
+      });
+      broadcastMsg('DIVIDEND_PAY', {
+        id: `div_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        round: dividendRound,
+        rate: dividendRate,
+        tax: dividendTaxRate,
+        auto: !!isAuto
+      }, true, 1);
+      dividendLast = { round: dividendRound, auto: !!isAuto, rate: dividendRate, tax: dividendTaxRate, total, receivers };
+      alertMessage(`💰 제${dividendRound}회 배당금 ${isAuto ? '자동' : '수동'} 지급 (${fmtDivRate(dividendRate)}%, 세금 ${fmtDivRate(dividendTaxRate)}%) · 수령 ${receivers}명 · 세후 약 ${total.toLocaleString()}원`);
+      updateDividendUI();
+    }
+
+    function updateDividendUI() {
+      const rateInput = document.getElementById('teacherDivRateInput');
+      if (rateInput && document.activeElement !== rateInput) rateInput.value = String(dividendRate);
+      const taxInput = document.getElementById('teacherDivTaxInput');
+      if (taxInput && document.activeElement !== taxInput) taxInput.value = String(dividendTaxRate);
+
+      const unitSel = document.getElementById('teacherDivUnitSelect');
+      if (unitSel && unitSel.value !== dividendIntervalUnit) unitSel.value = dividendIntervalUnit;
+      const intInput = document.getElementById('teacherDivIntervalInput');
+      if (intInput) {
+        intInput.min = dividendIntervalUnit === 'min' ? '0.5' : '10';
+        intInput.max = dividendIntervalUnit === 'min' ? '60' : '3600';
+        intInput.step = dividendIntervalUnit === 'min' ? '0.5' : '5';
+        if (document.activeElement !== intInput) {
+          intInput.value = String(dividendIntervalUnit === 'min' ? Number((dividendIntervalSec / 60).toFixed(2)) : dividendIntervalSec);
+        }
+      }
+
+      const onAmber = 'px-2 py-0.5 rounded-lg text-xs font-black bg-amber-500 text-white cursor-pointer';
+      const offAmber = 'px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-amber-50 text-slate-700 border border-slate-200 cursor-pointer';
+      [[0.5, '05'], [1, '1'], [2, '2'], [3, '3'], [5, '5'], [10, '10']].forEach(([v, key]) => {
+        const b = document.getElementById(`btnDivRate${key}`);
+        if (b) b.className = dividendRate === v ? onAmber : offAmber;
+      });
+      const onEm = 'px-2 py-0.5 rounded-lg text-xs font-black bg-emerald-600 text-white cursor-pointer';
+      const offEm = 'px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-emerald-50 text-slate-700 border border-slate-200 cursor-pointer';
+      [30, 60, 120, 180, 300].forEach(v => {
+        const b = document.getElementById(`btnDivInt${v}`);
+        if (b) b.className = dividendIntervalSec === v ? onEm : offEm;
+      });
+      const onBlue = 'px-2 py-0.5 rounded-lg text-xs font-black bg-blue-600 text-white cursor-pointer';
+      const offBlue = 'px-2 py-0.5 rounded-lg text-xs font-black bg-white hover:bg-blue-50 text-slate-700 border border-slate-200 cursor-pointer';
+      [[0, '0'], [15.4, '154']].forEach(([v, key]) => {
+        const b = document.getElementById(`btnDivTax${key}`);
+        if (b) b.className = dividendTaxRate === v ? onBlue : offBlue;
+      });
+
+      const autoBtn = document.getElementById('btnDivAuto');
+      if (autoBtn) {
+        autoBtn.className = dividendAutoOn
+          ? 'px-3 py-1 rounded-xl text-xs font-black border bg-emerald-600 text-white border-emerald-700 hover:bg-emerald-700 transition flex items-center gap-1.5 cursor-pointer'
+          : 'px-3 py-1 rounded-xl text-xs font-black border bg-white text-slate-700 border-slate-300 hover:bg-emerald-50 transition flex items-center gap-1.5 cursor-pointer';
+        autoBtn.innerHTML = `<i class="fa-solid fa-rotate"></i> <span>자동 지급 ${dividendAutoOn ? 'ON' : 'OFF'}</span>`;
+      }
+
+      const next = document.getElementById('teacherDivNext');
+      if (next) {
+        if (!dividendAutoOn) {
+          next.textContent = '자동 지급 꺼짐';
+        } else if (marketState === 'ACTIVE') {
+          const rem = Math.max(0, dividendIntervalSec - dividendAutoCounter);
+          next.textContent = `다음 자동 배당까지 ${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
+        } else {
+          next.textContent = '장 진행 중에만 카운트됩니다';
+        }
+      }
+
+      const last = document.getElementById('teacherDivLast');
+      if (last) {
+        last.textContent = dividendLast
+          ? `제${dividendLast.round}회(${dividendLast.auto ? '자동' : '수동'}) · ${fmtDivRate(dividendLast.rate)}% · 세금 ${fmtDivRate(dividendLast.tax)}% · 수령 ${dividendLast.receivers}명 · 세후 약 ${dividendLast.total.toLocaleString()}원`
+          : '아직 지급 내역 없음';
+      }
+    }
+
+    // ---- 학생: 수령 ----
+    function receiveDividend(p) {
+      if (isTeacherMode || !student.name) return;
+      if (!p || !p.id || processedDividendIds.has(p.id)) return;
+      processedDividendIds.add(p.id);
+      const rate = Number(p.rate);
+      if (!Number.isFinite(rate) || rate <= 0 || rate > 50) return;
+      const t = Number(p.tax);
+      const taxRate = (p.tax !== undefined && p.tax !== null && Number.isFinite(t) && t >= 0 && t <= 50) ? t : DIVIDEND_TAX_DEFAULT;
+
+      const { items, total, tax, net } = computeDividend(student.portfolio, rate, taxRate);
+      if (net <= 0) {
+        alertMessage(`💰 제${p.round || ''}회 배당금이 지급됐지만, 받을 금액이 없어요. 주식을 보유하면 다음 배당부터 받을 수 있어요!`);
+        return;
+      }
+      student.cash += net;
+      student.dividendTotal = (student.dividendTotal || 0) + net;
+      updateAssets(true);
+      calculateOrderTotal();
+      broadcastMsg('STUDENT_UPDATE', { student }, false, 1);
+      showDividendModal({ round: p.round, auto: !!p.auto, rate, taxRate, items, total, tax, net, cash: student.cash });
+    }
+
+    function showDividendModal(d) {
+      const modal = document.getElementById('dividendModal');
+      if (!modal) return;
+      if (!modal.classList.contains('hidden')) { dividendPopupQueue.push(d); return; }
+
+      document.getElementById('divModalSub').textContent =
+        `제${d.round || 1}회 · ${d.auto ? '자동' : '수동'} 지급 · 배당률 ${fmtDivRate(d.rate)}%`;
+      document.getElementById('divModalTotal').textContent = `+${d.net.toLocaleString()}원`;
+      document.getElementById('divModalTax').innerHTML = d.taxRate > 0
+        ? `세전 ${d.total.toLocaleString()}원 − 배당소득세(${fmtDivRate(d.taxRate)}%) <span class="text-blue-600 font-black">${d.tax.toLocaleString()}원</span>`
+        : `세전 ${d.total.toLocaleString()}원 · 배당소득세 없음`;
+      document.getElementById('divModalTaxNote').textContent = d.taxRate > 0
+        ? '실제 입금액(세후) 기준 · 배당소득세는 지급 시 자동으로 떼고 들어와요'
+        : '배당소득세 없이 전액 입금되었어요';
+      document.getElementById('divModalCount').textContent = `${d.items.length}개 종목`;
+      document.getElementById('divModalCash').textContent = `${d.cash.toLocaleString()}원`;
+      document.getElementById('divModalList').innerHTML = d.items.map(it => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2">
+          <div class="min-w-0">
+            <div class="text-xs font-black text-slate-800 truncate">${it.icon} ${it.name}</div>
+            <div class="text-[10px] text-slate-500 font-medium num-font">${it.qty.toLocaleString()}주 × 주당 ${it.perShare.toLocaleString()}원</div>
+          </div>
+          <div class="text-xs font-black text-rose-600 num-font flex-shrink-0">+${it.amount.toLocaleString()}원</div>
+        </div>`).join('');
+
+      modal.classList.remove('hidden');
+      let remain = 12;
+      const hint = document.getElementById('divModalAutoClose');
+      const paint = () => { if (hint) hint.textContent = `${remain}초 후 자동으로 닫혀요`; };
+      paint();
+      clearInterval(dividendPopupTimer);
+      dividendPopupTimer = setInterval(() => {
+        remain--;
+        if (remain <= 0) closeDividendModal(); else paint();
+      }, 1000);
+    }
+
+    function closeDividendModal() {
+      clearInterval(dividendPopupTimer);
+      dividendPopupTimer = null;
+      const modal = document.getElementById('dividendModal');
+      if (modal) modal.classList.add('hidden');
+      if (dividendPopupQueue.length > 0) showDividendModal(dividendPopupQueue.shift());
     }
 
     function alertMessage(msg) {
