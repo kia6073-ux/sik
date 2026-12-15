@@ -209,21 +209,21 @@
         </p>
       </div>
 
-      <!-- 차트 & 5단계 호가 & 종목 뉴스 탭 컨테이너 -->
+      <!-- 차트 & 10단계 호가 & 종목 뉴스 탭 컨테이너 -->
       <div class="flex-1 min-h-[260px] md:min-h-0 bg-white rounded-2xl border border-slate-200 p-2.5 flex flex-col shadow-2xs overflow-hidden">
         <div class="flex items-center justify-between pb-1.5 border-b border-slate-100 flex-shrink-0 gap-1">
           <div class="flex items-center gap-1 flex-wrap">
-            <button id="btnTabChart" onclick="switchCenterTab('chart')" class="px-2.5 py-1 rounded-lg text-xs font-black bg-indigo-600 text-white shadow-2xs transition cursor-pointer flex items-center gap-1">
-              <i class="fa-solid fa-chart-line"></i> 틱 차트
+            <button id="btnTabOrderbook" onclick="switchCenterTab('orderbook')" class="px-2.5 py-1 rounded-lg text-xs font-black bg-indigo-600 text-white shadow-2xs transition cursor-pointer flex items-center gap-1">
+              <i class="fa-solid fa-layer-group"></i> 10단계 호가
             </button>
-            <button id="btnTabOrderbook" onclick="switchCenterTab('orderbook')" class="px-2.5 py-1 rounded-lg text-xs font-black bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer flex items-center gap-1">
-              <i class="fa-solid fa-layer-group"></i> 5단계 호가
+            <button id="btnTabChart" onclick="switchCenterTab('chart')" class="px-2.5 py-1 rounded-lg text-xs font-black bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer flex items-center gap-1">
+              <i class="fa-solid fa-chart-line"></i> 틱 차트
             </button>
             <button id="btnTabNews" onclick="switchCenterTab('news')" class="px-2.5 py-1 rounded-lg text-xs font-black bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer flex items-center gap-1">
               <i class="fa-regular fa-newspaper"></i> 뉴스·공시 <span id="stockNewsCountBadge" class="ml-0.5 px-1 py-0.2 rounded bg-indigo-100 text-indigo-700 text-[10px]">0</span>
             </button>
           </div>
-          <div id="chartHeaderControls" class="flex items-center gap-1.5">
+          <div id="chartHeaderControls" class="hidden flex items-center gap-1.5">
             <button id="btnResetLiveChart" onclick="resetLiveChart()" class="hidden px-2 py-0.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-black text-[10px] border border-indigo-200 flex items-center gap-1 cursor-pointer transition">
               <i class="fa-solid fa-rotate-right text-[9px]"></i> 최신 복귀
             </button>
@@ -233,8 +233,23 @@
           </div>
         </div>
 
-        <!-- 탭 1: 틱 차트 패널 -->
-        <div id="panelCenterChart" class="flex-1 min-h-[200px] md:min-h-0 flex flex-col overflow-hidden relative select-none">
+        <!-- 탭 1: 실시간 10단계 호가창 패널 -->
+        <div id="panelCenterOrderbook" class="flex-1 min-h-[220px] md:min-h-0 flex flex-col overflow-hidden pt-1.5 select-none">
+          <div class="flex items-center justify-between px-2 py-1 bg-slate-100 rounded-lg text-[10px] font-black text-slate-500 flex-shrink-0">
+            <span>매도잔량 (10호가)</span>
+            <span id="orderbookTickInfo" class="text-indigo-700">호가단위: 500원 · 클릭 시 지정가 입력</span>
+            <span>매수잔량 (10호가)</span>
+          </div>
+          <div id="orderbookList" class="flex-1 min-h-0 overflow-y-auto divide-y divide-slate-100 mt-1"></div>
+          <div id="orderbookSummaryBar" class="mt-1 px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between text-[10px] font-black flex-shrink-0">
+            <span class="text-blue-700">총 매도잔량: <span id="obTotalAskVol" class="font-mono num-font">0</span>주</span>
+            <span class="text-slate-400">KRX 10단계 호가</span>
+            <span class="text-rose-600">총 매수잔량: <span id="obTotalBidVol" class="font-mono num-font">0</span>주</span>
+          </div>
+        </div>
+
+        <!-- 탭 2: 틱 차트 패널 -->
+        <div id="panelCenterChart" class="hidden flex-1 min-h-[200px] md:min-h-0 flex flex-col overflow-hidden relative select-none">
           <div class="flex-1 min-h-[170px] md:min-h-0 relative mt-1">
             <canvas id="stockCanvas" class="w-full h-full block rounded-xl bg-slate-50/70 border border-slate-100 cursor-ew-resize"></canvas>
           </div>
@@ -247,16 +262,6 @@
               최신 <i class="fa-solid fa-forward-step text-[9px]"></i>
             </span>
           </div>
-        </div>
-
-        <!-- 탭 2: 실시간 5단계 호가창 패널 -->
-        <div id="panelCenterOrderbook" class="hidden flex-1 min-h-[220px] md:min-h-0 flex flex-col overflow-hidden pt-1.5 select-none">
-          <div class="flex items-center justify-between px-2 py-1 bg-slate-100 rounded-lg text-[10px] font-black text-slate-500 flex-shrink-0">
-            <span>매도잔량</span>
-            <span id="orderbookTickInfo" class="text-indigo-700">호가단위: 500원 · 클릭 시 지정가 입력</span>
-            <span>매수잔량</span>
-          </div>
-          <div id="orderbookList" class="flex-1 min-h-0 overflow-y-auto divide-y divide-slate-100 mt-1"></div>
         </div>
 
         <!-- 탭 3: 해당 종목 뉴스 피드 패널 -->
@@ -407,8 +412,8 @@
       <span>종목 탐색</span>
     </button>
     <button type="button" id="btnMobTabChart" onclick="switchMobileTab('chart')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-bold text-[11px] cursor-pointer">
-      <i class="fa-solid fa-chart-line text-base"></i>
-      <span>차트·호가</span>
+      <i class="fa-solid fa-layer-group text-base"></i>
+      <span>호가·차트</span>
     </button>
     <button type="button" id="btnMobTabOrder" onclick="switchMobileTab('order')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-bold text-[11px] cursor-pointer">
       <i class="fa-solid fa-bolt text-base"></i>
@@ -1717,7 +1722,7 @@
     let allNewsHistory = [];
     let currentNewsFilter = 'ALL';
     let newsSearchQuery = '';
-    let currentCenterTab = 'chart';
+    let currentCenterTab = 'orderbook';
     let currentMobileTab = 'stocks';
 
     function syncResponsiveViewport() {
@@ -1830,6 +1835,7 @@
       renderStockList();
       initChart();
       selectStock(selectedStockId);
+      renderOrderbook();
       renderTeacherShocks();
       initTeacherStockSelect();
       renderTeacherSectorCatalysts();
@@ -1883,7 +1889,7 @@
       }
     }
 
-    // ===== 실시간 5단계 호가창 렌더링 및 호가 선택 =====
+    // ===== 실시간 10단계 호가창 렌더링 및 호가 선택 =====
     function renderOrderbook() {
       const container = document.getElementById('orderbookList');
       if (!container) return;
@@ -1898,19 +1904,28 @@
       const rows = [];
       const seedBase = parseInt(s.id, 10) || 100;
       const timeSalt = Math.floor(Date.now() / 2200);
+      let totalAskVol = 0;
+      let totalBidVol = 0;
 
-      // 매도 5호가 ~ 매도 1호가 (위쪽, 파란색)
-      for (let i = 5; i >= 1; i--) {
+      // 매도 10호가 ~ 매도 1호가 (위쪽, 파란색)
+      for (let i = 10; i >= 1; i--) {
         const p = Math.min(limits.upper, s.price + tick * i);
-        const vol = (((seedBase * (i + 3) + timeSalt * 17) % 18) + 2) * 15;
+        const vol = (((seedBase * (i + 3) + timeSalt * 17) % 24) + 3) * 15;
+        totalAskVol += vol;
         rows.push({ side: 'ASK', level: i, price: p, vol });
       }
-      // 매수 1호가 ~ 매수 5호가 (아래쪽, 빨간색)
-      for (let i = 0; i <= 4; i++) {
+      // 매수 1호가 ~ 매수 10호가 (아래쪽, 빨간색)
+      for (let i = 0; i <= 9; i++) {
         const p = Math.max(limits.lower, s.price - tick * i);
-        const vol = (((seedBase * (i + 7) + timeSalt * 23) % 18) + 2) * 15;
+        const vol = (((seedBase * (i + 7) + timeSalt * 23) % 24) + 3) * 15;
+        totalBidVol += vol;
         rows.push({ side: 'BID', level: i + 1, price: p, vol, isCurrent: i === 0 });
       }
+
+      const askSumEl = document.getElementById('obTotalAskVol');
+      const bidSumEl = document.getElementById('obTotalBidVol');
+      if (askSumEl) askSumEl.textContent = totalAskVol.toLocaleString();
+      if (bidSumEl) bidSumEl.textContent = totalBidVol.toLocaleString();
 
       const maxVol = Math.max(...rows.map(r => r.vol), 1);
 
@@ -1922,27 +1937,27 @@
 
         if (isAsk) {
           return `
-            <div onclick="pickOrderbookPrice(${r.price})" class="grid grid-cols-12 items-center px-2 py-1.5 hover:bg-blue-50/80 cursor-pointer transition text-xs ${isSelectedPrice ? 'ring-1 ring-amber-400 bg-amber-50/40' : ''}">
+            <div onclick="pickOrderbookPrice(${r.price})" class="grid grid-cols-12 items-center px-2 py-1 hover:bg-blue-50/80 cursor-pointer transition text-xs ${isSelectedPrice ? 'ring-1 ring-amber-400 bg-amber-50/40' : ''}">
               <div class="col-span-4 relative flex items-center justify-end pr-2 h-5">
                 <div class="absolute right-0 top-0.5 bottom-0.5 bg-blue-100/80 rounded-l" style="width:${pctBar}%"></div>
                 <span class="relative z-10 font-mono text-[11px] font-bold text-blue-700 num-font">${r.vol.toLocaleString()}</span>
               </div>
               <div class="col-span-4 text-center py-0.5 rounded bg-blue-50/70 border border-blue-100">
-                <div class="font-mono font-black text-blue-700 num-font">${r.price.toLocaleString()}</div>
-                <div class="text-[9px] font-bold text-blue-500 num-font">${diffRate >= 0 ? '+' : ''}${diffRate}%</div>
+                <div class="font-mono font-black text-blue-700 num-font leading-tight">${r.price.toLocaleString()}</div>
+                <div class="text-[9px] font-bold text-blue-500 num-font leading-tight">${diffRate >= 0 ? '+' : ''}${diffRate}%</div>
               </div>
               <div class="col-span-4 pl-2 text-[10px] text-slate-400 font-bold">매도 ${r.level}호가</div>
             </div>
           `;
         } else {
           return `
-            <div onclick="pickOrderbookPrice(${r.price})" class="grid grid-cols-12 items-center px-2 py-1.5 hover:bg-rose-50/80 cursor-pointer transition text-xs ${isSelectedPrice ? 'ring-1 ring-amber-400 bg-amber-50/40' : ''}">
+            <div onclick="pickOrderbookPrice(${r.price})" class="grid grid-cols-12 items-center px-2 py-1 hover:bg-rose-50/80 cursor-pointer transition text-xs ${isSelectedPrice ? 'ring-1 ring-amber-400 bg-amber-50/40' : ''}">
               <div class="col-span-4 pr-2 text-right text-[10px] font-bold ${r.isCurrent ? 'text-rose-600' : 'text-slate-400'}">
                 ${r.isCurrent ? '현재가 · 매수 1' : `매수 ${r.level}호가`}
               </div>
               <div class="col-span-4 text-center py-0.5 rounded ${r.isCurrent ? 'bg-rose-100 border-2 border-rose-400' : 'bg-rose-50/70 border border-rose-100'}">
-                <div class="font-mono font-black text-rose-600 num-font">${r.price.toLocaleString()}</div>
-                <div class="text-[9px] font-bold text-rose-500 num-font">${diffRate >= 0 ? '+' : ''}${diffRate}%</div>
+                <div class="font-mono font-black text-rose-600 num-font leading-tight">${r.price.toLocaleString()}</div>
+                <div class="text-[9px] font-bold text-rose-500 num-font leading-tight">${diffRate >= 0 ? '+' : ''}${diffRate}%</div>
               </div>
               <div class="col-span-4 relative flex items-center justify-start pl-2 h-5">
                 <div class="absolute left-0 top-0.5 bottom-0.5 bg-rose-100/80 rounded-r" style="width:${pctBar}%"></div>
@@ -3954,20 +3969,25 @@
       const s = ALL_STOCKS.find(st => st.id === selectedStockId);
       if (!s) return;
 
-      document.getElementById('detailIcon').textContent = s.icon;
-      document.getElementById('detailName').textContent = s.name;
-      document.getElementById('detailCode').textContent = s.id;
-      document.getElementById('detailCat').textContent = s.cat;
-      document.getElementById('detailDesc').textContent = s.desc;
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setText('detailIcon', s.icon);
+      setText('detailName', s.name);
+      setText('detailCode', s.id);
+      setText('detailCat', s.cat);
+      setText('detailDesc', s.desc);
 
       const isUp = s.diff >= 0;
       const pEl = document.getElementById('detailPrice');
-      pEl.textContent = `${s.price.toLocaleString()}원`;
-      pEl.className = `text-2xl md:text-3xl font-black num-font ${isUp ? 'text-rose-600' : 'text-blue-600'}`;
+      if (pEl) {
+        pEl.textContent = `${s.price.toLocaleString()}원`;
+        pEl.className = `text-2xl md:text-3xl font-black num-font ${isUp ? 'text-rose-600' : 'text-blue-600'}`;
+      }
 
       const rEl = document.getElementById('detailRate');
-      rEl.textContent = `${isUp ? '+' : ''}${s.diff.toLocaleString()} (${isUp ? '+' : ''}${s.rate}%)`;
-      rEl.className = `text-xs md:text-sm font-black num-font ${isUp ? 'text-rose-600' : 'text-blue-600'}`;
+      if (rEl) {
+        rEl.textContent = `${isUp ? '+' : ''}${s.diff.toLocaleString()} (${isUp ? '+' : ''}${s.rate}%)`;
+        rEl.className = `text-xs md:text-sm font-black num-font ${isUp ? 'text-rose-600' : 'text-blue-600'}`;
+      }
 
       const mobIcon = document.getElementById('mobileSelectedIcon');
       const mobName = document.getElementById('mobileSelectedName');
